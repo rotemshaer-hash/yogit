@@ -13,4 +13,4 @@ Hosted via GitHub Pages (branch: `main`, folder: `/`). The repository must stay 
 - Navigation: a column on the right side of the screen.
 - Templates: content mirrors the reference system; the engineer's real name and license numbers are replaced with placeholders ("ישראל ישראלי", 000000). Logo and signature images are uploaded inside the app, never committed.
 - **Never pull data from Dropbox.**
-- Data lives in the browser (localStorage) on each device.
+- Data lives in the browser on each device: report data in localStorage, photos in IndexedDB. Backup/restore is a JSON file (reports list page, "גיבוי הנתונים").

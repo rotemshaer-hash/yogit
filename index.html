@@ -263,6 +263,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .tot span{white-space:nowrap}
 }
 @media print{.dlg{display:none!important}}
+.bak{margin-top:26px}.bak>b{font-size:18px;color:var(--ink)}.bak p{color:var(--ink2);font-size:15px;line-height:1.55;margin:6px 0 10px}.bak .bl{color:var(--ink3);font-size:14px}.bak .bl b{color:var(--ink)}
+.bakb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bakb .btn{margin:0;min-height:50px;font-size:16px}
+@media(max-width:420px){.bakb{grid-template-columns:1fr}}
+.nag{display:block;width:100%;text-align:start;border:1px solid #e9b86a;background:#fff6e6;color:#7a4b00;border-radius:14px;padding:10px 14px;margin:0 0 12px;font:600 14.5px/1.45 inherit;font-family:inherit;cursor:pointer}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nag{background:#3a2a0c;color:#ffd99a;border-color:#7a5a20}}
 .vsh textarea{min-height:84px;font-size:17px;margin:2px 0 8px}
 .vrow{display:grid;grid-template-columns:2fr 1fr;gap:8px}.vrow .btn{margin:0;min-height:50px;font-size:16px}
 #vmic.rec{background:var(--dangerbg);color:var(--danger);border-color:var(--danger)}
@@ -394,6 +399,46 @@ function seed(){
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.repo)return d}catch(e){}return seed()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(e&&(e.name==='QuotaExceededError'||e.code===22))alert('נגמר המקום באחסון. תעשה גיבוי ותמחק תמונות ישנות.')}}
 let db=load();
+/* ---------- אחסון תמונות: מאגר גדול של הדפדפן (IndexedDB) במקום הזיכרון הקטן ---------- */
+const PH={};let IDB=null;
+const pu=u=>typeof u==='string'&&u.startsWith('ph:')?(PH[u.slice(3)]||''):(u||'');
+function idbOpen(){return new Promise(res=>{try{const q=indexedDB.open('myreports-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);q.onblocked=()=>res(null)}catch(e){res(null)}})}
+const pst=m=>IDB.transaction('p',m).objectStore('p');
+function phPut(u,id){if(!IDB||typeof u!=='string'||!u.startsWith('data:image/'))return u;id=id||uid()+uid();PH[id]=u;try{pst('readwrite').put(u,id)}catch(e){return u}return 'ph:'+id}
+function phLoad(){return new Promise(res=>{try{const c=pst('readonly').openCursor();c.onsuccess=()=>{const k=c.result;if(k){PH[k.key]=k.value;k.continue()}else res()};c.onerror=()=>res()}catch(e){res()}})}
+// עובר על כל המקומות שיש בהם תמונה: f(ערך) מחזיר ערך חדש
+function eachImg(f){(db.reports||[]).forEach(r=>{(r.items||[]).forEach(x=>{x.photos=(x.photos||[]).map(f)});if(r.f)Object.keys(r.f).forEach(k=>{if(typeof r.f[k]==='string'&&r.f[k].startsWith('data:image/')||String(r.f[k]).startsWith('ph:'))r.f[k]=f(r.f[k])})});
+ (db.repo||[]).forEach(c=>c.subs.forEach(s=>s.defects.forEach(d=>{if(d.img)d.img=f(d.img)})));(db.tpls||[]).forEach(t=>t.secs.forEach(s=>{if(s.img)s.img=f(s.img)}))}
+async function phInit(){
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ IDB=await idbOpen();if(!IDB)return;await phLoad();
+ // העברת תמונות ישנות מהזיכרון הקטן למאגר הגדול
+ let moved=0;eachImg(u=>{if(typeof u==='string'&&u.startsWith('data:image/')&&u.length>3000){moved++;return phPut(u)}return u});if(moved)save();
+ // ניקוי תמונות שכבר לא בשימוש באף דוח
+ const used=new Set();eachImg(u=>{if(typeof u==='string'&&u.startsWith('ph:'))used.add(u.slice(3));return u});
+ const st=pst('readwrite');Object.keys(PH).forEach(k=>{if(!used.has(k)){delete PH[k];st.delete(k)}});
+ if(user())rr()}
+/* ---------- גיבוי ושחזור ---------- */
+const dstr=d=>{const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('he-IL').replace(/\//g,'.')};
+function bakData(){const ph={};eachImg(u=>{if(typeof u==='string'&&u.startsWith('ph:')&&PH[u.slice(3)])ph[u.slice(3)]=PH[u.slice(3)];return u});
+ return JSON.stringify({app:'myreports',v:1,at:new Date().toISOString(),db,photos:ph})}
+async function bakDown(){const s=bakData(),name=`myreports-backup-${new Date().toISOString().slice(0,10)}.json`,blob=new Blob([s],{type:'application/json'});
+ db.lastBak=new Date().toISOString();save();
+ try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[f],title:'גיבוי myreports'});render();return}}catch(e){if(e&&e.name==='AbortError'){render();return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);render()}
+function bakUp(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;const rd=new FileReader();
+ rd.onload=()=>{let d;try{d=JSON.parse(rd.result)}catch(e){alert('הקובץ הזה לא נראה כמו גיבוי של myreports.');return}
+  if(!d||d.app!=='myreports'||!d.db||!Array.isArray(d.db.reports)||!Array.isArray(d.db.repo)){alert('הקובץ הזה לא נראה כמו גיבוי של myreports.');return}
+  if(!confirm(`לשחזר את הגיבוי מתאריך ${dstr(d.at)}?\n\nבגיבוי: ${d.db.reports.length} דוחות.\nהשחזור מחליף את כל מה שיש עכשיו במכשיר הזה (כרגע: ${db.reports.length} דוחות).`))return;
+  Object.entries(d.photos||{}).forEach(([k,v])=>phPut(v,k));db=d.db;
+  if(!IDB)eachImg(u=>typeof u==='string'&&u.startsWith('ph:')?(d.photos||{})[u.slice(3)]||'':u);
+  save();S.rid=null;S.dlg=null;S.tab='reports';render();alert(`השחזור הושלם: ${db.reports.length} דוחות.`)};rd.readAsText(f)};i.click()}
+function bakCard(){const n=db.lastBak?Math.floor((Date.now()-new Date(db.lastBak))/864e5):null;
+ return `<div class="card bak noprint" id="bak"><b>גיבוי הנתונים</b><p>הדוחות והתמונות נשמרים רק במכשיר הזה. כדאי להוריד גיבוי פעם בשבוע ולשמור אותו בדרייב, במייל או בוואטסאפ. עם קובץ הגיבוי אפשר להחזיר הכל, גם בטלפון או במחשב אחר.</p>
+ <p class="bl">${db.lastBak?`גיבוי אחרון: <b>${dstr(db.lastBak)}</b>${n?` (לפני ${n} ימים)`:' (היום)'}`:'<b>עוד לא נעשה גיבוי.</b>'}<span id="usage"></span></p>
+ <div class="bakb"><button class="btn" onclick="bakDown()">הורדת גיבוי</button><button class="btn sec" onclick="bakUp()">שחזור מגיבוי</button></div></div>`}
+function bakNag(){if(!db.reports.length)return '';const n=db.lastBak?(Date.now()-new Date(db.lastBak))/864e5:99;return n>=7?`<button class="nag noprint" onclick="document.getElementById('bak').scrollIntoView({behavior:'smooth'})">${db.lastBak?`הגיבוי האחרון לפני ${Math.floor(n)} ימים.`:'עוד לא עשית גיבוי לדוחות.'} <u>לגיבוי עכשיו</u></button>`:''}
+function usage(){try{navigator.storage.estimate().then(e=>{const u=$('usage');if(u&&e.usage)u.textContent=` · נפח בשימוש: ${(e.usage/1048576).toFixed(1)} MB`})}catch(e){}}
 let S={rt:'defects',tab:'reports',path:[],rid:null,q:'',tech:'',draft:null,pick:{c:'',s:''}};
 
 function defFields(){return [
@@ -427,7 +472,7 @@ function fieldsBlock(r){
   return `<div class="card">`+on.map(f=>{
     const v=f0[f.id],lab=`<label>${esc(f.label)}${f.internal?'<span class="itag">פנימי – לא יודפס</span>':''}</label>`,cls=f.internal?'internal':'';
     if(f.type==='toggle')return `<label class="chk noprint"><span>${esc(f.label)}</span><input type="checkbox" ${v===false?'':'checked'} onchange="fv('${f.id}',this.checked);render()"></label>`;
-    if(f.type==='logo')return `<div class="lg ${cls}">${lab}${v?`<img src="${v}">`:''}<input class="noprint" type="file" accept="image/*" style="margin-top:8px" onchange="readImg(this.files[0],u=>{fv('${f.id}',u);render()})"></div>`;
+    if(f.type==='logo')return `<div class="lg ${cls}">${lab}${v?`<img src="${pu(v)}">`:''}<input class="noprint" type="file" accept="image/*" style="margin-top:8px" onchange="readImg(this.files[0],u=>{fv('${f.id}',u);render()})"></div>`;
     if(f.type==='text')return `<div class="${cls}">${lab}<input value="${esc(v||'')}" oninput="fv('${f.id}',this.value)"></div>`;
     return `<div class="${cls}">${lab}<textarea oninput="fv('${f.id}',this.value)">${esc(v||'')}</textarea></div>`;
   }).join('')+`</div>`+((db.fields.find(f=>f.id==='showatt')||{}).on&&f0.showatt===false?'<style media="print">.photos{display:none}</style>':'');
@@ -442,7 +487,7 @@ function readImg(file,cb){
   r.onload=()=>{const im=new Image();im.onload=()=>{
     const k=Math.min(1,900/Math.max(im.width,im.height));
     const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.65))};
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(phPut(c.toDataURL('image/jpeg',.65)))};
     im.src=r.result};
   r.readAsDataURL(file);
 }
@@ -490,7 +535,7 @@ function defectForm(sub,d){
   return ta('desc','תיאור הליקוי')+ta('rec','המלצה')+ta('note','הערה לבודק')+ta('quote','ציטוט / תקן')+
    `<label>עלות</label><div style="display:flex;align-items:center;gap:10px"><span style="color:var(--p);font-size:24px;font-weight:800">₪</span><input type="number" inputmode="decimal" value="${esc(f.cost)}" oninput="S.draft.cost=this.value"></div>
    <label>מפרטים</label>
-   <div class="photos" id="dimg">${f.img?`<div><img src="${f.img}"><button onclick="S.draft.img='';render()">×</button></div>`:''}</div>
+   <div class="photos" id="dimg">${f.img?`<div><img src="${pu(f.img)}"><button onclick="S.draft.img='';render()">×</button></div>`:''}</div>
    ${attachBar("'d'")}
    <button class="btn" onclick="saveDefect('${d}')">שמור</button>
    ${d!=='new'?`<button class="btn red" onclick="delDefect('${d}')">מחק ליקוי</button>`:''}`;
@@ -503,13 +548,13 @@ function delDefect(d){if(!confirm('למחוק?'))return;const {sub}=cur();sub.de
 /* ---------- דוחות ---------- */
 function reportsView(){
   const techs=[...new Set(db.reports.map(r=>r.tech).filter(Boolean))];
-  return `<h2>דוחות לפי טכנאי</h2>
+  return `${bakNag()}<h2>דוחות לפי טכנאי</h2>
   <button class="btn" onclick="newReport()">${IC.plus}דוח חדש</button>
   <div class="filt"><div><label style="margin-top:8px">סינון</label>
   <select onchange="S.tech=this.value;paintList()"><option value="">כל הטכנאים</option>${techs.map(t=>`<option ${S.tech===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
   <div><label style="margin-top:8px">חיפוש</label><input placeholder="כתובת, לקוח או אימייל" value="${esc(S.q)}" oninput="S.q=this.value;paintList()"></div>
   <label class="chk"><span>דוחות מאסטר בלבד</span><input type="checkbox" ${S.master?'checked':''} onchange="S.master=this.checked;paintList()"></label></div>
-  <div class="list" id="list">${listHtml()}</div>`;
+  <div class="list" id="list">${listHtml()}</div>${bakCard()}`;
 }
 function listHtml(){
   const q=S.q.trim();
@@ -624,7 +669,7 @@ function itemCard(x,i){
   <div class="g3c"><div><label>תקינות</label><select onchange="iu(${i},'prop',this.value)">${['לא תקין','תקין',''].map(v=>`<option value="${v}" ${x.prop===v?'selected':''}>${v||'— לא צוין —'}</option>`).join('')}</select></div><div style="grid-column:span 2"><label>מיקום</label><input value="${esc(x.loc)}" oninput="iu(${i},'loc',this.value)"></div></div>
   <label>מצב טיפול <small class="muted">(יופיע מודגש בתחילת תיאור הליקוי)</small></label><div class="seg" role="group" aria-label="מצב טיפול">${STS.map(([v,c])=>`<button type="button" class="${c}${x.st===v?' on':''}" aria-pressed="${x.st===v}" onclick="stSet(${i},'${v}')">${v}</button>`).join('')}</div>
   ${rte(i,'desc','ליקוי')}
-  <label>תמונות</label><div class="photos">${(x.photos||[]).map((p,j)=>`<div><img src="${p}" alt=""><button onclick="rmPhoto(${i},${j})" aria-label="הסרת תמונה">×</button></div>`).join('')}</div>
+  <label>תמונות</label><div class="photos">${(x.photos||[]).map((p,j)=>`<div><img src="${pu(p)}" alt=""><button onclick="rmPhoto(${i},${j})" aria-label="הסרת תמונה">×</button></div>`).join('')}</div>
   ${attachBar(i)}
   ${rte(i,'rec','תיקונים נדרשים')}<button type="button" class="btn sec pick" onclick="recPick(${i})">${IC.plus}בחירת תיקון מהרשימה</button>
   ${ta('quote','ציטטא (תקן / מפרט)','gray')}${rte(i,'note','הערה')}
@@ -667,7 +712,7 @@ function secCard(s,i,n){const sp=SPECIAL[s.t.trim()],rows=Math.min(22,Math.max(3
  <span class="mv"><button class="ico" aria-label="הזזה למעלה" onclick="secMv(${i},-1)" ${i?'':'disabled'}>${UPI}</button><button class="ico" aria-label="הזזה למטה" onclick="secMv(${i},1)" ${i<n-1?'':'disabled'}>${DNI}</button><button class="x" aria-label="מחיקת הפרק" onclick="secDel(${i})">${XI}</button></span></div>
  <label class="chk"><span>מוצג בדוח</span><input type="checkbox" ${s.on?'checked':''} onchange="su(${i},'on',this.checked,1)"></label>
  <label class="chk"><span>מתחיל בעמוד חדש</span><input type="checkbox" ${s.np?'checked':''} onchange="su(${i},'np',this.checked)"></label>
- ${s.k==='image'?`<div class="photos">${s.img?`<div><img src="${s.img}" alt=""><button onclick="su(${i},'img','',1)">×</button></div>`:''}</div><button class="btn sec" onclick="secImg(${i})">${IC.plus}${s.img?'החלפת תמונה':'העלאת תמונה (לוגו / חתימה)'}</button>`
+ ${s.k==='image'?`<div class="photos">${s.img?`<div><img src="${pu(s.img)}" alt=""><button onclick="su(${i},'img','',1)">×</button></div>`:''}</div><button class="btn sec" onclick="secImg(${i})">${IC.plus}${s.img?'החלפת תמונה':'העלאת תמונה (לוגו / חתימה)'}</button>`
  :`${sp?`<p class="sethint">${sp}</p>`:''}<label>טקסט</label><textarea rows="${rows}" oninput="su(${i},'x',this.value)">${esc(s.x)}</textarea>`}</div>`}
 function tplEdit(){const t=T();if(!t){S.tid=null;return tplView()}const c=t.cfg;
  const num=(k,l)=>`<div><label>${l}</label><input type="number" inputmode="decimal" value="${c[k]}" oninput="tc('${k}',parseFloat(this.value)||0)"></div>`;
@@ -761,10 +806,10 @@ function dxHtml(x){const ls=x.split('\n'),h=ls[0].length<45?`<h3>${esc(ls.shift(
 function docHtml(r,t){const c=t.cfg,its=r.items,cost=x=>parseFloat(x.cost)||0;
  const sub=its.reduce((s,x)=>s+cost(x),0),sup=sub*c.sup/100,unx=sub*c.unx/100,pre=sub+sup+unx,vat=pre*c.vat/100;
  const q=x=>parseFloat(x.qty)||1, P=(l,v,c='')=>plain(v)?`<p class="${c}"><b>${l} </b>${rich(v)}</p>`:'';
- const finds=()=>its.map((x,i)=>`<div class="df"><h4>${i+1}. ${esc(x.cat||'ליקוי')}</h4>${P('מיקום:',x.loc)}${plain(x.desc)||x.st?`<p><b>ממצאים: </b>${x.st?`<b class="dst">${esc(x.st)}.</b> `:''}${rich(x.desc)}</p>`:''}${(x.photos||[]).length?`<div class="dph">${x.photos.map(p=>`<img src="${p}" alt="">`).join('')}</div>`:''}${c.rec?P('תיקונים נדרשים ומסקנות:',x.rec):''}${P('ציטטא:',x.quote,'dq')}${P('הערות:',x.note)}${c.prices&&x.cost?`<p><b>עלות: </b>${q(x)>1?`${q(x)} × ${nis(parseFloat(x.unit)||0)} = `:''}${nis(cost(x))}</p>`:''}</div>`).join('')||'<p>לא נמצאו ליקויים.</p>';
+ const finds=()=>its.map((x,i)=>`<div class="df"><h4>${i+1}. ${esc(x.cat||'ליקוי')}</h4>${P('מיקום:',x.loc)}${plain(x.desc)||x.st?`<p><b>ממצאים: </b>${x.st?`<b class="dst">${esc(x.st)}.</b> `:''}${rich(x.desc)}</p>`:''}${(x.photos||[]).length?`<div class="dph">${x.photos.map(p=>`<img src="${pu(p)}" alt="">`).join('')}</div>`:''}${c.rec?P('תיקונים נדרשים ומסקנות:',x.rec):''}${P('ציטטא:',x.quote,'dq')}${P('הערות:',x.note)}${c.prices&&x.cost?`<p><b>עלות: </b>${q(x)>1?`${q(x)} × ${nis(parseFloat(x.unit)||0)} = `:''}${nis(cost(x))}</p>`:''}</div>`).join('')||'<p>לא נמצאו ליקויים.</p>';
  const ft=(l,v,k='')=>`<tr${k}><td colspan="2">${l}</td><td>${nis(v)}</td></tr>`;
  const costs=()=>c.prices?`<table class="dt"><thead><tr><th>#</th><th>ליקוי</th><th>עלות</th></tr></thead><tbody>${its.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.cat||plain(x.desc).slice(0,60))}</td><td>${nis(cost(x))}</td></tr>`).join('')}</tbody>${c.sum?`<tfoot>${ft('סה״כ ליקויים',sub)}${c.sup?ft(`פיקוח הנדסי ${c.sup}%`,sup):''}${c.unx?ft(`בלתי צפוי ${c.unx}%`,unx):''}${c.vat?ft(`מע״מ ${c.vat}%`,vat):''}${ft('סה״כ כולל',pre+vat,' class="gt"')}</tfoot>`:''}</table>`:'';
- const body=s=>s.k==='image'?(s.img?`<img class="dimg" src="${s.img}" alt="">`:''):(s.x?dxHtml(fillPh(isProp(s)?pText(s,r):s.x,r)):'')+(s.t.trim()==='ממצאים'?finds():s.t.trim()==='טבלת עלויות'?costs():'');
+ const body=s=>s.k==='image'?(s.img?`<img class="dimg" src="${pu(s.img)}" alt="">`:''):(s.x?dxHtml(fillPh(isProp(s)?pText(s,r):s.x,r)):'')+(s.t.trim()==='ממצאים'?finds():s.t.trim()==='טבלת עלויות'?costs():'');
  return `<div class="doc" style="font-family:${c.font==='arial'?'Arial,sans-serif':"'David Libre',David,serif"};font-size:${c.fs||12}pt">${t.secs.filter(s=>s.on).map(s=>{const b=body(s);return b?`<section class="ds${s.np?' np':''}">${b}</section>`:''}).join('')}</div>`}
 const KEBAB='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
 function tplView(){return `<h2>תבניות</h2>
@@ -791,7 +836,7 @@ let _usr='';
 async function sha256Hex(s){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 function user(){if(_usr)return _usr;try{return localStorage.getItem(USERK)||''}catch(e){return ''}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 6 · 03.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 7 · 03.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u=$('lu').value.trim(),p=$('lp').value.trim();if(!u||!p){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל טםעןך → yogi)
@@ -808,13 +853,14 @@ function render(quiet){
   ['reports','repo','tpl'].forEach(t=>$('n-'+t).className=S.tab===t?'on':'');
   $('sub').textContent=user();
   $('app').innerHTML=S.tab==='repo'?repoView():S.tab==='tpl'?(S.tid?tplEdit():tplView()):S.rid?reportView():reportsView();
+  if($('usage'))usage();
   let dc=$('dlgc');if(!dc){dc=document.createElement('div');dc.id='dlgc';document.body.appendChild(dc)}
   dc.innerHTML=S.tab==='reports'&&S.rid&&S.dlg?dlgHtml():'';document.body.classList.toggle('dlgo',!!dc.innerHTML);
   if(quiet)return;
   const m=$('app');m.classList.remove('v');void m.offsetWidth;m.classList.add('v');
   window.scrollTo(0,0);
 }
-render();
+render();phInit();
 /* ---------- עבודה בלי אינטרנט ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 function netBadge(){let b=$('offb');if(navigator.onLine){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='offb';b.className='offb noprint';b.setAttribute('role','status');b.textContent='אין חיבור לאינטרנט. אפשר להמשיך לעבוד, הכל נשמר במכשיר.';document.body.appendChild(b)}}
