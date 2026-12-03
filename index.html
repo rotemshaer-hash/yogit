@@ -238,6 +238,30 @@ body.dlgo{overflow:hidden}
 @media(max-width:760px){.racts #addb{flex-basis:100%}.racts .btn.sec{flex:1 1 20%;flex-direction:column;gap:3px;min-height:58px;padding:6px 2px;font-size:12.5px;line-height:1.15}.racts .btn.sec svg{width:20px;height:20px}
  .ovw .trow.th{display:none}.ovw .trow:not(.th){grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:12px 6px;align-items:start}.ovw .trow:not(.th) .lc{grid-column:1/-1}.ovw .trow .pc{display:none}
  .ovw .trow.o5:not(.th){grid-template-columns:28px minmax(0,1fr) auto}.ovw .trow.o5 .cb{grid-row:span 2}.ovw .trow.o5 .lc{grid-column:2/-1}}
+/* ---------- טלפון: התאמה למסכים צרים ולטקסט מוגדל ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:760px){
+ :root{--sidew:70px}
+ .side{padding-left:5px;padding-right:calc(5px + env(safe-area-inset-right,0px))}
+ nav button{font-size:10.5px;min-height:60px;padding:8px 1px;border-radius:14px;line-height:1.15}
+ .out{font-size:10.5px;padding:8px 1px}
+ .list>.trow.th:not(.o4){display:none}
+ .trow:not(.o4):not(.th){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"a s" "d s";gap:3px 8px;padding:13px 6px}
+ .trow:not(.o4) .ad{grid-area:a;font-size:15.5px;line-height:1.35}
+ .trow:not(.o4) .dd:not(.hm){grid-area:d;font-size:13px}
+ .trow:not(.o4) .stt{grid-area:s}
+ .trow .dd small.mo{display:inline;font-size:13px}.trow .dd small.mo:not(:empty)::before{content:" · "}
+ main{padding:14px 10px 8px}
+ main .lgn{margin:-14px -10px}
+ h2{font-size:22px;margin:6px 2px 12px}
+ .seg button{font-size:14px;padding:10px 4px;line-height:1.2}
+ .row{gap:2px}.row>.ico,.row>.x{width:34px;height:42px}
+ .box{padding:12px;font-size:15.5px;min-height:50px;overflow-wrap:anywhere}
+ .doc{padding:18px 12px;font-size:11pt!important}
+ .dt{font-size:12px}.dt th,.dt td{padding:4px 5px}
+ .tot{padding:10px 16px;gap:8px}
+ .tot span{white-space:nowrap}
+}
 @media print{.dlg{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
@@ -730,7 +754,7 @@ let _usr='';
 async function sha256Hex(s){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 function user(){if(_usr)return _usr;try{return localStorage.getItem(USERK)||''}catch(e){return ''}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 4 · 03.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 5 · 03.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u=$('lu').value.trim(),p=$('lp').value.trim();if(!u||!p){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל טםעןך → yogi)
