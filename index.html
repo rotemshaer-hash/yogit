@@ -725,7 +725,7 @@ function tplDel(id){closeMenu();if(!confirm('למחוק את התבנית?'))ret
 
 const USERK='yogit_user_v2';
 try{localStorage.removeItem('yogit_user_v1')}catch(e){}
-const AUTH_HASH='ae08f6eb355fb5007e6a1af524cdde7d8e5b12771ca4f94cd206fe67038d7455';
+const AUTH_HASH='35adf0698440e0487e6422545a73f2e0ecfa265894d86dc68b04fda4ad706e34';
 let _usr='';
 async function sha256Hex(s){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 function user(){if(_usr)return _usr;try{return localStorage.getItem(USERK)||''}catch(e){return ''}}
