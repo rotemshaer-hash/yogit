@@ -616,7 +616,11 @@ if((db.iv||0)<2){(db.reports||[]).forEach(r=>(r.items||[]).forEach(x=>{if(x.unit
 if((db.tplv||0)<2){const old=db.tpls||[];db.tpls=TPL0();(db.reports||[]).forEach(r=>{if(r.tpl){const o=old.find(x=>x.id===r.tpl),n=o&&db.tpls.find(x=>x.name===o.name);r.tpl=n?n.id:''}});db.tplv=2;save()}
 if((db.demov||0)<1){try{JSON.parse($('demo0').textContent).forEach(d=>{const t=db.tpls.find(x=>x.name===d.tp);db.reports.push({id:uid(),address:d.a,client:d.c,email:d.e,date:d.d,tech:d.t,tpl:t?t.id:'',paid:!!d.p,sent:!!d.s,master:false,demo:1,items:d.i.map(x=>({...NI(),...x,photos:[]}))});d.i.forEach(repoAdd)})}catch(e){console.warn(e)}db.demov=1;save()}
 const T=()=>db.tpls.find(t=>t.id===S.tid);
-function rr(){const y=window.scrollY,d=document.querySelector('.dlgb'),dy=d?d.scrollTop:0;render();window.scrollTo(0,y);const d2=document.querySelector('.dlgb');if(d2)d2.scrollTop=dy}
+function rr(){const y=window.scrollY,d=document.querySelector('.dlgb'),dy=d?d.scrollTop:0,dc=$('dlgc');
+  // חלון פתוח: מציירים מחדש רק את החלון, בלי לגעת בדף שמאחוריו
+  if(S.dlg&&d&&dc&&user()&&S.tab==='reports'&&S.rid){dc.innerHTML=dlgHtml();document.body.classList.toggle('dlgo',!!dc.innerHTML)}
+  else{render(true);if(window.scrollY!==y)window.scrollTo(0,y)}
+  const d2=document.querySelector('.dlgb');if(d2)d2.scrollTop=dy}
 function tplOpen(id){closeMenu();S.tid=id;render()}
 function tc(k,v){T().cfg[k]=v;save()}
 function su(i,k,v,re){T().secs[i][k]=v;save();if(re)rr()}
@@ -735,7 +739,7 @@ async function doLogin(){const u=$('lu').value.trim(),p=$('lp').value.trim();if(
   $('lerr').textContent='';_usr=u;try{localStorage.setItem(USERK,u)}catch(e){}S.tab='reports';render()}
 function logout(){_usr='';try{localStorage.removeItem(USERK)}catch(e){}S.tab='reports';S.rid=null;render()}
 
-function render(){
+function render(quiet){
   document.body.classList.toggle('lo',!user());
   if(!user()){$('app').innerHTML=loginView();const dc=$('dlgc');if(dc)dc.innerHTML='';document.body.classList.remove('dlgo');window.scrollTo(0,0);return}
   ['reports','repo','tpl'].forEach(t=>$('n-'+t).className=S.tab===t?'on':'');
@@ -743,6 +747,7 @@ function render(){
   $('app').innerHTML=S.tab==='repo'?repoView():S.tab==='tpl'?(S.tid?tplEdit():tplView()):S.rid?reportView():reportsView();
   let dc=$('dlgc');if(!dc){dc=document.createElement('div');dc.id='dlgc';document.body.appendChild(dc)}
   dc.innerHTML=S.tab==='reports'&&S.rid&&S.dlg?dlgHtml():'';document.body.classList.toggle('dlgo',!!dc.innerHTML);
+  if(quiet)return;
   const m=$('app');m.classList.remove('v');void m.offsetWidth;m.classList.add('v');
   window.scrollTo(0,0);
 }
