@@ -147,6 +147,49 @@ p.muted{margin:10px 4px}
 .trow .ok{color:#16a34a;font-weight:700}.trow .bad{color:var(--danger);font-weight:700}
 .chap{padding:10px 8px 4px;font-weight:800;color:var(--ink);font-size:15px;border-bottom:2px solid var(--p2)}
 .ovw{margin-bottom:16px}
+.rte{border:1.5px solid var(--line);border-radius:16px;background:var(--surf2);overflow:hidden}
+.rte:focus-within{border-color:var(--p2);box-shadow:var(--ring)}
+.rtb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--surf)}
+.rtb button{min-width:36px;height:34px;border:0;border-radius:10px;background:none;color:var(--ink);font:700 16px inherit;font-family:inherit;cursor:pointer}
+.rtb button:hover{background:var(--pink)}
+.rtb .cl{min-width:0;width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid var(--surf);box-shadow:0 0 0 1px var(--line)}
+.rtb .cl:hover{background:var(--c);transform:scale(1.12)}
+.rtb .clr{font-size:13px;font-weight:600;color:var(--ink3);margin-inline-start:auto;padding:0 8px}
+.ed{min-height:78px;padding:12px 15px;font-size:17px;line-height:1.55;color:var(--ink);outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{min-height:46px;border:1.5px solid var(--line);border-radius:14px;background:var(--surf2);color:var(--ink2);font:700 15px inherit;font-family:inherit;cursor:pointer;transition:background .15s,color .15s}
+.seg button.bad.on{background:var(--danger);border-color:var(--danger);color:#fff}
+.seg button.part.on{background:#e08a2f;border-color:#e08a2f;color:#fff}
+.seg button.ok.on{background:#16a34a;border-color:#16a34a;color:#fff}
+textarea.gray{color:#8a9391}
+.btn.pick{min-height:44px;margin:8px 0 0;font-size:15px}
+.sheet.tall{max-height:82vh;display:flex;flex-direction:column}
+.sheet.tall input{margin:4px 0 10px}
+.rpl{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.rpl button{text-align:start;border:1px solid var(--line);background:var(--surf2);border-radius:14px;padding:11px 14px;font:500 15px/1.45 inherit;font-family:inherit;color:var(--ink);cursor:pointer}
+.rpl button:hover{border-color:var(--p2)}
+.rpl small{display:block;color:var(--ink3);font-size:12px;font-weight:700}
+.selbar{display:grid;grid-template-columns:1fr 1.3fr .8fr;gap:8px}.selbar .btn{margin:0 0 10px;min-height:46px;font-size:15px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.selb{min-height:44px;font-size:15px;margin:0 0 10px}
+.trow.o5{grid-template-columns:34px 1fr 2fr .8fr .6fr}
+.trow .cb input{width:22px;height:22px;accent-color:var(--p);min-height:0}
+.trow.picked{background:var(--dangerbg)}
+.card.picked{outline:2px solid var(--danger)}
+.stc{font-size:12px;padding:1px 7px;border-radius:7px;color:#fff;white-space:nowrap}.stc.bad{background:var(--danger)}.stc.part{background:#e08a2f}.stc.ok{background:#16a34a}
+.prop .pl{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--line)}
+.prop .pl:last-child{border-bottom:0}
+.prop .pl>input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin-top:6px;accent-color:var(--p)}
+.prop .pl p{flex:1;min-width:0;margin:0;line-height:2.3;font-size:15.5px;color:var(--ink)}
+.prop .pl.off p{opacity:.4;text-decoration:line-through}
+.prop .pin{display:inline-block;width:90px;min-height:0;height:34px;padding:4px 8px;margin:0 3px;font-size:15px;border-radius:10px;vertical-align:middle}
+.prop .psel{display:inline-block;width:auto;max-width:100%;min-height:0;height:36px;padding:4px 10px 4px 34px;margin:0 3px;font-size:15px;border-radius:10px;vertical-align:middle;background-position:left 10px center;text-overflow:ellipsis}
+.btn.chkb{min-height:46px;font-size:15.5px;margin-top:4px}
+#vbtn.rec{background:var(--dangerbg);color:var(--danger);border-color:var(--danger)}
+.card.flash{animation:fl 1.4s ease}@keyframes fl{0%,40%{box-shadow:0 0 0 4px var(--p2)}100%{box-shadow:var(--sh2)}}
+.offb{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;background:#3a2409;color:#fff;font-size:14px;font-weight:600;padding:9px 16px;border-radius:12px;box-shadow:var(--sh2);max-width:calc(100vw - 32px);text-align:center}
+.doc .dst{color:#111}.doc .dq,.doc .dq b{color:#9a9a9a}
+@media(max-width:760px){.rtb{gap:2px;padding:5px 6px}.rtb button{min-width:30px;height:32px}.rtb .cl{width:22px;height:22px}.rtb .clr{font-size:12px;padding:0 4px}.trow.o5{grid-template-columns:28px .8fr 1.5fr .8fr .4fr}.selbar{grid-template-columns:1fr 1fr}.selbar .btn.red{grid-column:1/-1;order:-1}}
 p.lt{margin:10px 4px 0;color:var(--ink2);font-size:15px}p.lt b{color:var(--ink)}
 @media(max-width:760px){.trow{grid-template-columns:minmax(0,1fr) auto auto;gap:6px;font-size:14px;padding:12px 4px}.trow .ico.st{width:32px;height:40px}.trow .ico.st svg{width:22px;height:22px}.trow .kb{display:none}.trow.th .stt{font-size:12px}.trow .dd{font-size:12.5px}.trow span{overflow-wrap:break-word}.trow .hm{display:none}.trow .mo,.trow i.mo{display:inline}.trow small.mo{display:block}.trow .stt{gap:0}.trow.o4{grid-template-columns:.9fr 1.6fr .8fr .4fr}}
 .thead+.rep{border-top:0}
@@ -430,13 +473,20 @@ function dupReport(id){const r=db.reports.find(x=>x.id===id);const c=JSON.parse(
 function rmReport(id){if(!confirm('למחוק את הדוח?'))return;db.reports=db.reports.filter(x=>x.id!==id);save();closeMenu();paintList()}
 function paintList(){$('list').innerHTML=listHtml()}
 function newReport(){const r={id:uid(),address:'',client:'',email:'',date:today(),tech:'',items:[]};db.reports.push(r);save();openReport(r.id)}
-function openReport(id){S.rid=id;S.prev=false;render()}
+function openReport(id){S.rid=id;S.prev=false;S.selm=false;S.sel=new Set();render()}
 const R=()=>db.reports.find(r=>r.id===S.rid);
 function ru(k,v){R()[k]=v;save()}
 function iu(i,k,v){const x=R().items[i];x[k]=v;if(k==='unit'||k==='qty'){x.cost=String((parseFloat(x.unit)||0)*(parseFloat(x.qty)||0));const l=$('lt'+i);if(l)l.textContent=nis(parseFloat(x.cost)||0)}save();if(k==='unit'||k==='qty')$('tot').textContent=total()}
-const NI=()=>({cat:'',loc:'',desc:'',rec:'',quote:'',note:'',prop:'לא תקין',unit:'',qty:1,cost:'',fixed:false,photos:[]});
+const NI=()=>({cat:'',loc:'',desc:'',rec:'',quote:'',note:'',prop:'לא תקין',st:'',unit:'',qty:1,cost:'',photos:[]});
+S.sel=new Set();S.selm=false;
+function selMode(on){S.selm=on;S.sel=new Set();rr()}
+function selTog(i){S.sel.has(i)?S.sel.delete(i):S.sel.add(i);rr()}
+function selAll(){const n=R().items.length;S.sel=S.sel.size===n?new Set():new Set([...Array(n).keys()]);rr()}
+function selDel(){const n=S.sel.size;if(!n)return;if(!confirm(`למחוק ${n} ליקויים מהדוח?`))return;R().items=R().items.filter((x,i)=>!S.sel.has(i));save();selMode(false)}
+function ovRow(x,i){const sm=S.selm,on=S.sel.has(i);return `<div class="trow o4${sm?' o5':''}${x.st==='טופל'?' fx':''}${on?' picked':''}" onclick="${sm?`selTog(${i})`:`document.getElementById('it${i}').scrollIntoView({behavior:'smooth',block:'start'})`}">${sm?`<span class="cb"><input type="checkbox" ${on?'checked':''} aria-label="בחירת ליקוי ${i+1}" onclick="event.stopPropagation();selTog(${i})"></span>`:''}<span>${esc(x.loc||'—')}</span><span class="ad">${x.st?`<b class="stc ${STS.find(s=>s[0]===x.st)[1]}">${x.st}</b> `:''}${esc((plain(x.desc)||'ללא תיאור').slice(0,70))}</span><span class="${x.prop==='תקין'?'ok':'bad'}">${esc(x.prop||'—')}</span><span>${(x.photos||[]).length||''}</span></div>`}
 function overview(r){if(!r.items.length)return '';const g={};r.items.forEach((x,i)=>{const c=(x.cat||'ליקוי חופשי').split(' › ')[0];(g[c]=g[c]||[]).push([x,i])});
- return `<div class="list ovw noprint"><div class="trow th o4"><span>מיקום</span><span>ליקוי</span><span>תקינות</span><span>תמונות</span></div>${Object.entries(g).map(([c,a])=>`<div class="chap">${esc(c)}</div>`+a.map(([x,i])=>`<div class="trow o4${x.fixed?' fx':''}" onclick="document.getElementById('it${i}').scrollIntoView({behavior:'smooth',block:'start'})"><span>${esc(x.loc||'—')}</span><span class="ad">${esc((x.desc||'ללא תיאור').slice(0,70))}</span><span class="${x.prop==='תקין'?'ok':'bad'}">${esc(x.prop||'—')}</span><span>${(x.photos||[]).length||''}</span></div>`).join('')).join('')}</div>`}
+ const bar=S.selm?`<div class="selbar"><button class="btn sec" onclick="selAll()">${S.sel.size===r.items.length?'ביטול בחירה':'בחירת הכל'}</button><button class="btn red" onclick="selDel()" ${S.sel.size?'':'disabled'}>מחיקת ${S.sel.size} מסומנים</button><button class="btn sec" onclick="selMode(false)">סיום</button></div>`:`<button class="btn sec selb" onclick="selMode(true)">בחירת כמה ליקויים למחיקה</button>`;
+ return `<div class="noprint">${bar}<div class="list ovw"><div class="trow th o4${S.selm?' o5':''}">${S.selm?'<span></span>':''}<span>מיקום</span><span>ליקוי</span><span>תקינות</span><span>תמונות</span></div>${Object.entries(g).map(([c,a])=>`<div class="chap">${esc(c)}</div>`+a.map(([x,i])=>ovRow(x,i)).join('')).join('')}</div></div>`}
 const total=()=>R().items.reduce((s,x)=>s+(parseFloat(x.cost)||0),0).toLocaleString('he-IL')+' ₪';
 
 function reportView(){
@@ -447,7 +497,8 @@ function reportView(){
   const PRN=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>`;
   return `<div class="rv${tp?' hasdoc':''}${tp&&S.prev?' prev':''}"><h2 class="crumb"><a onclick="S.rid=null;render()" class="noprint">‹ לכל הדוחות</a></h2>
   ${tp?`<button class="btn sec pvb" onclick="S.prev=!S.prev;render()">${S.prev?'‹ חזרה לעריכת הדוח':`תצוגת הדוח המוכן (תבנית: ${esc(tp.name)})`}</button>`:''}
-  <div class="edit"><div class="card">${fld('address','כתובת')}${fld('client','שם לקוח')}${fld('email','אימייל','email')}${fld('date','תאריך')}${fld('tech','טכנאי')}<label>תבנית</label><select onchange="ru('tpl',this.value);rr()"><option value="">ללא תבנית</option>${db.tpls.map(t=>`<option value="${t.id}" ${r.tpl===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select><label class="chk"><span>דוח מאסטר (תבנית)</span><input type="checkbox" ${r.master?'checked':''} onchange="ru('master',this.checked)"></label></div>${fieldsBlock(r)}
+  <button class="btn sec chkb" onclick="checkReport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11l2 2 4-4"/></svg>בדיקת חוסרים בדוח</button>
+  <div class="edit"><div class="card" id="top">${fld('address','כתובת')}${fld('client','שם לקוח')}${fld('email','אימייל','email')}${fld('date','תאריך')}${fld('tech','טכנאי')}<label>תבנית</label><select onchange="ru('tpl',this.value);rr()"><option value="">ללא תבנית</option>${db.tpls.map(t=>`<option value="${t.id}" ${r.tpl===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select><label class="chk"><span>דוח מאסטר (תבנית)</span><input type="checkbox" ${r.master?'checked':''} onchange="ru('master',this.checked)"></label></div>${fieldsBlock(r)}${propCard(r,tp)}
   <h2>ליקויים</h2>${overview(r)}
   ${r.items.map((x,i)=>itemCard(x,i)).join('')||empty('עוד לא נוספו ליקויים','הוסיפו ליקוי מהמאגר או כתבו ליקוי חופשי למטה.')}
   <div class="tot">סה״כ עלות<span id="tot">${total()}</span></div>
@@ -455,21 +506,50 @@ function reportView(){
    <select style="margin-top:8px" onchange="S.pick={c:this.value,s:''};render()"><option value="">בחר קטגוריה</option>${db.repo.map(c=>`<option value="${c.id}" ${c.id===S.pick.c?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
    ${cat?`<select style="margin-top:8px" onchange="S.pick.s=this.value;render()"><option value="">בחר תת-קטגוריה</option>${cat.subs.map(s=>`<option value="${s.id}" ${s.id===S.pick.s?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`:''}
    ${sub?sub.defects.map(d=>`<button class="btn sec" onclick="addFrom('${d.id}')">${IC.plus}${esc((d.desc||'ללא תיאור').slice(0,50))}</button>`).join('')||'<p class="muted">אין ליקויים בתת-קטגוריה הזו</p>':''}
-   <button class="btn sec" onclick="addFree()">${IC.plus}ליקוי חופשי</button></div>
+   <button class="btn sec" onclick="addFree()">${IC.plus}ליקוי חופשי</button><button class="btn sec" id="vbtn" onclick="voiceAdd()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>הוספת ליקוי בהקלטה</span></button><p class="sethint">בהקלטה: אומרים משפט, למשל "סדק בטיח בחדר השינה". התוכנה מחפשת ליקוי מתאים במאגר וממלאת אותו, כולל המיקום.</p></div>
   <button class="btn" onclick="window.print()">${PRN}הפק דוח (PDF / הדפסה)</button>
   <button class="btn red" onclick="delReport()">מחק דוח</button></div>
   ${tp?docHtml(r,tp)+`<button class="btn pb2" onclick="window.print()">${PRN}הפק דוח (PDF / הדפסה)</button>`:''}</div>`;
 }
+/* ---------- טקסט מעוצב (הדגשה וצבע) ---------- */
+const RTC=[['#111111','שחור'],['#d92d20','אדום'],['#1d4ed8','כחול'],['#15803d','ירוק'],['#c2410c','כתום']];
+function sanitize(h){const t=document.createElement('template');t.innerHTML=h;const OK={B:1,STRONG:1,U:1,I:1,EM:1,BR:1,DIV:1,P:1,SPAN:1,FONT:1};
+ (function walk(n){[...n.childNodes].forEach(c=>{if(c.nodeType===3)return;if(c.nodeType!==1||c.tagName==='SCRIPT'||c.tagName==='STYLE'){c.remove();return}walk(c);
+  if(!OK[c.tagName]){c.replaceWith(...c.childNodes);return}
+  const col=c.style&&c.style.color||c.getAttribute('color')||'',bw=c.style&&c.style.fontWeight,ud=c.style&&(c.style.textDecorationLine||c.style.textDecoration);
+  [...c.attributes].forEach(a=>c.removeAttribute(a.name));
+  if(/^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|[a-z]+)$/i.test(col.trim()))c.style.color=col.trim();
+  if(bw&&(bw==='bold'||+bw>=600))c.style.fontWeight='700';if(ud&&/underline/.test(ud))c.style.textDecoration='underline'})})(t.content);
+ return t.innerHTML}
+const isH=v=>/<[a-z][^>]*>/i.test(v||'');
+const rich=v=>isH(v)?sanitize(v):esc(v||'').replace(/\n/g,'<br>');
+const plain=v=>{if(!isH(v))return v||'';const d=document.createElement('div');d.innerHTML=sanitize(v.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(div|p)>/gi,'\n'));return d.textContent.trim()};
+function fmt(c,v){try{document.execCommand('styleWithCSS',false,true)}catch(e){}document.execCommand(c,false,v||null)}
+const ND='onmousedown="event.preventDefault()" onpointerdown="event.preventDefault()"';
+function rte(i,k,l){const x=R().items[i];return `<label>${l}</label><div class="rte"><div class="rtb noprint"><button type="button" ${ND} onclick="fmt('bold')" aria-label="הדגשה"><b>B</b></button><button type="button" ${ND} onclick="fmt('underline')" aria-label="קו תחתון"><u>U</u></button>${RTC.map(([c,n])=>`<button type="button" class="cl" style="--c:${c}" ${ND} onclick="fmt('foreColor','${c}')" aria-label="צבע ${n}" title="${n}"></button>`).join('')}<button type="button" class="clr" ${ND} onclick="fmt('removeFormat')">נקה עיצוב</button></div><div class="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${l}" oninput="iu(${i},'${k}',sanitize(this.innerHTML))">${rich(x[k])}</div></div>`}
+/* ---------- מצב טיפול ---------- */
+const STS=[['לא טופל','bad'],['טופל חלקית','part'],['טופל','ok']];
+function stSet(i,v){const x=R().items[i];x.st=x.st===v?'':v;save();rr()}
+/* ---------- בחירת תיקון נדרש מרשימה ---------- */
+function recPick(i){const x=R().items[i],mine=(x.cat||'').split(' › ')[0],seen=new Set(),L=[];
+ db.repo.forEach(c=>c.subs.forEach(s=>s.defects.forEach(d=>{const t=(d.rec||'').trim();if(t&&!seen.has(t)){seen.add(t);L.push([c.name===mine?0:1,c.name,t])}})));L.sort((a,b)=>a[0]-b[0]);
+ const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeMenu()};
+ o.innerHTML=`<div class="sheet tall"><h3>בחירת תיקון נדרש</h3><p>${mine?`תחילה תיקונים מהפרק "${esc(mine)}"`:'כל התיקונים מהמאגר'}</p><input placeholder="חיפוש תיקון" oninput="const q=this.value.trim();document.querySelectorAll('#rpl button').forEach(b=>b.hidden=q&&!b.textContent.includes(q))"><div id="rpl" class="rpl">${L.map(([,c,t])=>`<button type="button" onclick="recSet(${i},this.dataset.t)" data-t="${esc(t)}"><small>${esc(c)}</small>${esc(t)}</button>`).join('')||'<p class="muted">אין תיקונים במאגר עדיין.</p>'}</div></div>`;
+ document.body.appendChild(o)}
+function recSet(i,t){const x=R().items[i];x.rec=x.rec&&plain(x.rec)?rich(x.rec)+'<br>'+esc(t):t;save();closeMenu();rr()}
 function itemCard(x,i){
-  const ta=(k,l)=>`<label>${l}</label><textarea oninput="iu(${i},'${k}',this.value)">${esc(x[k])}</textarea>`;
-  return `<div class="card" id="it${i}"><div class="ihead"><b><span class="n">${i+1}</span>${esc(x.cat||'ליקוי חופשי')}</b><button class="x noprint" aria-label="הסרה" onclick="rmItem(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  const ta=(k,l,c='')=>`<label>${l}</label><textarea class="${c}" oninput="iu(${i},'${k}',this.value)">${esc(x[k])}</textarea>`;
+  return `<div class="card${S.selm&&S.sel.has(i)?' picked':''}" id="it${i}"><div class="ihead"><b><span class="n">${i+1}</span>${esc(x.cat||'ליקוי חופשי')}</b><button class="x noprint" aria-label="הסרה" onclick="rmItem(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <label>תקינות</label><select onchange="iu(${i},'prop',this.value)">${['לא תקין','תקין',''].map(v=>`<option value="${v}" ${x.prop===v?'selected':''}>${v||'— לא צוין —'}</option>`).join('')}</select>
-  ${ta('loc','מיקום')}${ta('desc','ליקוי')}${ta('rec','המלצה')}${ta('quote','ציטטא (תקן / מפרט)')}${ta('note','הערה')}
+  ${ta('loc','מיקום')}
+  <label>מצב טיפול <small class="muted">(יופיע מודגש בתחילת תיאור הליקוי)</small></label><div class="seg" role="group" aria-label="מצב טיפול">${STS.map(([v,c])=>`<button type="button" class="${c}${x.st===v?' on':''}" aria-pressed="${x.st===v}" onclick="stSet(${i},'${v}')">${v}</button>`).join('')}</div>
+  ${rte(i,'desc','ליקוי')}
+  <label>תמונות</label><div class="photos">${(x.photos||[]).map((p,j)=>`<div><img src="${p}" alt=""><button onclick="rmPhoto(${i},${j})" aria-label="הסרת תמונה">×</button></div>`).join('')}</div>
+  ${attachBar(i)}
+  ${rte(i,'rec','תיקונים נדרשים')}<button type="button" class="btn sec pick" onclick="recPick(${i})">${IC.plus}בחירת תיקון מהרשימה</button>
+  ${ta('quote','ציטטא (תקן / מפרט)','gray')}${rte(i,'note','הערה')}
   <div class="g3"><div><label>עלות יחידה ₪</label><input type="number" inputmode="decimal" value="${esc(x.unit)}" oninput="iu(${i},'unit',this.value)"></div><div><label>מספר יחידות</label><input type="number" inputmode="decimal" min="0" value="${esc(x.qty)}" oninput="iu(${i},'qty',this.value)"></div></div>
-  <p class="lt">סה״כ לליקוי: <b id="lt${i}">${nis(parseFloat(x.cost)||0)}</b></p>
-  <label class="chk"><span>טופל</span><input type="checkbox" ${x.fixed?'checked':''} onchange="iu(${i},'fixed',this.checked)"></label>
-  <div class="photos">${(x.photos||[]).map((p,j)=>`<div><img src="${p}"><button onclick="rmPhoto(${i},${j})">×</button></div>`).join('')}</div>
-  ${attachBar(i)}</div>`;
+  <p class="lt">סה״כ לליקוי: <b id="lt${i}">${nis(parseFloat(x.cost)||0)}</b></p></div>`;
 }
 function addFrom(id){const cat=db.repo.find(x=>x.id===S.pick.c),sub=cat.subs.find(x=>x.id===S.pick.s),d=sub.defects.find(x=>x.id===id);
   R().items.push({...NI(),cat:cat.name+' › '+sub.name,desc:d.desc,rec:d.rec,note:d.note,unit:d.cost,cost:d.cost,photos:d.img?[d.img]:[]});save();rr()}
@@ -481,7 +561,7 @@ function delReport(){if(confirm('למחוק את הדוח?')){db.reports=db.repo
 
 /* ---------- תבניות ---------- */
 const TPL0=()=>JSON.parse($('tpl0').textContent).map(t=>({...t,id:uid(),secs:t.secs.map(s=>({...s,id:uid()}))}));
-if((db.iv||0)<1){(db.reports||[]).forEach(r=>(r.items||[]).forEach(x=>{if(x.unit==null)x.unit=x.cost;if(x.qty==null)x.qty=1;if(x.prop==null)x.prop='לא תקין'}));db.iv=1;save()}
+if((db.iv||0)<2){(db.reports||[]).forEach(r=>(r.items||[]).forEach(x=>{if(x.unit==null)x.unit=x.cost;if(x.qty==null)x.qty=1;if(x.prop==null)x.prop='לא תקין';if(x.st==null)x.st=x.fixed?'טופל':'';delete x.fixed}));db.iv=2;save()}
 if((db.tplv||0)<2){const old=db.tpls||[];db.tpls=TPL0();(db.reports||[]).forEach(r=>{if(r.tpl){const o=old.find(x=>x.id===r.tpl),n=o&&db.tpls.find(x=>x.name===o.name);r.tpl=n?n.id:''}});db.tplv=2;save()}
 const T=()=>db.tpls.find(t=>t.id===S.tid);
 function rr(){const y=window.scrollY;render();window.scrollTo(0,y)}
@@ -513,17 +593,61 @@ function tplEdit(){const t=T();if(!t){S.tid=null;return tplView()}const c=t.cfg;
  <h2>פרקים</h2><p class="sethint">בטקסט אפשר לכתוב {שם_לקוח}, {כתובת_הנכס} ו-{תאריך_יצירה}. בדוח המוכן הם יוחלפו בפרטים של הדוח.</p>
  ${t.secs.map((s,i)=>secCard(s,i,t.secs.length)).join('')}
  <button class="btn sec" onclick="secAdd()">${IC.plus}הוספת פרק טקסט</button><button class="btn sec" onclick="secAddImg()">${IC.plus}הוספת פרק תמונה</button>`}
+/* ---------- פרטי הנכס: טופס שנבנה מטקסט התבנית ---------- */
+const isProp=s=>s.k==='text'&&/תיאור\s+ה?נכס/.test(s.t);
+function pEnd(s){let d=0;for(let i=0;i<s.length;i++){const c=s[i];if(c==='(')d++;else if(c===')')d--;else if(!d&&/[,.;]/.test(c))return i}return s.length}
+function pWords(s){return s.replace(/\([^)]*\)/g,' ').trim().split(/\s+/).filter(Boolean).length}
+function pBack(s,k){const re=/\([^)]*\)|[^\s(]+/g;const tk=[];let m;while((m=re.exec(s)))tk.push([m.index,m[0]]);let n=0,st=s.length;
+ for(let j=tk.length-1;j>=0;j--){const [ix,w]=tk[j];if(w[0]==='('){st=ix;continue}if(n>=k||/[,.:;]$/.test(w))break;n++;st=ix}return [s.slice(0,st),s.slice(st)]}
+function pBl(s){const o=[];s.split(/(_{2,})/).forEach((p,j)=>{if(!p)return;o.push(j%2?{t:'b'}:{t:'x',s:p})});return o}
+function pLine(L){const P='\u0001',l=L.replace(/ו\/או/g,'ו'+P+'או'),U=s=>s.split(P).join('/');if(!l.includes('/'))return pBl(U(l));
+ const sg=l.split('/'),n=sg.length,last=sg[n-1],cut=pEnd(last),lo=last.slice(0,cut),tail=last.slice(cut),mid=sg.slice(1,n-1);
+ const k=Math.max(1,Math.min(...[...mid,lo].map(pWords)));const [pre,first]=pBack(sg[0],k);
+ return [...pBl(U(pre)),{t:'c',o:[first,...mid,lo].map(s=>U(s).trim()).filter(Boolean)},...pBl(U(tail))]}
+function pModel(s){return s.x.split('\n').map(pLine)}
+function pText(s,r){const d=(r.pd||{})[s.id]||{},off=d.off||{},v=d.v||{};
+ return s.x.split('\n').map((L,li)=>{if(off[li])return null;const tk=pLine(L);if(!tk.some(t=>t.t!=='x'))return L;let j=0;
+  return tk.map(t=>t.t==='x'?t.s:t.t==='b'?(v[li+'-'+(j++)]||'____'):(v[li+'-'+(j++)]||t.o.join('/ '))).join('')}).filter(l=>l!==null).join('\n')}
+function pdSet(sec,k,val,isOff){const r=R();r.pd=r.pd||{};const d=r.pd[sec]=r.pd[sec]||{off:{},v:{}};if(isOff)d.off[k]=!val;else d.v[k]=val;save()}
+function propCard(r,tp){const s=tp&&tp.secs.find(x=>x.on&&isProp(x));if(!s)return '';const K=s.id,d=(r.pd||{})[K]||{},off=d.off||{},v=d.v||{};
+ const rows=s.x.split('\n').map((L,li)=>{const tk=pLine(L);if(!tk.some(t=>t.t!=='x'))return '';let j=0;
+  return `<div class="pl${off[li]?' off':''}"><input type="checkbox" ${off[li]?'':'checked'} aria-label="לכלול את השורה בדוח" onchange="pdSet('${K}',${li},this.checked,1);this.parentNode.classList.toggle('off',!this.checked)"><p>${tk.map(t=>{if(t.t==='x')return esc(t.s);const id=li+'-'+(j++);
+   return t.t==='b'?`<input class="pin" value="${esc(v[id]||'')}" aria-label="השלמה" oninput="pdSet('${K}','${id}',this.value)">`:`<select class="psel" onchange="pdSet('${K}','${id}',this.value)"><option value="">— בחירה —</option>${t.o.map(o=>`<option value="${esc(o)}" ${v[id]===o?'selected':''}>${esc(o.replace(/\s*\([^)]*\)/g,''))}</option>`).join('')}</select>`}).join('')}</p></div>`}).join('');
+ return `<h2>פרטי הנכס</h2><div class="card prop" id="propc"><p class="sethint">ממלאים את החסר ובוחרים מהרשימות. שורה שלא מתאימה מורידים בתיבת הסימון שלידה.</p>${rows}</div>`}
+/* ---------- בדיקת חוסרים בדוח ---------- */
+function checkReport(){const r=R(),tp=db.tpls.find(t=>t.id===r.tpl),P=[];const go=(id,t)=>P.push([id,t]);
+ [['address','כתובת'],['client','שם לקוח'],['email','אימייל'],['date','תאריך'],['tech','טכנאי']].forEach(([k,l])=>{if(!(r[k]||'').trim())go('top',`חסר ${l} בפרטי הדוח`)});
+ if(!tp)go('top','לא נבחרה תבנית לדוח');
+ const ps=tp&&tp.secs.find(x=>x.on&&isProp(x));if(ps){const t=pText(ps,r),b=(t.match(/____/g)||[]).length,c=pModel(ps).flat().filter(x=>x.t==='c').length,d=(r.pd||{})[ps.id]||{},sel=Object.keys(d.v||{}).filter(k=>d.v[k]).length;
+  if(b)go('propc',`פרטי הנכס: ${b} מקומות ריקים להשלמה`);if(c&&!sel)go('propc','פרטי הנכס: לא נבחר אף פרט מהרשימות')}
+ if(!r.items.length)go('top','אין ליקויים בדוח');
+ r.items.forEach((x,i)=>{const m=[];if(!(x.loc||'').trim())m.push('מיקום');if(!plain(x.desc))m.push('תיאור ליקוי');if(!plain(x.rec))m.push('תיקונים נדרשים');if(!(parseFloat(x.cost)>0))m.push('עלות');if(!(x.photos||[]).length)m.push('תמונות');if(!x.prop)m.push('תקינות');
+  if(m.length)go('it'+i,`ליקוי ${i+1} (${plain(x.desc).slice(0,30)||x.cat||'ללא תיאור'}): חסר ${m.join(', ')}`)});
+ const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeMenu()};
+ o.innerHTML=`<div class="sheet tall"><h3>בדיקת חוסרים</h3><p>${P.length?`נמצאו ${P.length} דברים להשלמה. לחיצה על שורה מעבירה אליה.`:'הכל מלא. הדוח מוכן להפקה.'}</p><div class="rpl">${P.map(([id,t])=>`<button type="button" onclick="closeMenu();S.prev=false;const e=document.getElementById('${id}');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})">${esc(t)}</button>`).join('')}</div></div>`;
+ if(S.prev){S.prev=false;render()}document.body.appendChild(o)}
+/* ---------- הוספת ליקוי בהקלטה קולית ---------- */
+const ROOMS=['חדר שינה הורים','חדר הורים','חדר שינה','חדר ילדים','חדר רחצה','חדר אמבטיה','חדר שירותים','חדר המדרגות','חדר כביסה','ממ"ד','ממד','סלון','מטבח','מרפסת שירות','מרפסת','שירותים','מקלחת','אמבטיה','פרוזדור','מסדרון','מבואה','כניסה','חצר','גג','מחסן','חניה','לובי','פינת אוכל'];
+function voiceAdd(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('הדפדפן הזה לא תומך בהקלטה. נסה בכרום.');return}
+ const rec=new SR();rec.lang='he-IL';rec.interimResults=false;rec.maxAlternatives=1;const b=$('vbtn');if(b){b.classList.add('rec');b.lastChild.textContent='מקשיב… דבר עכשיו'}
+ rec.onresult=e=>voiceText(e.results[0][0].transcript);rec.onerror=e=>{alert(e.error==='not-allowed'?'צריך לאשר גישה למיקרופון.':'לא הצלחתי לשמוע. נסה שוב.')};rec.onend=()=>{const b=$('vbtn');if(b){b.classList.remove('rec');b.lastChild.textContent='הוספת ליקוי בהקלטה'}};rec.start()}
+function voiceText(t){const W=s=>plain(s).replace(/["'.,]/g,' ').split(/\s+/).filter(w=>w.length>2);const tw=new Set(W(t));let best=null,bs=0;
+ db.repo.forEach(c=>c.subs.forEach(s=>s.defects.forEach(d=>{const dw=W(d.desc);const sc=dw.filter(w=>tw.has(w)).length/Math.max(3,dw.length);if(sc>bs){bs=sc;best=[c,s,d]}})));
+ const loc=ROOMS.find(r=>new RegExp(r.split(' ').map((w,j)=>(j?'ה?':'')+w.replace(/"/g,'"?')).join('\\s+')).test(t))||'';const it={...NI(),loc};
+ if(best&&bs>=.34){const [c,s,d]=best;Object.assign(it,{cat:c.name+' › '+s.name,desc:d.desc,rec:d.rec,note:d.note,unit:d.cost,cost:d.cost,photos:d.img?[d.img]:[]})}else it.desc=t;
+ R().items.push(it);save();rr();const i=R().items.length-1;setTimeout(()=>{const e=$('it'+i);if(e){e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.add('flash')}},50);
+ setTimeout(()=>alert(`שמעתי: "${t}"\n\n${best&&bs>=.34?`נוסף מהמאגר: ${plain(it.desc)}`:'לא נמצא ליקוי מתאים במאגר, נוסף כליקוי חופשי.'}${loc?`\nמיקום: ${loc}`:''}`),400)}
 /* ---------- דוח מוכן לפי תבנית ---------- */
 const nis=v=>Math.round(v).toLocaleString('he-IL')+' ₪';
 function fillPh(x,r){return x.replace(/\{\s*שם_לקוח\s*\}/g,r.client||'').replace(/\{\s*כתובת_הנכס\s*\}/g,r.address||'').replace(/\{\s*תאריך_יצירה\s*\}/g,r.date||'')}
 function dxHtml(x){const ls=x.split('\n'),h=ls[0].length<45?`<h3>${esc(ls.shift())}</h3>`:'';const b=ls.join('\n').trim();return h+(b?`<div class="dx">${esc(b)}</div>`:'')}
 function docHtml(r,t){const c=t.cfg,its=r.items,cost=x=>parseFloat(x.cost)||0;
  const sub=its.reduce((s,x)=>s+cost(x),0),sup=sub*c.sup/100,unx=sub*c.unx/100,pre=sub+sup+unx,vat=pre*c.vat/100;
- const q=x=>parseFloat(x.qty)||1, P=(l,v)=>v?`<p><b>${l} </b>${esc(v)}</p>`:'';
- const finds=()=>its.map((x,i)=>`<div class="df"><h4>${i+1}. ${esc(x.cat||'ליקוי')}</h4>${P('מיקום:',x.loc)}${P('ממצאים:',x.desc)}${c.rec?P('תיקונים נדרשים ומסקנות:',x.rec):''}${P('ציטטא:',x.quote)}${P('הערות:',x.note)}${c.prices&&x.cost?`<p><b>עלות: </b>${q(x)>1?`${q(x)} × ${nis(parseFloat(x.unit)||0)} = `:''}${nis(cost(x))}</p>`:''}${(x.photos||[]).length?`<div class="dph">${x.photos.map(p=>`<img src="${p}" alt="">`).join('')}</div>`:''}</div>`).join('')||'<p>לא נמצאו ליקויים.</p>';
+ const q=x=>parseFloat(x.qty)||1, P=(l,v,c='')=>plain(v)?`<p class="${c}"><b>${l} </b>${rich(v)}</p>`:'';
+ const finds=()=>its.map((x,i)=>`<div class="df"><h4>${i+1}. ${esc(x.cat||'ליקוי')}</h4>${P('מיקום:',x.loc)}${plain(x.desc)||x.st?`<p><b>ממצאים: </b>${x.st?`<b class="dst">${esc(x.st)}.</b> `:''}${rich(x.desc)}</p>`:''}${(x.photos||[]).length?`<div class="dph">${x.photos.map(p=>`<img src="${p}" alt="">`).join('')}</div>`:''}${c.rec?P('תיקונים נדרשים ומסקנות:',x.rec):''}${P('ציטטא:',x.quote,'dq')}${P('הערות:',x.note)}${c.prices&&x.cost?`<p><b>עלות: </b>${q(x)>1?`${q(x)} × ${nis(parseFloat(x.unit)||0)} = `:''}${nis(cost(x))}</p>`:''}</div>`).join('')||'<p>לא נמצאו ליקויים.</p>';
  const ft=(l,v,k='')=>`<tr${k}><td colspan="2">${l}</td><td>${nis(v)}</td></tr>`;
- const costs=()=>c.prices?`<table class="dt"><thead><tr><th>#</th><th>ליקוי</th><th>עלות</th></tr></thead><tbody>${its.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.cat||(x.desc||'').slice(0,60))}</td><td>${nis(cost(x))}</td></tr>`).join('')}</tbody>${c.sum?`<tfoot>${ft('סה״כ ליקויים',sub)}${c.sup?ft(`פיקוח הנדסי ${c.sup}%`,sup):''}${c.unx?ft(`בלתי צפוי ${c.unx}%`,unx):''}${c.vat?ft(`מע״מ ${c.vat}%`,vat):''}${ft('סה״כ כולל',pre+vat,' class="gt"')}</tfoot>`:''}</table>`:'';
- const body=s=>s.k==='image'?(s.img?`<img class="dimg" src="${s.img}" alt="">`:''):(s.x?dxHtml(fillPh(s.x,r)):'')+(s.t.trim()==='ממצאים'?finds():s.t.trim()==='טבלת עלויות'?costs():'');
+ const costs=()=>c.prices?`<table class="dt"><thead><tr><th>#</th><th>ליקוי</th><th>עלות</th></tr></thead><tbody>${its.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.cat||plain(x.desc).slice(0,60))}</td><td>${nis(cost(x))}</td></tr>`).join('')}</tbody>${c.sum?`<tfoot>${ft('סה״כ ליקויים',sub)}${c.sup?ft(`פיקוח הנדסי ${c.sup}%`,sup):''}${c.unx?ft(`בלתי צפוי ${c.unx}%`,unx):''}${c.vat?ft(`מע״מ ${c.vat}%`,vat):''}${ft('סה״כ כולל',pre+vat,' class="gt"')}</tfoot>`:''}</table>`:'';
+ const body=s=>s.k==='image'?(s.img?`<img class="dimg" src="${s.img}" alt="">`:''):(s.x?dxHtml(fillPh(isProp(s)?pText(s,r):s.x,r)):'')+(s.t.trim()==='ממצאים'?finds():s.t.trim()==='טבלת עלויות'?costs():'');
  return `<div class="doc" style="font-family:${c.font==='arial'?'Arial,sans-serif':"'David Libre',David,serif"};font-size:${c.fs||12}pt">${t.secs.filter(s=>s.on).map(s=>{const b=body(s);return b?`<section class="ds${s.np?' np':''}">${b}</section>`:''}).join('')}</div>`}
 const KEBAB='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
 function tplView(){return `<h2>תבניות</h2>
@@ -569,6 +693,10 @@ function render(){
   window.scrollTo(0,0);
 }
 render();
+/* ---------- עבודה בלי אינטרנט ---------- */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+function netBadge(){let b=$('offb');if(navigator.onLine){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='offb';b.className='offb noprint';b.setAttribute('role','status');b.textContent='אין חיבור לאינטרנט. אפשר להמשיך לעבוד, הכל נשמר במכשיר.';document.body.appendChild(b)}}
+addEventListener('online',netBadge);addEventListener('offline',netBadge);netBadge();
 </script>
 </body>
 </html>

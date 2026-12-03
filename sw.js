@@ -1,0 +1,36 @@
+/* Yogit: עבודה גם בלי אינטרנט.
+   האתר נטען מהרשת כשיש חיבור (תמיד הגרסה העדכנית), ונשמר בזיכרון של הדפדפן.
+   בלי חיבור, הדפדפן פותח את העותק השמור. הנתונים עצמם נשמרים ממילא במכשיר. */
+const CACHE = 'yogit-v1';
+const CORE = ['./', './index.html'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+const put = (req, res) => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; };
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin === location.origin) {
+    // רשת קודם, ובלי חיבור: העותק השמור
+    e.respondWith(
+      fetch(req).then(res => (res.ok ? put(req, res) : res))
+        .catch(() => caches.match(req).then(m => m || caches.match('./index.html')))
+    );
+  } else if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
+    // גופנים: מהזיכרון קודם
+    e.respondWith(caches.match(req).then(m => m || fetch(req).then(res => put(req, res))));
+  }
+});
