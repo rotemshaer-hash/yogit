@@ -18,6 +18,7 @@
  --sh1:0 1px 2px rgba(30,20,90,.06),0 2px 8px rgba(30,20,90,.05);
  --sh2:0 2px 4px rgba(30,20,90,.05),0 10px 28px rgba(30,20,90,.10);
  --ring:0 0 0 3px rgba(14,154,147,.35);
+ --th:#7f9391;
  --r:20px;--navh:68px;--sb:env(safe-area-inset-bottom,0px);--sidew:236px;
 }
 @media(max-width:760px){:root{--sidew:84px}}
@@ -30,6 +31,7 @@
  --glass:rgba(10,24,23,.72);
  --sh1:0 1px 2px rgba(0,0,0,.4);--sh2:0 10px 30px rgba(0,0,0,.45);
  --ring:0 0 0 3px rgba(45,212,197,.45);
+ --th:#33504d;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
@@ -124,7 +126,29 @@ nav button.on{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(14,15
 .tot span{font-size:24px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums;color:#fff;direction:rtl}
 .muted{color:var(--ink3)}
 p.muted{margin:10px 4px}
-.thead{display:flex;justify-content:space-between;padding:12px 8px 10px;color:var(--ink3);font-size:13px;font-weight:700;border-bottom:1px solid var(--line)}
+.thead,.trow.th{background:var(--th);color:#fff;font-size:14px;font-weight:700;border-radius:12px 12px 0 0;margin:4px -4px 0;padding:11px 12px}
+.thead{display:flex;justify-content:space-between}
+.trow{display:grid;grid-template-columns:1.5fr 1.4fr .9fr 1fr 118px;gap:10px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px;color:var(--ink2);transition:background .12s}
+.trow:not(.th):hover{background:var(--surf2)}
+.trow:last-child{border-bottom:0}
+.trow span{min-width:0;overflow-wrap:anywhere}
+.trow .ad{color:var(--p);font-weight:700}
+.trow small{display:block;font-size:13px;color:var(--ink3);font-weight:400}
+.trow .dd{color:var(--ink3);font-size:14px}
+.trow .stt{display:flex;align-items:center;gap:0;justify-content:flex-end}
+.trow.th .stt{justify-content:center}
+.trow .mo,.trow i.mo{display:none;font-style:normal}
+.ico.st svg{width:24px;height:24px}
+.ico.st{color:var(--ink3)}
+.ico.st.on{color:#16a34a}
+.ico.kb{color:var(--ink3)}
+.trow.o4{grid-template-columns:1fr 2fr .8fr .6fr}
+.trow.fx .ad{text-decoration:line-through;opacity:.6}
+.trow .ok{color:#16a34a;font-weight:700}.trow .bad{color:var(--danger);font-weight:700}
+.chap{padding:10px 8px 4px;font-weight:800;color:var(--ink);font-size:15px;border-bottom:2px solid var(--p2)}
+.ovw{margin-bottom:16px}
+p.lt{margin:10px 4px 0;color:var(--ink2);font-size:15px}p.lt b{color:var(--ink)}
+@media(max-width:760px){.trow{grid-template-columns:minmax(0,1fr) auto auto;gap:6px;font-size:14px;padding:12px 4px}.trow .ico.st{width:32px;height:40px}.trow .ico.st svg{width:22px;height:22px}.trow .kb{display:none}.trow.th .stt{font-size:12px}.trow .dd{font-size:12.5px}.trow span{overflow-wrap:break-word}.trow .hm{display:none}.trow .mo,.trow i.mo{display:inline}.trow small.mo{display:block}.trow .stt{gap:0}.trow.o4{grid-template-columns:.9fr 1.6fr .8fr .4fr}}
 .thead+.rep{border-top:0}
 .out{margin-top:auto;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;border:0;border-radius:16px;background:none;color:var(--ink3);font:600 15px/1.2 inherit;font-family:inherit;text-align:start;cursor:pointer;padding:10px 14px;transition:background .2s,color .2s}
 .out svg{width:21px;height:21px;flex:none}
@@ -376,7 +400,7 @@ function delDefect(d){if(!confirm('למחוק?'))return;const {sub}=cur();sub.de
 /* ---------- דוחות ---------- */
 function reportsView(){
   const techs=[...new Set(db.reports.map(r=>r.tech).filter(Boolean))];
-  return `<h2>דוחות</h2>
+  return `<h2>דוחות לפי טכנאי</h2>
   <button class="btn" onclick="newReport()">${IC.plus}דוח חדש</button>
   <label style="margin-top:8px">סינון</label>
   <select onchange="S.tech=this.value;paintList()"><option value="">כל הטכנאים</option>${techs.map(t=>`<option ${S.tech===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
@@ -387,8 +411,11 @@ function reportsView(){
 function listHtml(){
   const q=S.q.trim();
   const a=db.reports.filter(r=>(!S.tech||r.tech===S.tech)&&(!S.master||r.master)&&(!q||[r.address,r.client,r.email].join(' ').includes(q))).reverse();
-  return a.length?a.map(r=>`<div class="rep" onclick="rowMenu('${r.id}')"><div class="main"><div class="a">${esc(r.address||'(ללא כתובת)')}${r.master?'<span class="mtag">מאסטר</span>':''}</div><div class="c">${esc(r.client)}</div><div class="m">${esc(r.email)}</div></div><div class="d">${esc(r.date)}<br>${esc(r.tech)}</div>${IC.chev}</div>`).join(''):empty('אין דוחות עדיין','לחצו על "דוח חדש" כדי להתחיל בדק בית ראשון.');
+  return a.length?`<div class="trow th"><span>כתובת<i class="mo"> ולקוח</i></span><span class="hm">לקוח</span><span>תאריך<i class="mo"> וטכנאי</i></span><span class="hm">טכנאי</span><span class="stt">סטאטוס</span></div>`+a.map(r=>`<div class="trow" onclick="rowMenu('${r.id}')"><span class="ad">${esc(r.address||'(ללא כתובת)')}${r.master?'<span class="mtag">מאסטר</span>':''}<small class="mo">${esc(r.client||r.email)}</small></span><span class="hm cl">${esc(r.client)}<small>${esc(r.email)}</small></span><span class="dd">${esc(r.date)}<small class="mo">${esc(r.tech)}</small></span><span class="hm dd">${esc(r.tech)}</span><span class="stt">${stBtn(r,'paid')}${stBtn(r,'sent')}<button class="ico kb" aria-label="פעולות" onclick="event.stopPropagation();rowMenu('${r.id}')">${KEBAB}</button></span></div>`).join(''):empty('אין דוחות עדיין','לחצו על "דוח חדש" כדי להתחיל בדק בית ראשון.');
 }
+const STI={paid:['שולם','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M15 9.2c-.5-1-1.6-1.6-3-1.6-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.5 0 1.3-1.3 2.2-3 2.2-1.5 0-2.6-.6-3.1-1.7M12 6v1.6M12 16.4V18"/></svg>'],sent:['נשלח ללקוח','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>']};
+function stBtn(r,k){return `<button class="ico st ${r[k]?'on':''}" title="${STI[k][0]}" aria-label="${STI[k][0]}" aria-pressed="${!!r[k]}" onclick="event.stopPropagation();stTog('${r.id}','${k}')">${STI[k][1]}</button>`}
+function stTog(id,k){const r=db.reports.find(x=>x.id===id);r[k]=!r[k];save();paintList()}
 
 const AI={edit:'<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>',gen:'<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>',dup:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>'};
 function rowMenu(id){const r=db.reports.find(x=>x.id===id);const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeMenu()};
@@ -406,7 +433,10 @@ function newReport(){const r={id:uid(),address:'',client:'',email:'',date:today(
 function openReport(id){S.rid=id;S.prev=false;render()}
 const R=()=>db.reports.find(r=>r.id===S.rid);
 function ru(k,v){R()[k]=v;save()}
-function iu(i,k,v){R().items[i][k]=v;save();if(k==='cost')$('tot').textContent=total()}
+function iu(i,k,v){const x=R().items[i];x[k]=v;if(k==='unit'||k==='qty'){x.cost=String((parseFloat(x.unit)||0)*(parseFloat(x.qty)||0));const l=$('lt'+i);if(l)l.textContent=nis(parseFloat(x.cost)||0)}save();if(k==='unit'||k==='qty')$('tot').textContent=total()}
+const NI=()=>({cat:'',loc:'',desc:'',rec:'',quote:'',note:'',prop:'לא תקין',unit:'',qty:1,cost:'',fixed:false,photos:[]});
+function overview(r){if(!r.items.length)return '';const g={};r.items.forEach((x,i)=>{const c=(x.cat||'ליקוי חופשי').split(' › ')[0];(g[c]=g[c]||[]).push([x,i])});
+ return `<div class="list ovw noprint"><div class="trow th o4"><span>מיקום</span><span>ליקוי</span><span>תקינות</span><span>תמונות</span></div>${Object.entries(g).map(([c,a])=>`<div class="chap">${esc(c)}</div>`+a.map(([x,i])=>`<div class="trow o4${x.fixed?' fx':''}" onclick="document.getElementById('it${i}').scrollIntoView({behavior:'smooth',block:'start'})"><span>${esc(x.loc||'—')}</span><span class="ad">${esc((x.desc||'ללא תיאור').slice(0,70))}</span><span class="${x.prop==='תקין'?'ok':'bad'}">${esc(x.prop||'—')}</span><span>${(x.photos||[]).length||''}</span></div>`).join('')).join('')}</div>`}
 const total=()=>R().items.reduce((s,x)=>s+(parseFloat(x.cost)||0),0).toLocaleString('he-IL')+' ₪';
 
 function reportView(){
@@ -418,7 +448,7 @@ function reportView(){
   return `<div class="rv${tp?' hasdoc':''}${tp&&S.prev?' prev':''}"><h2 class="crumb"><a onclick="S.rid=null;render()" class="noprint">‹ לכל הדוחות</a></h2>
   ${tp?`<button class="btn sec pvb" onclick="S.prev=!S.prev;render()">${S.prev?'‹ חזרה לעריכת הדוח':`תצוגת הדוח המוכן (תבנית: ${esc(tp.name)})`}</button>`:''}
   <div class="edit"><div class="card">${fld('address','כתובת')}${fld('client','שם לקוח')}${fld('email','אימייל','email')}${fld('date','תאריך')}${fld('tech','טכנאי')}<label>תבנית</label><select onchange="ru('tpl',this.value);rr()"><option value="">ללא תבנית</option>${db.tpls.map(t=>`<option value="${t.id}" ${r.tpl===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select><label class="chk"><span>דוח מאסטר (תבנית)</span><input type="checkbox" ${r.master?'checked':''} onchange="ru('master',this.checked)"></label></div>${fieldsBlock(r)}
-  <h2>ליקויים</h2>
+  <h2>ליקויים</h2>${overview(r)}
   ${r.items.map((x,i)=>itemCard(x,i)).join('')||empty('עוד לא נוספו ליקויים','הוסיפו ליקוי מהמאגר או כתבו ליקוי חופשי למטה.')}
   <div class="tot">סה״כ עלות<span id="tot">${total()}</span></div>
   <div class="card noprint"><label style="font-size:16px;color:var(--ink)">הוספה מהמאגר</label>
@@ -432,15 +462,18 @@ function reportView(){
 }
 function itemCard(x,i){
   const ta=(k,l)=>`<label>${l}</label><textarea oninput="iu(${i},'${k}',this.value)">${esc(x[k])}</textarea>`;
-  return `<div class="card"><div class="ihead"><b><span class="n">${i+1}</span>${esc(x.cat||'ליקוי חופשי')}</b><button class="x noprint" aria-label="הסרה" onclick="rmItem(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  ${ta('desc','תיאור הליקוי')}${ta('rec','המלצה')}${ta('note','הערה')}
-  <label>עלות ₪</label><input type="number" inputmode="decimal" value="${esc(x.cost)}" oninput="iu(${i},'cost',this.value)">
+  return `<div class="card" id="it${i}"><div class="ihead"><b><span class="n">${i+1}</span>${esc(x.cat||'ליקוי חופשי')}</b><button class="x noprint" aria-label="הסרה" onclick="rmItem(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <label>תקינות</label><select onchange="iu(${i},'prop',this.value)">${['לא תקין','תקין',''].map(v=>`<option value="${v}" ${x.prop===v?'selected':''}>${v||'— לא צוין —'}</option>`).join('')}</select>
+  ${ta('loc','מיקום')}${ta('desc','ליקוי')}${ta('rec','המלצה')}${ta('quote','ציטטא (תקן / מפרט)')}${ta('note','הערה')}
+  <div class="g3"><div><label>עלות יחידה ₪</label><input type="number" inputmode="decimal" value="${esc(x.unit)}" oninput="iu(${i},'unit',this.value)"></div><div><label>מספר יחידות</label><input type="number" inputmode="decimal" min="0" value="${esc(x.qty)}" oninput="iu(${i},'qty',this.value)"></div></div>
+  <p class="lt">סה״כ לליקוי: <b id="lt${i}">${nis(parseFloat(x.cost)||0)}</b></p>
+  <label class="chk"><span>טופל</span><input type="checkbox" ${x.fixed?'checked':''} onchange="iu(${i},'fixed',this.checked)"></label>
   <div class="photos">${(x.photos||[]).map((p,j)=>`<div><img src="${p}"><button onclick="rmPhoto(${i},${j})">×</button></div>`).join('')}</div>
   ${attachBar(i)}</div>`;
 }
 function addFrom(id){const cat=db.repo.find(x=>x.id===S.pick.c),sub=cat.subs.find(x=>x.id===S.pick.s),d=sub.defects.find(x=>x.id===id);
-  R().items.push({cat:cat.name+' › '+sub.name,desc:d.desc,rec:d.rec,note:d.note,cost:d.cost,photos:d.img?[d.img]:[]});save();render()}
-function addFree(){R().items.push({cat:'',desc:'',rec:'',note:'',cost:'',photos:[]});save();render()}
+  R().items.push({...NI(),cat:cat.name+' › '+sub.name,desc:d.desc,rec:d.rec,note:d.note,unit:d.cost,cost:d.cost,photos:d.img?[d.img]:[]});save();rr()}
+function addFree(){R().items.push(NI());save();rr()}
 function rmItem(i){if(confirm('להסיר?')){R().items.splice(i,1);save();render()}}
 function rmPhoto(i,j){R().items[i].photos.splice(j,1);save();render()}
 function addPhoto(i,inp){if(!inp.files[0])return;readImg(inp.files[0],u=>{R().items[i].photos.push(u);save();render()})}
@@ -448,6 +481,7 @@ function delReport(){if(confirm('למחוק את הדוח?')){db.reports=db.repo
 
 /* ---------- תבניות ---------- */
 const TPL0=()=>JSON.parse($('tpl0').textContent).map(t=>({...t,id:uid(),secs:t.secs.map(s=>({...s,id:uid()}))}));
+if((db.iv||0)<1){(db.reports||[]).forEach(r=>(r.items||[]).forEach(x=>{if(x.unit==null)x.unit=x.cost;if(x.qty==null)x.qty=1;if(x.prop==null)x.prop='לא תקין'}));db.iv=1;save()}
 if((db.tplv||0)<2){const old=db.tpls||[];db.tpls=TPL0();(db.reports||[]).forEach(r=>{if(r.tpl){const o=old.find(x=>x.id===r.tpl),n=o&&db.tpls.find(x=>x.name===o.name);r.tpl=n?n.id:''}});db.tplv=2;save()}
 const T=()=>db.tpls.find(t=>t.id===S.tid);
 function rr(){const y=window.scrollY;render();window.scrollTo(0,y)}
@@ -485,7 +519,8 @@ function fillPh(x,r){return x.replace(/\{\s*שם_לקוח\s*\}/g,r.client||'').r
 function dxHtml(x){const ls=x.split('\n'),h=ls[0].length<45?`<h3>${esc(ls.shift())}</h3>`:'';const b=ls.join('\n').trim();return h+(b?`<div class="dx">${esc(b)}</div>`:'')}
 function docHtml(r,t){const c=t.cfg,its=r.items,cost=x=>parseFloat(x.cost)||0;
  const sub=its.reduce((s,x)=>s+cost(x),0),sup=sub*c.sup/100,unx=sub*c.unx/100,pre=sub+sup+unx,vat=pre*c.vat/100;
- const finds=()=>its.map((x,i)=>`<div class="df"><h4>${i+1}. ${esc(x.cat||'ליקוי')}</h4>${x.desc?`<p><b>ממצאים: </b>${esc(x.desc)}</p>`:''}${c.rec&&x.rec?`<p><b>תיקונים נדרשים ומסקנות: </b>${esc(x.rec)}</p>`:''}${x.note?`<p><b>הערות: </b>${esc(x.note)}</p>`:''}${c.prices&&x.cost?`<p><b>עלות: </b>${nis(cost(x))}</p>`:''}${(x.photos||[]).length?`<div class="dph">${x.photos.map(p=>`<img src="${p}" alt="">`).join('')}</div>`:''}</div>`).join('')||'<p>לא נמצאו ליקויים.</p>';
+ const q=x=>parseFloat(x.qty)||1, P=(l,v)=>v?`<p><b>${l} </b>${esc(v)}</p>`:'';
+ const finds=()=>its.map((x,i)=>`<div class="df"><h4>${i+1}. ${esc(x.cat||'ליקוי')}</h4>${P('מיקום:',x.loc)}${P('ממצאים:',x.desc)}${c.rec?P('תיקונים נדרשים ומסקנות:',x.rec):''}${P('ציטטא:',x.quote)}${P('הערות:',x.note)}${c.prices&&x.cost?`<p><b>עלות: </b>${q(x)>1?`${q(x)} × ${nis(parseFloat(x.unit)||0)} = `:''}${nis(cost(x))}</p>`:''}${(x.photos||[]).length?`<div class="dph">${x.photos.map(p=>`<img src="${p}" alt="">`).join('')}</div>`:''}</div>`).join('')||'<p>לא נמצאו ליקויים.</p>';
  const ft=(l,v,k='')=>`<tr${k}><td colspan="2">${l}</td><td>${nis(v)}</td></tr>`;
  const costs=()=>c.prices?`<table class="dt"><thead><tr><th>#</th><th>ליקוי</th><th>עלות</th></tr></thead><tbody>${its.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.cat||(x.desc||'').slice(0,60))}</td><td>${nis(cost(x))}</td></tr>`).join('')}</tbody>${c.sum?`<tfoot>${ft('סה״כ ליקויים',sub)}${c.sup?ft(`פיקוח הנדסי ${c.sup}%`,sup):''}${c.unx?ft(`בלתי צפוי ${c.unx}%`,unx):''}${c.vat?ft(`מע״מ ${c.vat}%`,vat):''}${ft('סה״כ כולל',pre+vat,' class="gt"')}</tfoot>`:''}</table>`:'';
  const body=s=>s.k==='image'?(s.img?`<img class="dimg" src="${s.img}" alt="">`:''):(s.x?dxHtml(fillPh(s.x,r)):'')+(s.t.trim()==='ממצאים'?finds():s.t.trim()==='טבלת עלויות'?costs():'');
