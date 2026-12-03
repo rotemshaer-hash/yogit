@@ -16,8 +16,9 @@
  --sh1:0 1px 2px rgba(30,20,90,.06),0 2px 8px rgba(30,20,90,.05);
  --sh2:0 2px 4px rgba(30,20,90,.05),0 10px 28px rgba(30,20,90,.10);
  --ring:0 0 0 3px rgba(14,154,147,.35);
- --r:20px;--navh:68px;--sb:env(safe-area-inset-bottom,0px);
+ --r:20px;--navh:68px;--sb:env(safe-area-inset-bottom,0px);--sidew:236px;
 }
+@media(max-width:760px){:root{--sidew:84px}}
 @media(prefers-color-scheme:dark){:root{
  --ink:#eafbf8;--ink2:#a7c9c5;--ink3:#7ea29c;
  --bg:#081a19;--surf:#0f2927;--surf2:#123833;--line:rgba(130,220,210,.12);
@@ -32,15 +33,15 @@
 html{background:var(--bg)}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif;background:
  radial-gradient(120% 40% at 100% 0,rgba(14,154,147,.14),transparent 70%),var(--bg);
- color:var(--ink);line-height:1.5;padding-bottom:calc(var(--sb) + 28px);-webkit-font-smoothing:antialiased}
-.top{position:sticky;top:0;z-index:7;background:var(--glass);
- -webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid var(--line);box-shadow:0 6px 20px rgba(10,60,56,.06)}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:720px;margin:0 auto;
- padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px}
+ color:var(--ink);line-height:1.5;padding-bottom:calc(var(--sb) + 28px);padding-right:var(--sidew);-webkit-font-smoothing:antialiased}
+.side{position:fixed;top:0;bottom:0;right:0;z-index:7;width:var(--sidew);display:flex;flex-direction:column;gap:18px;overflow-y:auto;
+ padding:calc(18px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(18px + var(--sb)) 14px;background:var(--glass);
+ -webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-left:1px solid var(--line);box-shadow:-6px 0 24px rgba(10,60,56,.06)}
+header{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:4px 6px 16px;border-bottom:1px solid var(--line)}
 header b{font-size:19px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:10px}
 header b::before{content:"";width:26px;height:26px;border-radius:9px;background:var(--grad) ;box-shadow:0 3px 10px rgba(14,154,147,.4);
  -webkit-mask:none}
-header span{color:var(--ink3);font-size:14px}
+header span{color:var(--ink3);font-size:13px;overflow-wrap:anywhere}
 main{padding:18px 16px 8px;max-width:720px;margin:0 auto}
 main.v{animation:vin .22s ease-out}
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -96,13 +97,21 @@ input[type=file]::file-selector-button{margin-inline-end:12px;border:0;border-ra
 .empty svg{width:96px;height:96px;margin-bottom:6px}
 .empty b{color:var(--ink);font-size:17px}
 .empty span{font-size:15px;max-width:26ch}
-nav{display:flex;gap:8px;max-width:720px;margin:0 auto;padding:0 16px 12px}
-nav button{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink2);font:700 15px/1.2 inherit;font-family:inherit;cursor:pointer;padding:8px 6px;box-shadow:var(--sh1);transition:background .2s,color .2s,transform .12s,box-shadow .2s}
+nav{display:flex;flex-direction:column;gap:8px}
+nav button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:0;border-radius:16px;background:none;color:var(--ink2);font:700 16px/1.2 inherit;font-family:inherit;text-align:start;cursor:pointer;padding:10px 14px;transition:background .2s,color .2s,transform .12s,box-shadow .2s}
 nav button .pill{display:grid;place-items:center;flex:none}
-nav button svg{width:20px;height:20px}
+nav button svg{width:22px;height:22px}
+nav button:hover{background:var(--surf)}
 nav button:active{transform:scale(.97)}
-nav button.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(14,154,147,.32),inset 0 1px 0 rgba(255,255,255,.2)}
-@media(max-width:420px){nav{gap:6px;padding:0 12px 10px}nav button{flex-direction:column;gap:3px;min-height:58px;font-size:13px;padding:7px 2px}}
+nav button.on{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(14,154,147,.32),inset 0 1px 0 rgba(255,255,255,.2)}
+@media(max-width:760px){
+ .side{align-items:center;gap:14px;padding-left:8px;padding-right:calc(8px + env(safe-area-inset-right,0px))}
+ header{align-items:center;width:100%;padding:4px 0 12px}
+ header b{font-size:0;gap:0}
+ header span{display:none}
+ nav{width:100%}
+ nav button{flex-direction:column;justify-content:center;gap:4px;min-height:66px;padding:10px 2px;font-size:11.5px;text-align:center}
+}
 .photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .photos:empty{display:none}
 .photos div{position:relative}
@@ -116,7 +125,7 @@ p.muted{margin:10px 4px}
 .sethint{color:var(--ink3);font-size:14px;margin:-2px 4px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
- .top,header,nav,.noprint,.btn,.x,.ico,.tot::before{display:none!important}
+ .side,header,nav,.noprint,.btn,.x,.ico,.tot::before{display:none!important}
  body{background:#fff;color:#000;padding:0}main{padding:0;max-width:none;animation:none}
  .card{border:1px solid #bbb;box-shadow:none;break-inside:avoid;background:#fff}
  .card textarea,.card input{background:#fff}
@@ -147,8 +156,8 @@ p.muted{margin:10px 4px}
 @media print{.internal{display:none!important}}
 input[type=checkbox]{-webkit-appearance:checkbox!important;appearance:auto!important;width:26px!important;min-width:26px;height:26px!important;padding:0!important;margin:0;border-radius:6px;box-shadow:none!important;background:none;accent-color:var(--p);flex:none}
 
-body.lo .top{display:none}
-body.lo{padding-bottom:0}
+body.lo .side{display:none}
+body.lo{padding-bottom:0;padding-right:0}
 header b{letter-spacing:.2px}
 .lgn{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:24px 4px 60px;margin:-16px}
 .lgn .brand{text-align:center;margin-bottom:26px}
@@ -169,14 +178,14 @@ header b{letter-spacing:.2px}
 </style>
 </head>
 <body>
-<div class="top">
+<aside class="side">
 <header><b id="ttl" style="direction:ltr">Yogit</b><span id="sub"></span></header>
 <nav class="noprint">
  <button id="n-reports" onclick="tab('reports')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>דוחות</button>
  <button id="n-repo" onclick="tab('repo')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5M3 17.5 12 22l9-4.5"/></svg></span>מאגר ליקויים</button>
  <button id="n-set" onclick="tab('set')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>הגדרות</button>
 </nav>
-</div>
+</aside>
 <main id="app"></main>
 <script>
 const KEY='bedek_demo20_v1';
