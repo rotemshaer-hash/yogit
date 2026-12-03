@@ -1,4 +1,4 @@
-# Yogit
+# myreports (formerly Yogit)
 
 Web app for home inspection ("בדק בית") reports. Single static HTML file (`index.html`), no build step, no dependencies. `sw.js` makes it work offline.
 
