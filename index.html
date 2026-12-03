@@ -263,6 +263,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .tot span{white-space:nowrap}
 }
 @media print{.dlg{display:none!important}}
+.vsh textarea{min-height:84px;font-size:17px;margin:2px 0 8px}
+.vrow{display:grid;grid-template-columns:2fr 1fr;gap:8px}.vrow .btn{margin:0;min-height:50px;font-size:16px}
+#vmic.rec{background:var(--dangerbg);color:var(--danger);border-color:var(--danger)}
+.vdot{width:12px;height:12px;border-radius:50%;background:var(--danger);animation:vp 1s ease-in-out infinite}@keyframes vp{50%{opacity:.25;transform:scale(.7)}}
+.vmsg{color:var(--danger)!important;margin:8px 2px 4px!important;min-height:0}.vmsg:empty{display:none}
+.vh{display:block;color:var(--ink3);font-size:13.5px;margin:6px 2px 2px}.vh b{color:var(--ink)}
+.rpl .vfree{border-style:dashed}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
  .side,header,nav,.noprint,.btn,.x,.ico,.tot::before{display:none!important}
@@ -521,7 +528,7 @@ function rowMenu(id){const r=db.reports.find(x=>x.id===id);const o=document.crea
  <button onclick="dupReport('${id}')" style="color:#f59e0b"><i style="background:#f59e0b">${AI.dup}</i>צור עותק</button>
  <button onclick="rmReport('${id}')" style="color:#e0384f"><i style="background:#e0384f">${AI.del}</i>מחיקה</button></div></div>`;
  document.body.appendChild(o)}
-function closeMenu(){const o=$('ov');if(o)o.remove()}
+function closeMenu(){if(typeof VR!=='undefined'&&VR){try{VR.abort()}catch(e){}VR=null}const o=$('ov');if(o)o.remove()}
 function dupReport(id){const r=db.reports.find(x=>x.id===id);const c=JSON.parse(JSON.stringify(r));c.id=uid();c.address=(r.address||'')+' (עותק)';db.reports.push(c);save();closeMenu();paintList()}
 function rmReport(id){if(!confirm('למחוק את הדוח?'))return;db.reports=db.reports.filter(x=>x.id!==id);save();closeMenu();paintList()}
 function paintList(){$('list').innerHTML=listHtml()}
@@ -708,15 +715,45 @@ function checkReport(){const r=R(),tp=db.tpls.find(t=>t.id===r.tpl),P=[];const g
  if(S.prev){S.prev=false;render()}document.body.appendChild(o)}
 /* ---------- הוספת ליקוי בהקלטה קולית ---------- */
 const ROOMS=['חדר שינה הורים','חדר הורים','חדר שינה','חדר ילדים','חדר רחצה','חדר אמבטיה','חדר שירותים','חדר המדרגות','חדר כביסה','ממ"ד','ממד','סלון','מטבח','מרפסת שירות','מרפסת','שירותים','מקלחת','אמבטיה','פרוזדור','מסדרון','מבואה','כניסה','חצר','גג','מחסן','חניה','לובי','פינת אוכל'];
-function voiceAdd(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('הדפדפן הזה לא תומך בהקלטה. נסה בכרום.');return}
- const rec=new SR();rec.lang='he-IL';rec.interimResults=false;rec.maxAlternatives=1;const b=$('vbtn');if(b){b.classList.add('rec');b.lastChild.textContent='מקשיב… דבר עכשיו'}
- rec.onresult=e=>voiceText(e.results[0][0].transcript);rec.onerror=e=>{alert(e.error==='not-allowed'?'צריך לאשר גישה למיקרופון.':'לא הצלחתי לשמוע. נסה שוב.')};rec.onend=()=>{const b=$('vbtn');if(b){b.classList.remove('rec');b.lastChild.textContent='ליקוי בהקלטה'}};rec.start()}
-function voiceText(t){const W=s=>plain(s).replace(/["'.,]/g,' ').split(/\s+/).filter(w=>w.length>2);const tw=new Set(W(t));let best=null,bs=0;
- db.repo.forEach(c=>c.subs.forEach(s=>s.defects.forEach(d=>{const dw=W(d.desc);const sc=dw.filter(w=>tw.has(w)).length/Math.max(3,dw.length);if(sc>bs){bs=sc;best=[c,s,d]}})));
- const loc=ROOMS.find(r=>new RegExp(r.split(' ').map((w,j)=>(j?'ה?':'')+w.replace(/"/g,'"?')).join('\\s+')).test(t))||'';const it={...NI(),loc};
- if(best&&bs>=.34){const [c,s,d]=best;Object.assign(it,{cat:c.name+' › '+s.name,desc:d.desc,rec:d.rec,note:d.note,unit:d.cost,cost:d.cost,photos:d.img?[d.img]:[]})}else it.desc=t;
- R().items.push(it);save();openIt(R().items.length-1);
- setTimeout(()=>alert(`שמעתי: "${t}"\n\n${best&&bs>=.34?`נוסף מהמאגר: ${plain(it.desc)}`:'לא נמצא ליקוי מתאים במאגר, נוסף כליקוי חופשי.'}${loc?`\nמיקום: ${loc}`:''}`),400)}
+let VR=null,VT=null;
+const vRoom=t=>ROOMS.find(r=>new RegExp(r.split(' ').map((w,j)=>(j?'ה?':'')+w.replace(/"/g,'"?')).join('\\s+')).test(t))||'';
+// מילים בעברית: מורידים אותיות שימוש בתחילת המילה (ו, ה, ב, ל, מ, ש, כ) כדי ש"בטיח" ו"הטיח" יתאימו ל"טיח"
+const VSTOP=new Set('של על את עם יש זה זו הוא היא אין גם או כי בין כל לי לו שם פה כאן מאוד קצת יותר אחד אחת'.split(' '));
+function vWords(s){return plain(s||'').replace(/[^֐-׿a-zA-Z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>1&&!VSTOP.has(w)).map(w=>{let x=w;while(x.length>3&&/^[והבלמשכ]/.test(x))x=x.slice(1);return x})}
+const vSim=(a,b)=>{if(a===b)return 1;if(a.length<3||b.length<3)return 0;if(a.startsWith(b)||b.startsWith(a))return .7;let k=0;while(k<a.length&&a[k]===b[k])k++;return k>=3&&k>=Math.min(a.length,b.length)*.75?.6:0};
+function vMatch(t){const room=vRoom(t),rw=new Set(vWords(room)),tw=[...new Set(vWords(t))].filter(w=>!rw.has(w));if(!tw.length)return [];const L=[];
+ db.repo.forEach(c=>c.subs.forEach(s=>{const cw=vWords(c.name+' '+s.name);s.defects.forEach(d=>{const dw=vWords(d.desc);let sc=0;
+  tw.forEach(w=>{let m=0;dw.forEach(x=>{const v=vSim(w,x);if(v>m)m=v});let k=0;cw.forEach(x=>{const v=vSim(w,x)*.6;if(v>k)k=v});sc+=Math.max(m,k)});
+  if(sc>0)L.push([sc/tw.length+sc/Math.max(8,dw.length)*.25,c,s,d])})}));
+ return L.sort((a,b)=>b[0]-a[0]).slice(0,6).filter(x=>x[0]>=.25)}
+function voiceAdd(){closeMenu();const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeMenu()};
+ o.innerHTML=`<div class="sheet tall vsh"><h3>הוספת ליקוי בהקלטה</h3><p>אמרו את הליקוי ואת המקום, למשל: "סדק בטיח בחדר השינה". אפשר גם לתקן את הטקסט ביד.</p>
+ <textarea id="vtx" rows="3" placeholder="לחצו על המיקרופון ודברו…" oninput="clearTimeout(VT);VT=setTimeout(vSearch,350)"></textarea>
+ <div class="vrow"><button type="button" class="btn sec" id="vmic" onclick="vToggle()"></button><button type="button" class="btn sec" onclick="$('vtx').value='';vSearch()">ניקוי</button></div>
+ <p class="vmsg" id="vmsg" role="status"></p><div id="vres" class="rpl"></div></div>`;
+ document.body.appendChild(o);vStart()}
+function vBtn(){const b=$('vmic');if(!b)return;b.classList.toggle('rec',!!VR);b.innerHTML=VR?'<span class="vdot"></span>מקשיב… לחצו לעצירה':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>הקלטה'}
+function vStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,m=$('vmsg');
+ if(!SR){m.textContent='הדפדפן הזה לא תומך בהקלטה (עובד בכרום). אפשר להקליד את הליקוי בתיבה, או להשתמש במיקרופון של המקלדת.';vBtn();return}
+ const base=$('vtx').value.trim();let fin=[];
+ try{VR=new SR();VR.lang='he-IL';VR.continuous=true;VR.interimResults=true;VR.maxAlternatives=1}catch(e){VR=null;vBtn();return}
+ VR.onresult=e=>{fin=[];let intr='';for(const r of e.results){const t=r[0].transcript.trim();if(!t)continue;
+   if(r.isFinal){const l=fin[fin.length-1];if(l&&t.startsWith(l))fin[fin.length-1]=t;else if(!(l&&l.startsWith(t)))fin.push(t)}else intr=t}
+  const x=$('vtx');if(x)x.value=[base,...fin,intr].filter(Boolean).join(' ');m.textContent='';clearTimeout(VT);VT=setTimeout(vSearch,250)};
+ VR.onerror=e=>{const M={'not-allowed':'צריך לאשר גישה למיקרופון (בהגדרות הדפדפן של האתר).','service-not-allowed':'צריך לאשר גישה למיקרופון (בהגדרות הדפדפן של האתר).','no-speech':'לא שמעתי דיבור. לחצו על "הקלטה" ונסו שוב, קרוב לטלפון.','network':'ההקלטה צריכה חיבור לאינטרנט. אפשר להקליד בתיבה.','audio-capture':'לא נמצא מיקרופון.'};if(e.error!=='aborted')m.textContent=M[e.error]||'ההקלטה נעצרה. לחצו על "הקלטה" כדי להמשיך.'};
+ VR.onend=()=>{VR=null;vBtn();vSearch()};
+ try{VR.start();m.textContent=''}catch(e){VR=null}vBtn()}
+function vStop(){if(VR){try{VR.stop()}catch(e){}}}
+function vToggle(){VR?vStop():vStart()}
+function vSearch(){const x=$('vtx'),box=$('vres');if(!x||!box)return;const t=x.value.trim();if(!t){box.innerHTML='';return}
+ const room=vRoom(t),L=vMatch(t);window._vL=L;
+ box.innerHTML=`<small class="vh">${L.length?'בחרו את הליקוי המתאים מהמאגר:':'לא נמצא ליקוי דומה במאגר.'}${room?` מיקום שזוהה: <b>${esc(room)}</b>`:''}</small>`+
+  L.map((x,i)=>`<button type="button" onclick="vPick(${i})"><small>${esc(x[1].name)} › ${esc(x[2].name)}</small>${esc(plain(x[3].desc).slice(0,140))}</button>`).join('')+
+  `<button type="button" class="vfree" onclick="vPick(-1)"><small>ליקוי חופשי</small>להוסיף את הטקסט כמו שהוא: "${esc(t.slice(0,90))}"</button>`}
+function vPick(i){const t=($('vtx')||{}).value||'',room=vRoom(t),x=i>=0&&window._vL[i];if(VR){try{VR.abort()}catch(e){}VR=null}closeMenu();
+ openIt(-1);const it=S.dx;it.loc=room;
+ if(x){const [,c,s,d]=x;Object.assign(it,{cat:c.name+' › '+s.name,desc:d.desc||'',rec:d.rec||'',note:d.note||'',quote:d.quote||'',unit:d.cost||'',cost:d.cost||''});if(d.img)it.photos.push(d.img)}
+ else it.desc=t;rr()}
 /* ---------- דוח מוכן לפי תבנית ---------- */
 const nis=v=>Math.round(v).toLocaleString('he-IL')+' ₪';
 function fillPh(x,r){return x.replace(/\{\s*שם_לקוח\s*\}/g,r.client||'').replace(/\{\s*כתובת_הנכס\s*\}/g,r.address||'').replace(/\{\s*תאריך_יצירה\s*\}/g,r.date||'')}
@@ -754,7 +791,7 @@ let _usr='';
 async function sha256Hex(s){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 function user(){if(_usr)return _usr;try{return localStorage.getItem(USERK)||''}catch(e){return ''}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 5 · 03.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 6 · 03.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u=$('lu').value.trim(),p=$('lp').value.trim();if(!u||!p){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל טםעןך → yogi)
