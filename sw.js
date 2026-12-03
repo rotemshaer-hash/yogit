@@ -1,7 +1,7 @@
 /* myreports: עבודה גם בלי אינטרנט.
    האתר נטען מהרשת כשיש חיבור (תמיד הגרסה העדכנית), ונשמר בזיכרון של הדפדפן.
    בלי חיבור, הדפדפן פותח את העותק השמור. הנתונים עצמם נשמרים ממילא במכשיר. */
-const CACHE = 'yogit-v1';
+const CACHE = 'myreports-v2';
 const CORE = ['./', './index.html'];
 
 self.addEventListener('install', e => {
@@ -24,9 +24,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
-    // רשת קודם, ובלי חיבור: העותק השמור
+    // רשת קודם (תמיד הגרסה הכי חדשה, בלי זיכרון ביניים), ובלי חיבור: העותק השמור
     e.respondWith(
-      fetch(req).then(res => (res.ok ? put(req, res) : res))
+      fetch(req, { cache: 'no-store' }).then(res => (res.ok ? put(req, res) : res))
         .catch(() => caches.match(req).then(m => m || caches.match('./index.html')))
     );
   } else if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {

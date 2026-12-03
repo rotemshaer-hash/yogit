@@ -733,9 +733,11 @@ function loginView(){return `<div class="lgn"><div class="brand"><div class="mar
  <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u=$('lu').value.trim(),p=$('lp').value.trim();if(!u||!p){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;
-  const h=await sha256Hex(u.toLowerCase()+':'+p);
+  // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל טםעןך → yogi)
+  const HE='קראטוןםפשדגכעיחלךזסבהנמצתץף',EN="ertyuiopasdfghjklzxcvbnm,.;",en=t=>[...t].map(c=>{const k=HE.indexOf(c);return k<0?c:EN[k]}).join('');
+  let ok=false;for(const [a,b] of [[u,p],[en(u),en(p)],[u,en(p)]]){if(await sha256Hex(a.toLowerCase()+':'+b)===AUTH_HASH){ok=true;break}}
   btn.disabled=false;
-  if(h!==AUTH_HASH){$('lerr').textContent='שם משתמש או סיסמה שגויים';$('lp').value='';$('lp').focus();return}
+  if(!ok){$('lerr').textContent='שם משתמש או סיסמה שגויים. בדקו שהמקלדת באנגלית.';$('lp').value='';$('lp').focus();return}
   $('lerr').textContent='';_usr=u;try{localStorage.setItem(USERK,u)}catch(e){}S.tab='reports';render()}
 function logout(){_usr='';try{localStorage.removeItem(USERK)}catch(e){}S.tab='reports';S.rid=null;render()}
 
@@ -753,7 +755,7 @@ function render(quiet){
 }
 render();
 /* ---------- עבודה בלי אינטרנט ---------- */
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 function netBadge(){let b=$('offb');if(navigator.onLine){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='offb';b.className='offb noprint';b.setAttribute('role','status');b.textContent='אין חיבור לאינטרנט. אפשר להמשיך לעבוד, הכל נשמר במכשיר.';document.body.appendChild(b)}}
 addEventListener('online',netBadge);addEventListener('offline',netBadge);netBadge();
 </script>
