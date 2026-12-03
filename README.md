@@ -1,10 +1,16 @@
 # Yogit
 
-Demo web app for Yogit — home inspection ("בדק בית") reports, single-file static HTML (`index.html`), no build step, no dependencies.
+Web app for home inspection ("בדק בית") reports. Single static HTML file (`index.html`), no build step, no dependencies. `sw.js` makes it work offline.
 
-**Live demo:** https://rotemshaer-hash.github.io/yogit/
+**Live site:** https://rotemshaer-hash.github.io/yogit/
 
-Demo login accepts any username/password (see source).
+Hosted via GitHub Pages (branch: `main`, folder: `/`). The repository must stay public for Pages to work.
 
-Hosted via GitHub Pages (branch: `main`, folder: `/`).
+## Project decisions (keep these)
 
+- Login: a single real user; only a hash of the password is stored in the code.
+- Colors: turquoise-sea palette. No purple.
+- Navigation: a column on the right side of the screen.
+- Templates: content mirrors the reference system; the engineer's real name and license numbers are replaced with placeholders ("ישראל ישראלי", 000000). Logo and signature images are uploaded inside the app, never committed.
+- **Never pull data from Dropbox.**
+- Data lives in the browser (localStorage) on each device.

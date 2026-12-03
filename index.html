@@ -46,7 +46,8 @@ header b{font-size:19px;font-weight:800;letter-spacing:-.2px;display:flex;align-
 header b::before{content:"";width:26px;height:26px;border-radius:9px;background:var(--grad) ;box-shadow:0 3px 10px rgba(14,154,147,.4);
  -webkit-mask:none}
 header span{color:var(--ink3);font-size:13px;overflow-wrap:anywhere}
-main{padding:18px 16px 8px;max-width:720px;margin:0 auto}
+main{padding:18px 16px 8px;max-width:1240px;margin:0 auto}
+@media(min-width:1000px){main{padding:26px 40px 12px}.filt{display:grid;grid-template-columns:1fr 1.4fr auto;gap:0 18px;align-items:end}.filt .chk{margin:0 0 12px;gap:12px}.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 16px}.g3{grid-template-columns:repeat(3,minmax(0,220px))}.doc{max-width:860px;margin-inline:auto}.rv .btn.pb2{max-width:860px;margin-inline:auto}}
 main.v{animation:vin .22s ease-out}
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 h2{margin:8px 2px 16px;font-size:28px;line-height:1.25;font-weight:800;letter-spacing:-.5px}
@@ -445,10 +446,10 @@ function reportsView(){
   const techs=[...new Set(db.reports.map(r=>r.tech).filter(Boolean))];
   return `<h2>דוחות לפי טכנאי</h2>
   <button class="btn" onclick="newReport()">${IC.plus}דוח חדש</button>
-  <label style="margin-top:8px">סינון</label>
-  <select onchange="S.tech=this.value;paintList()"><option value="">כל הטכנאים</option>${techs.map(t=>`<option ${S.tech===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
-  <label class="chk"><span>דוחות מאסטר בלבד</span><input type="checkbox" ${S.master?'checked':''} onchange="S.master=this.checked;paintList()"></label>
-  <input style="margin-top:12px" placeholder="חיפוש" value="${esc(S.q)}" oninput="S.q=this.value;paintList()">
+  <div class="filt"><div><label style="margin-top:8px">סינון</label>
+  <select onchange="S.tech=this.value;paintList()"><option value="">כל הטכנאים</option>${techs.map(t=>`<option ${S.tech===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  <div><label style="margin-top:8px">חיפוש</label><input placeholder="כתובת, לקוח או אימייל" value="${esc(S.q)}" oninput="S.q=this.value;paintList()"></div>
+  <label class="chk"><span>דוחות מאסטר בלבד</span><input type="checkbox" ${S.master?'checked':''} onchange="S.master=this.checked;paintList()"></label></div>
   <div class="list" id="list">${listHtml()}</div>`;
 }
 function listHtml(){
@@ -491,14 +492,14 @@ const total=()=>R().items.reduce((s,x)=>s+(parseFloat(x.cost)||0),0).toLocaleStr
 
 function reportView(){
   const r=R();
-  const fld=(k,l,t='text')=>`<label>${l}</label><input type="${t}" value="${esc(r[k])}" oninput="ru('${k}',this.value)">`;
+  const fld=(k,l,t='text')=>`<div><label>${l}</label><input type="${t}" value="${esc(r[k])}" oninput="ru('${k}',this.value)"></div>`;
   const cat=db.repo.find(x=>x.id===S.pick.c), sub=cat&&cat.subs.find(x=>x.id===S.pick.s);
   const tp=db.tpls.find(t=>t.id===r.tpl);
   const PRN=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>`;
   return `<div class="rv${tp?' hasdoc':''}${tp&&S.prev?' prev':''}"><h2 class="crumb"><a onclick="S.rid=null;render()" class="noprint">‹ לכל הדוחות</a></h2>
   ${tp?`<button class="btn sec pvb" onclick="S.prev=!S.prev;render()">${S.prev?'‹ חזרה לעריכת הדוח':`תצוגת הדוח המוכן (תבנית: ${esc(tp.name)})`}</button>`:''}
   <button class="btn sec chkb" onclick="checkReport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11l2 2 4-4"/></svg>בדיקת חוסרים בדוח</button>
-  <div class="edit"><div class="card" id="top">${fld('address','כתובת')}${fld('client','שם לקוח')}${fld('email','אימייל','email')}${fld('date','תאריך')}${fld('tech','טכנאי')}<label>תבנית</label><select onchange="ru('tpl',this.value);rr()"><option value="">ללא תבנית</option>${db.tpls.map(t=>`<option value="${t.id}" ${r.tpl===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select><label class="chk"><span>דוח מאסטר (תבנית)</span><input type="checkbox" ${r.master?'checked':''} onchange="ru('master',this.checked)"></label></div>${fieldsBlock(r)}${propCard(r,tp)}
+  <div class="edit"><div class="card" id="top"><div class="fgrid">${fld('address','כתובת')}${fld('client','שם לקוח')}${fld('email','אימייל','email')}${fld('date','תאריך')}${fld('tech','טכנאי')}<div><label>תבנית</label><select onchange="ru('tpl',this.value);rr()"><option value="">ללא תבנית</option>${db.tpls.map(t=>`<option value="${t.id}" ${r.tpl===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div></div><label class="chk"><span>דוח מאסטר (תבנית)</span><input type="checkbox" ${r.master?'checked':''} onchange="ru('master',this.checked)"></label></div>${fieldsBlock(r)}${propCard(r,tp)}
   <h2>ליקויים</h2>${overview(r)}
   ${r.items.map((x,i)=>itemCard(x,i)).join('')||empty('עוד לא נוספו ליקויים','הוסיפו ליקוי מהמאגר או כתבו ליקוי חופשי למטה.')}
   <div class="tot">סה״כ עלות<span id="tot">${total()}</span></div>
