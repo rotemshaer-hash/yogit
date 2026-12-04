@@ -15,3 +15,4 @@ Hosted via GitHub Pages (branch: `main`, folder: `/`). The repository must stay 
 - **Never pull data from Dropbox.**
 - Data lives in the browser on each device: report data in localStorage, photos in IndexedDB. Backup/restore is a JSON file (reports list page, "גיבוי הנתונים").
 - PDF: "שליחה ללקוח" builds the PDF in the browser with `vendor/html2canvas.min.js` (1.4.1) and `vendor/jspdf.umd.min.js` (2.5.2), loaded only when used. Licenses are in `vendor/`.
+- Hosting: Cloudflare (Workers static assets). `wrangler.jsonc` copies only index.html, sw.js and vendor/ into dist/ and uploads only that. A new site file must be added to the copy command there.

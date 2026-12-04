@@ -1,0 +1,8 @@
+{
+  // Cloudflare: static site (no server code).
+  // Before upload, only the site files are copied into dist/ - nothing else (not .git and not README) goes up.
+  "name": "myreports",
+  "compatibility_date": "2025-09-01",
+  "build": { "command": "rm -rf dist && mkdir -p dist && cp -r index.html sw.js vendor dist/" },
+  "assets": { "directory": "./dist" }
+}
