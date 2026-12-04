@@ -14,3 +14,4 @@ Hosted via GitHub Pages (branch: `main`, folder: `/`). The repository must stay 
 - Templates: content mirrors the reference system; the engineer's real name and license numbers are replaced with placeholders ("ישראל ישראלי", 000000). Logo and signature images are uploaded inside the app, never committed.
 - **Never pull data from Dropbox.**
 - Data lives in the browser on each device: report data in localStorage, photos in IndexedDB. Backup/restore is a JSON file (reports list page, "גיבוי הנתונים").
+- PDF: "שליחה ללקוח" builds the PDF in the browser with `vendor/html2canvas.min.js` (1.4.1) and `vendor/jspdf.umd.min.js` (2.5.2), loaded only when used. Licenses are in `vendor/`.

@@ -263,6 +263,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .tot span{white-space:nowrap}
 }
 @media print{.dlg{display:none!important}}
+.doc.pdf{display:block!important;box-shadow:none;border:0;border-radius:0;margin:0;padding:0;width:186mm;background:#fff;color:#111}.doc.pdf .dph img{break-inside:avoid}
+.pdfgo{background:var(--grad)!important;color:#fff!important;border:0!important}.pdfgo small{color:#e6fffb!important}
 /* ---------- תיקוני עיצוב אחרי סקירה ---------- */
 input[type=checkbox]{accent-color:var(--p)}
 .tot{white-space:nowrap}
@@ -721,17 +723,62 @@ function markSent(id){const r=db.reports.find(x=>x.id===id);if(r){r.sent=true;r.
 function sendMenu(id){const r=db.reports.find(x=>x.id===id);if(!r)return;closeMenu();const ph=intlPhone(r.phone);
  const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeMenu()};
  o.innerHTML=`<div class="sheet tall snd"><h3>שליחת הדוח ללקוח</h3><p>${esc(r.client||'לקוח')}${r.phone?` · ${esc(r.phone)}`:''}${r.email?` · ${esc(r.email)}`:''}</p>
- <ol class="sst"><li><b>שומרים את הדוח כקובץ PDF</b> (בחלון ההדפסה בוחרים "שמירה כ-PDF").</li><li><b>שולחים ללקוח</b> בוואטסאפ או במייל, ומצרפים את הקובץ ששמרתם.</li></ol>
+ ${PDFSHARE?`<div class="rpl"><button type="button" class="pdfgo" onclick="pdfSend('${id}',1,this)"><small>לחיצה אחת</small>שליחת הדוח כ-PDF (וואטסאפ, מייל…)</button></div><p class="sethint">הקובץ נוצר בטלפון ונפתח מסך השיתוף. בוחרים וואטסאפ או מייל ואת הלקוח.</p><p class="sethint" style="margin-top:14px">או בנפרד:</p>`:`<ol class="sst"><li><b>מורידים את הדוח כקובץ PDF.</b></li><li><b>שולחים ללקוח</b> בוואטסאפ או במייל, ומצרפים את הקובץ שירד.</li></ol>`}
  <div class="rpl">
- <button type="button" onclick="closeMenu();sendPdf('${id}')"><small>שלב 1</small>שמירת הדוח כ-PDF</button>
- <button type="button" onclick="sendWa('${id}')"><small>שלב 2</small>וואטסאפ ${ph?`ל${esc(r.client||'לקוח')} (${esc(r.phone)})`:'(בוחרים איש קשר)'}</button>
- <button type="button" onclick="sendMail('${id}')"><small>שלב 2</small>מייל ${r.email?`ל-${esc(r.email)}`:'(כותבים כתובת)'}</button>
- ${navigator.share?`<button type="button" onclick="sendShare('${id}')"><small>שלב 2</small>שליחה באפליקציה אחרת</button>`:''}
+ <button type="button" onclick="pdfSend('${id}',0,this)"><small>${PDFSHARE?'קובץ':'שלב 1'}</small>הורדת הדוח כ-PDF</button>
+ <button type="button" onclick="sendWa('${id}')"><small>${PDFSHARE?'הודעה':'שלב 2'}</small>וואטסאפ ${ph?`ל${esc(r.client||'לקוח')} (${esc(r.phone)})`:'(בוחרים איש קשר)'}</button>
+ <button type="button" onclick="sendMail('${id}')"><small>${PDFSHARE?'הודעה':'שלב 2'}</small>מייל ${r.email?`ל-${esc(r.email)}`:'(כותבים כתובת)'}</button>
+ ${navigator.share&&!PDFSHARE?`<button type="button" onclick="sendShare('${id}')"><small>שלב 2</small>שליחה באפליקציה אחרת</button>`:''}
  </div>${r.phone||r.email?'':`<p class="sethint">טיפ: הוסיפו טלפון ואימייל של הלקוח ב"עריכת פרטי הדוח", ואז הם ימולאו כאן לבד.</p>`}${r.sentAt?`<p class="sethint">נשלח לאחרונה: ${dstr(r.sentAt)}</p>`:''}</div>`;
  document.body.appendChild(o)}
 function sendWa(id){const r=db.reports.find(x=>x.id===id);markSent(id);window.open(`https://wa.me/${intlPhone(r.phone)}?text=${encodeURIComponent(sendMsg(r))}`,'_blank','noopener');closeMenu();rr()}
 function sendMail(id){const r=db.reports.find(x=>x.id===id);markSent(id);closeMenu();rr();location.href=`mailto:${encodeURIComponent(r.email||'')}?subject=${encodeURIComponent('דוח בדק בית – '+(r.address||''))}&body=${encodeURIComponent(sendMsg(r))}`}
-function sendPdf(id){if(S.rid!==id){S.tab='reports';openReport(id)}setTimeout(()=>window.print(),300)}
+/* ---------- PDF בלחיצה אחת (ספריית html2pdf נטענת רק כשצריך) ---------- */
+const PDFSHARE=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]})&&matchMedia('(pointer:coarse)').matches)}catch(e){return false}})();
+let H2P=null;
+const ldJs=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.appendChild(s)});
+function loadH2P(){return H2P||(H2P=Promise.all([window.html2canvas||ldJs('vendor/html2canvas.min.js'),window.jspdf||ldJs('vendor/jspdf.umd.min.js')]).catch(e=>{H2P=null;throw e}))}
+const pdfName=r=>('דוח בדק בית - '+(r.address||r.client||r.date||'')).replace(/[\\/:*?"<>|\n]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)+'.pdf';
+// סימן כיוון בלתי נראה (RLM) בין עברית למספרים/אנגלית: בלי זה הצילום מאבד נקודתיים ורווחים ליד מספרים
+function rtlFix(n){const N='[\\s:,;.()\\[\\]\\-–"\'׳״/₪%!?]*',A=new RegExp('([\\u0590-\\u05FF])(?='+N+'[0-9A-Za-z])','g'),B=new RegExp('([0-9A-Za-z])(?='+N+'(?:[\\u0590-\\u05FF]|$)|\\s+\\()','g');
+ const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())t.nodeValue=t.nodeValue.replace(A,'$1‏').replace(B,'$1‏').replace(/ {2,}/g,m=>'\u00a0'.repeat(m.length))}
+// הדוח נמדד ומחולק לעמודי A4 בלי לחתוך ליקוי באמצע; כל עמוד מצולם לחוד (אין מגבלת גובה)
+async function makePdf(r,prog){await loadH2P();
+ const MT=12,MS=12,MB=16,PW=210-2*MS,PH=297-MT-MB,W=Math.round(PW*96/25.4),PX=Math.floor(PH/PW*W),SC=2;
+ const host=document.createElement('div');host.style.cssText=`position:absolute;left:-40000px;top:0;width:${W}px;background:#fff`;
+ host.innerHTML=docHtml(r,db.tpls.find(t=>t.id===r.tpl)||BASIC);document.body.appendChild(host);
+ try{const doc=host.firstElementChild;doc.classList.add('pdf');doc.style.width=W+'px';
+  doc.querySelectorAll('.dx').forEach(d=>d.replaceWith(...d.textContent.split('\n').map(l=>{const e=document.createElement('div');e.className='dx';e.textContent=l||' ';return e})));
+  rtlFix(doc);
+  await Promise.all([...doc.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));
+  const fam=getComputedStyle(doc).fontFamily.split(',')[0].replace(/["']/g,'').trim();
+  // בכל צילום: מעתיקים רק את הדוח ומחכים שהגופן ייטען, כדי שהמידות יהיו זהות בין הצילומים
+  const ready=async d=>{try{await Promise.all(['400','700'].map(w=>d.fonts.load(`${w} 16px "${fam}"`,'אב')));await d.fonts.ready}catch(e){}};
+  const opt=(y,h,on)=>({scale:SC,backgroundColor:'#ffffff',logging:false,x:0,y,width:W,height:h,ignoreElements:e=>e.parentNode===document.body&&e!==host&&e.tagName!=='STYLE'&&e.tagName!=='LINK',onclone:async(d,el)=>{await ready(d);if(on)on(el)}});
+  let B=[],H=0;
+  await html2canvas(doc,{...opt(0,4),scale:.05,onclone:async(d,el)=>{await ready(d);const top0=el.getBoundingClientRect().top;H=el.getBoundingClientRect().height;
+   const walk=(e,np)=>{const q=e.getBoundingClientRect();if(q.height<=PX*.9||!e.children.length||e.tagName==='TABLE'&&q.height<=PX){B.push({t:q.top-top0,b:q.bottom-top0,np});return}[...e.children].forEach((c,j)=>walk(c,np&&j===0))};
+   [...el.children].forEach(s=>walk(s,s.classList.contains('np')))}});
+  // אריזת בלוקים לעמודים
+  const P=[];let st=null,en=0;
+  B.forEach(k=>{if(st===null){st=k.t;en=k.b;return}if(k.np||k.b-st>PX){P.push([st,en]);st=k.t}en=Math.max(en,k.b)});if(st!==null)P.push([st,en]);
+  // בלוק ענק (יותר מעמוד): חותכים אותו לעמודים
+  const PP=[];P.forEach(([a,b])=>{a=Math.max(0,Math.floor(a)-2);b=Math.min(H,Math.ceil(b)+2);while(b-a>PX){PP.push([a,a+PX]);a+=PX}PP.push([a,b])});
+  const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+  for(let i=0;i<PP.length;i++){const [a,b]=PP[i];if(prog)prog(i+1,PP.length);
+   const cv=await html2canvas(doc,opt(a,b-a));
+   if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.82),'JPEG',MS,MT,PW,(b-a)/W*PW,undefined,'FAST');
+   pdf.setFontSize(9);pdf.setTextColor(140);pdf.text(`${i+1} / ${PP.length}`,105,297-7,{align:'center'})}
+  return pdf.output('blob')}
+ finally{host.remove()}}
+let PDFBUSY=false;
+async function pdfSend(id,share,btn){const r=db.reports.find(x=>x.id===id);if(!r||PDFBUSY)return;PDFBUSY=true;const t=btn&&btn.innerHTML;if(btn){btn.disabled=true;btn.innerHTML='<small>רגע…</small>מכין את קובץ ה-PDF'}
+ try{const blob=await makePdf(r,(i,n)=>{if(btn)btn.innerHTML=`<small>רגע…</small>מכין PDF: עמוד ${i} מתוך ${n}`}),f=new File([blob],pdfName(r),{type:'application/pdf'});
+  if(share&&PDFSHARE){try{await navigator.share({files:[f],title:pdfName(r).replace('.pdf',''),text:sendMsg(r)});markSent(id);closeMenu();rr()}catch(e){if(btn){btn.disabled=false;btn.innerHTML=t}}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);if(btn){btn.disabled=false;btn.innerHTML='<small>✓ ירד</small>הקובץ ירד. אפשר לשלוח'}}
+ }catch(e){if(btn){btn.disabled=false;btn.innerHTML=t}if(confirm('לא הצלחתי ליצור את קובץ ה-PDF'+(e&&e.message==='load'?' (צריך חיבור לאינטרנט בפעם הראשונה)':'')+'.\n\nלפתוח את חלון ההדפסה במקום? (שם בוחרים "שמירה כ-PDF")'))sendPdf(id)}
+ finally{PDFBUSY=false}}
+function sendPdf(id){closeMenu();if(S.rid!==id){S.tab='reports';openReport(id)}setTimeout(()=>window.print(),300)}
 async function sendShare(id){const r=db.reports.find(x=>x.id===id);try{await navigator.share({title:'דוח בדק בית',text:sendMsg(r)});markSent(id)}catch(e){}closeMenu();rr()}
 /* ---------- טקסט מעוצב (הדגשה וצבע) ---------- */
 const RTC=[['#111111','שחור'],['#d92d20','אדום'],['#1d4ed8','כחול'],['#15803d','ירוק'],['#c2410c','כתום']];
@@ -946,7 +993,7 @@ let _usr='';
 async function sha256Hex(s){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 function user(){if(_usr)return _usr;try{return localStorage.getItem(USERK)||''}catch(e){return ''}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 9 · 04.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 10 · 04.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u=$('lu').value.trim(),p=$('lp').value.trim();if(!u||!p){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
