@@ -1,8 +1,9 @@
 /* myreports server: Cloudflare Worker + D1.
    Users, sessions, reports, photos and shared settings (defect repository, templates).
    Passwords are stored only as PBKDF2-SHA256 hashes with a random salt.
-   Email to clients: needs the secret RESEND_API_KEY and the variable MAIL_FROM (e.g. "myreports <reports@your-domain>"), see resend.com.
-   AI button: needs the secret ANTHROPIC_API_KEY (Cloudflare dashboard → the Worker → Settings → Variables and Secrets). */
+   AI button and email to clients: the manager enters the keys in the app (Settings → Connections); they are kept in the
+   table conf and are never sent back to any device. Fallback: the Cloudflare secrets ANTHROPIC_API_KEY, RESEND_API_KEY
+   and the variable MAIL_FROM (e.g. "myreports <reports@your-domain>"). */
 import Anthropic from '@anthropic-ai/sdk';
 const SEED = [
   ['mivnim301','מנהל','mgr','94e30281f7899988696e6dc4e301ef6f','70ad6fea772701b073948b1dac1b3d3eff25f639894001b969bc75bcfc8e007e'],
@@ -45,12 +46,25 @@ async function init(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS reports(id TEXT PRIMARY KEY,owner TEXT,data TEXT,upd INTEGER,srv INTEGER,created INTEGER,deleted INTEGER DEFAULT 0)'),
     db.prepare('CREATE INDEX IF NOT EXISTS rep_srv ON reports(srv)'),
     db.prepare('CREATE TABLE IF NOT EXISTS shared(k TEXT PRIMARY KEY,data TEXT,srv INTEGER)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY,data TEXT)')
+    db.prepare('CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY,data TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS conf(k TEXT PRIMARY KEY,v TEXT,upd INTEGER)')
   ]);
   const n = await db.prepare('SELECT COUNT(*) n FROM users').first('n');
   if (!n) await db.batch(SEED.map(([u, name, role, salt, hash]) => db.prepare('INSERT INTO users(u,name,role,salt,hash,hist,active,created) VALUES(?,?,?,?,?,0,1,?)').bind(u, name, role, salt, hash, Date.now())));
   ready = true;
 }
+// keys: what the manager saved in the app comes first, then the Cloudflare settings
+const CONF = ['ai_key', 'resend_key', 'mail_from', 'mail_reply'];
+async function keys(db, env) {
+  const c = {}; for (const r of (await db.prepare('SELECT k,v FROM conf').all()).results) if (r.v) c[r.k] = r.v;
+  return { ai: c.ai_key || env.ANTHROPIC_API_KEY || '', aiApp: !!c.ai_key,
+    rk: c.resend_key || env.RESEND_API_KEY || '', rkApp: !!c.resend_key,
+    from: c.mail_from || env.MAIL_FROM || '', reply: c.mail_reply || env.MAIL_REPLY_TO || '' };
+}
+const feat = k => ({ ai: !!k.ai, mail: !!(k.rk && k.from) });
+const EMAIL = '[^\\s@<>,;"]{1,64}@[^\\s@<>,;"]{1,190}\\.[A-Za-z]{2,24}';
+const MAILOK = new RegExp('^' + EMAIL + '$'), FROMOK = new RegExp('^(?:[^<>\\r\\n"@]{1,80} ?<' + EMAIL + '>|' + EMAIL + ')$');
+const aiClient = (env, key) => new Anthropic({ apiKey: key, ...(env.ANTHROPIC_BASE_URL ? { baseURL: env.ANTHROPIC_BASE_URL } : {}) });
 const pub = u => ({ u: u.u, name: u.name, role: u.role, hist: u.hist, active: !!u.active });
 async function auth(req, db) {
   const m = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.get('authorization') || ''); if (!m) return null;
@@ -137,7 +151,7 @@ async function api(req, env, path) {
       const have = new Set((await db.prepare(`SELECT id FROM photos WHERE id IN (${part.map(() => '?').join(',')})`).bind(...part).all()).results.map(r => r.id));
       part.forEach(id => { if (!have.has(id)) need.push(id) });
     }
-    return J({ now, reports, del, shared, need, user: pub(me), feat: { ai: !!env.ANTHROPIC_API_KEY, mail: !!(env.RESEND_API_KEY && env.MAIL_FROM) } });
+    return J({ now, reports, del, shared, need, user: pub(me), feat: feat(await keys(db, env)) });
   }
 
   let m;
@@ -154,7 +168,7 @@ async function api(req, env, path) {
 
   // AI: fills "ליקוי", "תיקונים נדרשים" and a cost estimate for one defect (any signed-in user)
   if (path === 'ai' && M === 'POST') {
-    if (!env.ANTHROPIC_API_KEY) return ERR('ai_off', 503);
+    const K = await keys(db, env); if (!K.ai) return ERR('ai_off', 503);
     const day = Math.floor(Date.now() / DAY);
     const used = await db.prepare('SELECT n FROM ai WHERE u=? AND day=?').bind(me.u, day).first('n') || 0;
     if (used >= AI_DAILY) return ERR('הגעתם למכסת ה-AI היומית. נסו שוב מחר.', 429);
@@ -166,7 +180,7 @@ async function api(req, env, path) {
       .filter(([, v]) => t(v)).map(([k, v]) => `${k}: ${t(v)}`).join('\n');
     if (!info && !imgs.length) return ERR('כתבו כמה מילים על הליקוי או צרפו תמונה, ואז לחצו שוב.');
     await db.prepare('INSERT INTO ai(u,day,n) VALUES(?,?,1) ON CONFLICT(u,day) DO UPDATE SET n=n+1').bind(me.u, day).run();
-    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, ...(env.ANTHROPIC_BASE_URL ? { baseURL: env.ANTHROPIC_BASE_URL } : {}) });
+    const client = aiClient(env, K.ai);
     let r;
     try {
       r = await client.beta.messages.create({
@@ -180,7 +194,8 @@ async function api(req, env, path) {
       });
     } catch (e) {
       if (e instanceof Anthropic.RateLimitError) return ERR('ה-AI עמוס כרגע. נסו שוב בעוד דקה.', 429);
-      if (e instanceof Anthropic.AuthenticationError) return ERR('מפתח ה-AI בשרת לא תקין.', 502);
+      if (e instanceof Anthropic.AuthenticationError) return ERR('מפתח ה-AI לא תקין. המנהל צריך להחליף אותו בהגדרות ← חיבורים.', 502);
+      if (e instanceof Anthropic.PermissionDeniedError) return ERR('אין הרשאה בחשבון ה-AI (אולי נגמרה היתרה). המנהל צריך לבדוק את החשבון.', 502);
       if (e instanceof Anthropic.APIError) return ERR('שירות ה-AI החזיר שגיאה. נסו שוב.', 502);
       return ERR('אין חיבור לשירות ה-AI. נסו שוב.', 502);
     }
@@ -192,25 +207,59 @@ async function api(req, env, path) {
 
   // email a report PDF to the client (any signed-in user)
   if (path === 'mail' && M === 'POST') {
-    if (!env.RESEND_API_KEY || !env.MAIL_FROM) return ERR('mail_off', 503);
+    const K = await keys(db, env); if (!K.rk || !K.from) return ERR('mail_off', 503);
     const day = Math.floor(Date.now() / DAY), uk = 'mail:' + me.u;
     const used = await db.prepare('SELECT n FROM ai WHERE u=? AND day=?').bind(uk, day).first('n') || 0;
     if (used >= MAIL_DAILY) return ERR('הגעתם למכסת המיילים היומית.', 429);
     let b; try { b = await body(req, 3.5e7) } catch (e) { return ERR('הקובץ גדול מדי לשליחה במייל', 413) }
     const to = String(b.to || '').trim();
-    if (!/^[^\s@<>,;"]{1,64}@[^\s@<>,;"]{1,190}\.[A-Za-z]{2,24}$/.test(to)) return ERR('כתובת המייל של הלקוח לא תקינה');
+    if (!MAILOK.test(to)) return ERR('כתובת המייל של הלקוח לא תקינה');
     const pdf = String(b.pdf || ''), name = String(b.name || 'report.pdf').replace(/[\\/:*?"<>|\r\n]/g, '').slice(0, 120) || 'report.pdf';
     if (!b64ok(pdf, 100, 3.4e7)) return ERR('קובץ ה-PDF חסר');
     const clean = v => String(v || '').replace(/[\r\n]+/g, ' ').slice(0, 200);
     await db.prepare('INSERT INTO ai(u,day,n) VALUES(?,?,1) ON CONFLICT(u,day) DO UPDATE SET n=n+1').bind(uk, day).run();
     let r;
     try {
-      r = await fetch(env.RESEND_URL || 'https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
-        body: JSON.stringify({ from: env.MAIL_FROM, to: [to], ...(env.MAIL_REPLY_TO ? { reply_to: env.MAIL_REPLY_TO } : {}), subject: clean(b.subject) || 'דוח בדק בית',
+      r = await fetch(env.RESEND_URL || 'https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + K.rk, 'content-type': 'application/json' },
+        body: JSON.stringify({ from: K.from, to: [to], ...(K.reply ? { reply_to: K.reply } : {}), subject: clean(b.subject) || 'דוח בדק בית',
           text: String(b.text || '').slice(0, 5000), attachments: [{ filename: name.endsWith('.pdf') ? name : name + '.pdf', content: pdf }] }) });
     } catch (e) { return ERR('אין חיבור לשירות המייל. נסו שוב.', 502) }
+    if (r.status === 401 || r.status === 403) return ERR('מפתח המייל לא תקין, או שהדומיין של השולח עוד לא אומת ב-Resend. המנהל צריך לבדוק בהגדרות ← חיבורים.', 502);
     if (!r.ok) return ERR('שירות המייל דחה את השליחה (' + r.status + ').', 502);
     return J({ ok: 1 });
+  }
+
+  // keys for AI and email: manager only. The keys themselves are never sent back, only whether they are set.
+  if (path === 'conf') {
+    if (!mgr) return ERR('forbidden', 403);
+    const show = async () => { const K = await keys(db, env);
+      return J({ ...feat(K), ai_set: !!K.ai, ai_app: K.aiApp, ai_tail: K.aiApp ? K.ai.slice(-4) : '', rk_set: !!K.rk, rk_app: K.rkApp, rk_tail: K.rkApp ? K.rk.slice(-4) : '', mail_from: K.from, mail_reply: K.reply }) };
+    if (M === 'GET') return show();
+    if (M === 'PUT') {
+      const b = await body(req, 4000), now = Date.now(), ops = [];
+      for (const k of CONF) {
+        if (b[k] === undefined || b[k] === null) continue;
+        const v = String(b[k]).trim();
+        if (v) {
+          if (k === 'ai_key' && !/^sk-ant-[A-Za-z0-9_-]{20,250}$/.test(v)) return ERR('מפתח ה-AI לא נראה תקין. הוא מתחיל ב-sk-ant-');
+          if (k === 'resend_key' && !/^re_[A-Za-z0-9_-]{8,250}$/.test(v)) return ERR('מפתח Resend לא נראה תקין. הוא מתחיל ב-re_');
+          if (k === 'mail_from' && !FROMOK.test(v)) return ERR('כתובת השולח לא תקינה. למשל: שם החברה <reports@הדומיין-שלכם>');
+          if (k === 'mail_reply' && !MAILOK.test(v)) return ERR('כתובת התשובות לא תקינה');
+          if (k === 'ai_key') {
+            // check that the key works before saving it (no cost: reads one model's details)
+            try { await aiClient(env, v).models.retrieve('claude-opus-5-5') }
+            catch (e) {
+              if (e instanceof Anthropic.AuthenticationError) return ERR('המפתח לא עובד. בדקו שהעתקתם אותו במלואו, או צרו מפתח חדש.');
+              if (e instanceof Anthropic.PermissionDeniedError) return ERR('המפתח תקין אבל אין לו הרשאה. בדקו את החשבון ב-platform.claude.com.');
+              if (!(e instanceof Anthropic.APIError)) return ERR('לא הצלחנו לבדוק את המפתח כרגע. נסו שוב בעוד דקה.', 502);
+            }
+          }
+          ops.push(db.prepare('INSERT INTO conf(k,v,upd) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v,upd=excluded.upd').bind(k, v, now));
+        } else ops.push(db.prepare('DELETE FROM conf WHERE k=?').bind(k));
+      }
+      if (ops.length) await db.batch(ops);
+      return show();
+    }
   }
 
   // users: manager only

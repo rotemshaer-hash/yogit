@@ -529,7 +529,7 @@ header b{letter-spacing:.2px}
 .btn.sec.red{color:#dc2626}
 .unote{padding:14px 16px}
 [hidden]{display:none!important}
-.conn .cr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.conn .cr small{grid-column:1/-1;color:var(--ink3);font-size:12.5px;line-height:1.5}.cst{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}.cst.on{background:#d9f5e1;color:#15803d}.cst.off{background:var(--surf2);color:var(--ink3)}
+.conn .cr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.conn .cr small{grid-column:1/-1;color:var(--ink3);font-size:12.5px;line-height:1.5}.cst{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}.cst.on{background:#d9f5e1;color:#15803d}.cst.off{background:var(--surf2);color:var(--ink3)}.conn .cf,.conn .cb{grid-column:1/-1}.conn .cb{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.conn .cb .btn{flex:1;width:auto;margin:0;min-width:120px}.conn .cf label{margin-top:8px}.conn .cf .sethint a{color:inherit;text-decoration:underline}.conn .cerr{color:#b91c1c;font-size:13px}
 #tour{position:fixed;inset:0;z-index:9999;pointer-events:none}
 #tour .tspot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,20,28,.55);outline:3px solid #fbbf24;transition:all .25s}
 #tour .tspot.none{top:50%;left:50%;width:0;height:0;outline:0}
@@ -833,12 +833,41 @@ function setView(){const t=db.tpls.find(x=>x.id===S.ctpl)||db.tpls[0],col=(t&&t.
  ${isMgr()?`<div class="card"><b class="cth">משתמשים</b><p class="sethint">הוספה והסרה של טכנאים, שינוי שם, סיסמה ותקופת היסטוריה.</p><button type="button" class="btn sec" onclick="tab('users')">לניהול המשתמשים</button></div>`:''}
  ${bakCard()}`}
 /* מה מחובר: שרת, AI, מייל. ומה חסר כדי להפעיל */
-function connCard(){const ft=lsGet('myreports_feat',{}),srv=!!(SESS&&!SESS.local),on=(b,t)=>`<span class="cst ${b?'on':'off'}">${b?'פעיל':'כבוי'}</span>${b?'':`<small>${t}</small>`}`;
- return `<div class="card conn"><b class="cth">חיבורים</b>
- <div class="cr"><span>שרת וסנכרון</span>${on(srv,'האתר עדיין לא מחובר לשרת. הנתונים נשמרים רק במכשיר הזה.')}</div>
- <div class="cr"><span>כפתור AI</span>${on(srv&&ft.ai,'ב-Cloudflare: myreports ← Settings ← Variables and Secrets ← מוסיפים Secret בשם ANTHROPIC_API_KEY עם המפתח מ-platform.claude.com')}</div>
- <div class="cr"><span>שליחת מייל ללקוח</span>${on(srv&&ft.mail,'ב-Cloudflare באותו מקום: Secret בשם RESEND_API_KEY (מ-resend.com), ומשתנה MAIL_FROM, למשל: myreports &lt;reports@הדומיין-שלכם&gt;')}</div>
- ${srv?'<p class="sethint">אחרי שמוסיפים מפתח, הוא נכנס לפעולה תוך דקה. המצב כאן מתעדכן בסנכרון הבא.</p>':''}</div>`}
+function connCard(){const ft=lsGet('myreports_feat',{}),srv=!!(SESS&&SESS.tok&&!SESS.local),C=S.conf,ed=S.cedit||'';
+ const st=b=>`<span class="cst ${b?'on':'off'}">${b?'פעיל':'כבוי'}</span>`;
+ if(!srv)return `<div class="card conn"><b class="cth">חיבורים</b><div class="cr"><span>שרת וסנכרון</span>${st(0)}<small>${SESS&&SESS.local?'האתר עדיין לא מחובר לשרת. הנתונים נשמרים רק במכשיר הזה.':'צריך להיכנס מחדש כשיש אינטרנט.'}</small></div></div>`;
+ if(!C&&!S.cerr)confLoad();
+ const ai=C?C.ai:ft.ai,ml=C?C.mail:ft.mail,err=S.cerr?`<p class="cerr">${esc(S.cerr)} <button type="button" class="btn sec" onclick="S.cerr='';S.conf=null;rr()">לנסות שוב</button></p>`:'';
+ const busy=S.cbusy?' disabled':'';
+ let aiB='',mlB='';
+ if(C){
+  aiB=ed==='ai'||!C.ai_set?`<div class="cf"><label for="cai">מפתח AI</label><input id="cai" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
+   <p class="sethint">יוצרים מפתח ב-<a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> עם כרטיס האשראי של החברה. החיוב לפי שימוש, ישירות לחשבון הזה. כדאי לקבוע שם תקרת הוצאה חודשית.</p>
+   <div class="cb"><button type="button" class="btn"${busy} onclick="confSave('ai')">${S.cbusy==='ai'?'בודק את המפתח…':'שמירה ובדיקה'}</button>${C.ai_set?'<button type="button" class="btn sec" onclick="S.cedit=\'\';rr()">ביטול</button>':''}</div></div>`
+   :`<small>${C.ai_app?`המפתח שמור (מסתיים ב-<span dir="ltr">${esc(C.ai_tail)}</span>). הוא לא מוצג שוב לאף אחד.`:'המפתח מוגדר ב-Cloudflare.'}</small><div class="cb"><button type="button" class="btn sec" onclick="S.cedit='ai';rr()">${C.ai_app?'החלפת מפתח':'הכנסת מפתח אחר'}</button>${C.ai_app?`<button type="button" class="btn sec red"${busy} onclick="confDel('ai')">מחיקה</button>`:''}</div>`;
+  mlB=ed==='mail'||!C.mail?`<div class="cf"><label for="crk">מפתח Resend</label><input id="crk" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${C.rk_set?'השאירו ריק כדי לא לשנות':'re_…'}">
+   <label for="cfn">שם השולח (מה שהלקוח רואה)</label><input id="cfn" autocomplete="off" value="${esc(fromSplit(C.mail_from)[0])}" placeholder="למשל: שם החברה">
+   <label for="cfrom">כתובת השולח</label><input id="cfrom" dir="ltr" type="email" autocomplete="off" autocapitalize="off" value="${esc(fromSplit(C.mail_from)[1])}" placeholder="reports@הדומיין-שלכם">
+   <label for="crep">תשובות של לקוחות יגיעו אל (לא חובה)</label><input id="crep" dir="ltr" type="email" autocomplete="off" value="${esc(C.mail_reply||'')}" placeholder="office@הדומיין-שלכם">
+   <p class="sethint">נרשמים ב-<a href="https://resend.com/signup" target="_blank" rel="noopener">resend.com</a>, מאמתים שם את הדומיין של החברה, ויוצרים מפתח. כתובת השולח חייבת להיות מהדומיין שאומת.</p>
+   <div class="cb"><button type="button" class="btn"${busy} onclick="confSave('mail')">שמירה</button>${C.mail?'<button type="button" class="btn sec" onclick="S.cedit=\'\';rr()">ביטול</button>':''}</div></div>`
+   :`<small>נשלח מ: ${fromSplit(C.mail_from)[0]?esc(fromSplit(C.mail_from)[0])+' ':''}<span dir="ltr">${esc(fromSplit(C.mail_from)[1])}</span>${C.mail_reply?` · תשובות אל: <span dir="ltr">${esc(C.mail_reply)}</span>`:''}${C.rk_app?` · מפתח מסתיים ב-<span dir="ltr">${esc(C.rk_tail)}</span>`:''}</small><div class="cb"><button type="button" class="btn sec" onclick="S.cedit='mail';rr()">עריכה</button>${C.rk_app?`<button type="button" class="btn sec red"${busy} onclick="confDel('mail')">מחיקה</button>`:''}</div>`;
+ }else if(!S.cerr)aiB=mlB='<small>טוען…</small>';
+ return `<div class="card conn"><b class="cth">חיבורים</b>${err}
+ <div class="cr"><span>שרת וסנכרון</span>${st(1)}</div>
+ <div class="cr"><span>כפתור AI</span>${st(ai)}${aiB}</div>
+ <div class="cr"><span>שליחת מייל ללקוח</span>${st(ml)}${mlB}</div></div>`}
+function fromSplit(v){const m=/^(.*?)\s*<([^<>]+)>$/.exec(v||'');return m?[m[1].trim(),m[2].trim()]:['',(v||'').trim()]}
+async function confLoad(){S.cerr='';const r=await apiCall('conf');if(r.s===200){S.conf=r.j;lsSet('myreports_feat',{ai:r.j.ai,mail:r.j.mail})}else S.cerr=apiErr(r);if(S.tab==='set')rr()}
+async function confPut(b,kind){S.cbusy=kind;rr();const r=await apiCall('conf',{method:'PUT',body:b,ms:30000});S.cbusy='';
+ if(r.s===200){S.conf=r.j;S.cedit='';lsSet('myreports_feat',{ai:r.j.ai,mail:r.j.mail});rr();return true}rr();alert(apiErr(r));return false}
+async function confSave(kind){if(kind==='ai'){const v=($('cai').value||'').trim();if(!v)return alert('הדביקו את המפתח');if(await confPut({ai_key:v},'ai'))toast('המפתח נשמר ועובד. כפתור ה-AI פעיל.');return}
+ const rk=($('crk').value||'').trim(),fn=($('cfn').value||'').replace(/[<>"@\r\n]/g,'').trim(),fa=($('cfrom').value||'').trim(),rep=($('crep').value||'').trim();
+ if(fa&&!EMOK.test(fa))return alert('כתובת השולח לא תקינה. למשל: reports@הדומיין-שלכם');const from=fa?(fn?fn+' <'+fa+'>':fa):'';
+ if(!rk&&!(S.conf&&S.conf.rk_set))return alert('הדביקו את המפתח מ-Resend');if(!from)return alert('כתבו את כתובת השולח');
+ const b={mail_from:from,mail_reply:rep};if(rk)b.resend_key=rk;if(await confPut(b,'mail'))toast('נשמר. שליחת מייל ללקוח פעילה.')}
+async function confDel(kind){if(!confirm(kind==='ai'?'למחוק את מפתח ה-AI? הכפתור יפסיק לעבוד אצל כל המשתמשים.':'למחוק את הגדרות המייל? שליחת מייל ישירה תפסיק לעבוד.'))return;
+ if(await confPut(kind==='ai'?{ai_key:''}:{resend_key:'',mail_from:'',mail_reply:''},kind))toast('נמחק')}
 function setCol(tid,k,v){const t=db.tpls.find(x=>x.id===tid);if(!t)return;t.cfg.colors=t.cfg.colors||{};if(okc(v))t.cfg.colors[k]=v;else delete t.cfg.colors[k];save();rr()}
 /* ---------- הדרכה עם קריינות: סיור על המסכים האמיתיים, הקול של המכשיר מקריא בעברית ---------- */
 const TID='tour_demo';
@@ -1144,7 +1173,7 @@ async function mailTry(r,blob,name){const ft=lsGet('myreports_feat',{});const to
  if(!ft.mail||!SESS||!SESS.tok||!navigator.onLine||!EMOK.test(to))return false;
  if(!confirm(`לשלוח את הדוח במייל ישירות אל ${to}?\n\nביטול = שיתוף או הורדה של הקובץ כמו קודם.`))return false;
  const q=await apiCall('mail',{method:'POST',body:{to,subject:pdfName(r).replace(/\.pdf$/,''),text:sendMsg(r),name,pdf:await b64(blob)},ms:180000});
- if(q.s===200)return true;alert('השליחה במייל נכשלה: '+(q.s===503?'שירות המייל לא מופעל בשרת.':apiErr(q))+'\nאפשר לשלוח בדרך הרגילה.');return false}
+ if(q.s===200)return true;alert('השליחה במייל נכשלה: '+(q.s===503?'שליחת מייל עוד לא הופעלה. המנהל מגדיר אותה בהגדרות ← חיבורים.':apiErr(q))+'\nאפשר לשלוח בדרך הרגילה.');return false}
 async function pdfSend(id,share,btn){const r=db.reports.find(x=>x.id===id);if(!r||PDFBUSY)return;PDFBUSY=true;const t=btn&&btn.innerHTML;if(btn){btn.disabled=true;btn.innerHTML='<small>רגע…</small>מכין את קובץ ה-PDF'}
  try{const blob=await makePdf(r,(i,n)=>{if(btn)btn.innerHTML=`<small>רגע…</small>מכין PDF: עמוד ${i} מתוך ${n}`}),f=new File([blob],pdfName(r),{type:'application/pdf'});
   if(share&&await mailTry(r,blob,f.name)){markSent(id);closeMenu();rr();toast('הדוח נשלח במייל ללקוח ✓',3500);return}
@@ -1251,7 +1280,7 @@ async function aiFill(){const x=S.dx;if(!x||S.aib)return;
  S.aib=true;rr();const imgs=(await Promise.all(P.map(aiShrink))).filter(Boolean);
  const r=await apiCall('ai',{method:'POST',body:{title:x.title,cat:x.cat,loc:x.loc,desc:plain(x.desc),rec:plain(x.rec),note:plain(x.pn),imgs},ms:120000});
  S.aib=false;
- if(r.s!==200||!S.dx){rr();return alert(r.s===503?'ה-AI עוד לא הופעל בשרת. המנהל צריך להוסיף מפתח (הסבר בהוראות).':apiErr(r))}
+ if(r.s!==200||!S.dx){rr();return alert(r.s===503?'ה-AI עוד לא הופעל. המנהל מכניס מפתח בהגדרות ← חיבורים.':apiErr(r))}
  const y=S.dx,j=r.j;if(j.desc)y.desc=esc(j.desc).replace(/\n/g,'<br>');if(j.rec)ansAdd(j.rec);
  if(j.cost>0&&!(parseFloat(y.unit)>0)){y.unit=String(j.cost);if(!(parseFloat(y.qty)>0))y.qty='1';y.cost=String(j.cost*(parseFloat(y.qty)||1))}
  rr();toast('ה-AI מילא את הליקוי. כדאי לעבור ולבדוק.',3500)}
@@ -1537,7 +1566,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 17 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 18 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
