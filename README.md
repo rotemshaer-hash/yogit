@@ -8,7 +8,12 @@ Hosted via GitHub Pages (branch: `main`, folder: `/`). The repository must stay 
 
 ## Project decisions (keep these)
 
-- Login: a single real user; only a hash of the password is stored in the code.
+- Users: mivnim301 is the manager; mivnim3xx and mivnim5xx are technicians (tabs "301" and "501"; "מעקב" shows everything). Passwords are stored only as PBKDF2 hashes (100,000 rounds, per-user salt) — in the D1 database, and for the three built-in users also in the code as a fallback when the server is unreachable. Never put a plain password in the repo.
+- Technicians see only "דוחות": their own reports, create/edit, no delete, no repository/templates/settings/users. The manager can set a history limit (days) per technician.
+- Server: `worker.js` (Cloudflare Worker + D1, binding `DB`) serves `/api/*`; everything else is static assets. The app works on the device first and syncs (reports, photos, shared repository/templates) when online; last write wins per report. Videos stay on the device. Without a server (GitHub Pages, file://) the app runs in local mode.
+- AI button (left of "ליקוי" in the defect window): the Worker calls the Claude API (`@anthropic-ai/sdk`, see `package.json`) and fills the defect text, the required fix and a cost estimate. Needs the Worker secret `ANTHROPIC_API_KEY`; without it the button explains that AI is off. Daily limit per user.
+- Email: "שליחה ללקוח" emails the PDF straight to the client through Resend when the Worker has the secret `RESEND_API_KEY` and the variable `MAIL_FROM` (optional `MAIL_REPLY_TO`). Otherwise it shares/downloads the PDF as before. Client videos are not attached to emails.
+- Secrets live only in Cloudflare (Worker → Settings → Variables and Secrets), never in the repo.
 - Colors: turquoise-sea palette. No purple.
 - Navigation: a column on the right side of the screen on computers (with search and filters under it); on phones the navigation buttons sit in a bar at the top.
 - Templates: content mirrors the reference system; the engineer's real name and license numbers are replaced with placeholders ("ישראל ישראלי", 000000). Logo and signature images are uploaded inside the app, never committed.
