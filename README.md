@@ -25,3 +25,5 @@ Hosted via GitHub Pages (branch: `main`, folder: `/`). The repository must stay 
 - Videos: stored on the device in a separate IndexedDB ('myreports-videos'), marked office-only or for the client. Client videos are shared together with the PDF where the phone allows it. Videos are not part of the JSON backup.
 - PDF: "שליחה ללקוח" builds the PDF in the browser with `vendor/html2canvas.min.js` (1.4.1) and `vendor/jspdf.umd.min.js` (2.5.2), loaded only when used. Licenses are in `vendor/`.
 - Hosting: Cloudflare (Workers static assets). `wrangler.jsonc` copies only index.html, sw.js and vendor/ into dist/ and uploads only that. A new site file must be added to the copy command there.
+- Cloudflare updates itself from GitHub (branch main). The Cloudflare GitHub app must have access to this repository (GitHub → Settings → Applications → Cloudflare Workers and Pages → Repository access).
+- To turn on the server later: copy `wrangler.server.jsonc` over `wrangler.jsonc` and push.
