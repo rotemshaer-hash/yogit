@@ -1,7 +1,7 @@
 /* myreports: עבודה גם בלי אינטרנט.
    האתר נטען מהרשת כשיש חיבור (תמיד הגרסה העדכנית), ונשמר בזיכרון של הדפדפן.
    בלי חיבור, הדפדפן פותח את העותק השמור. הנתונים עצמם נשמרים ממילא במכשיר. */
-const CACHE = 'myreports-v4';
+const CACHE = 'myreports-v5';
 const CORE = ['./', './index.html'];
 
 self.addEventListener('install', e => {

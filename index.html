@@ -12,7 +12,7 @@
  --ink:#142220;--ink2:#4f6461;--ink3:#64787a;
  --bg:#f1f9f8;--surf:#ffffff;--surf2:#eaf7f5;--line:rgba(10,90,84,.09);
  --p:#0b7f79;--p2:#17b6ad;--pdeep:#0b6e6a;--pink:#e1f7f5;
- --acc:#e08a2f;--acc-ink:#3a2409;--danger:#e0384f;--dangerbg:#fdecef;
+ --acc:#e08a2f;--acc-ink:#3a2409;--danger:#e0384f;--strong:#000;--dangerbg:#fdecef;
  --grad:linear-gradient(135deg,#0f8f87 0%,#0b7f79 55%,#085f5b 100%);
  --glass:rgba(255,255,255,.72);
  --sh1:0 1px 2px rgba(30,20,90,.06),0 2px 8px rgba(30,20,90,.05);
@@ -26,7 +26,7 @@
  --ink:#eafbf8;--ink2:#a7c9c5;--ink3:#7ea29c;
  --bg:#081a19;--surf:#0f2927;--surf2:#123833;--line:rgba(130,220,210,.12);
  --p:#2dd4c5;--p2:#22b8ab;--pdeep:#8ff5ec;--pink:#133734;
- --acc:#ffb15c;--acc-ink:#3a1f05;--danger:#ff6b80;--dangerbg:#3a1a26;
+ --acc:#ffb15c;--acc-ink:#3a1f05;--danger:#ff6b80;--strong:#fff;--dangerbg:#3a1a26;
  --grad:linear-gradient(135deg,#0d857d 0%,#0b766f 55%,#095c58 100%);
  --glass:rgba(10,24,23,.72);
  --sh1:0 1px 2px rgba(0,0,0,.4);--sh2:0 10px 30px rgba(0,0,0,.45);
@@ -419,6 +419,59 @@ header b{letter-spacing:.2px}
 .att button:active{transform:scale(.97)}
 .att svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .att-t{color:var(--ink3);font-size:14px;margin:6px 2px 0}
+/* חלון ליקוי במסך מלא */
+.dlg.full{padding:0;align-items:stretch;background:var(--bg)}
+.dlg.full .dlgw{width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none}
+.dlg.full .dlgb{padding:6px 16px 28px}
+.dlg.full .inn{max-width:940px;margin:0 auto}
+.dlg.full .dlgf{justify-content:center}.dlg.full .dlgf .btn{max-width:420px}
+.ff{margin-top:16px}
+.fbh{display:flex;align-items:center;gap:4px;margin:0 0 6px;min-height:34px}
+.fbh b{font-size:15px;color:var(--ink2)}
+.fbh small{margin-inline-start:6px;font-size:12.5px}
+.fbh .sp{flex:1}
+.ib{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--ink3);cursor:pointer;padding:0}
+.ib svg{width:17px;height:17px}.ib:hover:not(:disabled){background:var(--pink);color:var(--p)}.ib:disabled{opacity:.3;cursor:default}
+.ff.inote{margin-top:6px}
+.ff.inote textarea{font-weight:800;color:var(--strong);font-size:16.5px;min-height:58px}
+.ff.inote .fbh b{color:var(--strong);font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--surf2);overflow:hidden}
+.chip button{border:0;background:none;font-family:inherit;font-weight:700;font-size:14.5px;line-height:1;color:var(--ink);padding:0 14px;min-height:36px;cursor:pointer}
+.chip .cx{padding:0 10px 0 4px;color:var(--ink3);font-size:16px}
+.chip.add{justify-content:center;width:38px;min-height:36px;font-family:inherit;font-weight:700;font-size:20px;line-height:1;color:var(--p);border-style:dashed;cursor:pointer}
+.g3c.one{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.mini.pba{margin-top:14px}
+.mini.on{background:var(--p);border-color:var(--p);color:#fff}
+.seg.sm{max-width:360px}.seg.sm button{min-height:36px;font-size:13.5px;border-radius:10px;padding:4px 6px}
+/* תשובות לתיקונים נדרשים */
+.answ{display:flex;gap:10px;align-items:flex-start}
+.ansl{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.ans{display:flex;align-items:flex-start;gap:8px;border:1.5px solid var(--line);border-radius:14px;padding:6px 8px;background:var(--surf)}
+.ans.on{border-color:var(--p);background:var(--pink)}
+.ans .ed{flex:1;min-width:0;min-height:40px;border:0;padding:8px 4px;background:transparent}
+.rd{flex:0 0 auto;width:28px;height:28px;margin-top:6px;border-radius:50%;border:2.5px solid var(--ink3);background:var(--surf);cursor:pointer;padding:0;position:relative}
+.ans.on .rd{border-color:var(--p)}.ans.on .rd::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--p)}
+.ax{flex:0 0 auto;width:32px;height:32px;margin-top:4px;display:grid;place-items:center;border:0;background:none;color:var(--ink3);border-radius:10px;cursor:pointer;padding:0}.ax svg{width:16px;height:16px}
+.ansb{display:flex;gap:8px;flex-wrap:wrap}
+.nan{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:14px;background:var(--surf);color:var(--ink3);cursor:pointer;padding:0}
+.nan svg{width:24px;height:24px}.nan.on{background:var(--danger);border-color:var(--danger);color:#fff}
+/* הערה פנימית ברשימת הליקויים */
+.trow .inb{grid-column:1/-1;font-weight:800;color:var(--strong);font-size:14px}
+/* סרגל עיצוב צף */
+.ftb{position:fixed;z-index:80;background:var(--surf);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh2);padding:4px;max-width:calc(100vw - 16px)}
+.ftb.dock{top:calc(6px + env(safe-area-inset-top,0px));left:8px;right:8px}
+.ftb .fr{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
+.ftb button{min-width:38px;height:38px;border:0;border-radius:10px;background:none;color:var(--ink);font-family:inherit;font-weight:700;font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 6px}
+.ftb button:hover{background:var(--pink)}.ftb svg{width:20px;height:20px}
+.ftb .fp[hidden]{display:none}
+.ftb .fp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;border-top:1px solid var(--line);margin-top:4px;padding:6px 4px 2px}
+.ftb .cl{min-width:0;width:28px;height:28px;border-radius:50%;background:var(--c);border:2px solid var(--surf);box-shadow:0 0 0 1px var(--line);padding:0}
+.ftb .cl:hover{background:var(--c);transform:scale(1.12)}
+.ftb .fs button{height:auto;min-height:34px;padding:4px 10px;font-weight:500;font-size:14.5px}
+@media(max-width:430px){.ftb .fr{flex-wrap:nowrap;gap:0}.ftb .fr button{min-width:0;flex:1 1 0;padding:0 2px}.ftb svg{width:18px;height:18px}}
+@media(max-width:760px){.dlg.full .dlgb{padding:4px 12px 24px}.g3c.one{gap:5px}.g3c.one label{font-size:13px}.g3c.one select{font-size:13.5px;padding-inline:6px 2px}.ff .att button{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -501,13 +554,13 @@ const pst=m=>IDB.transaction('p',m).objectStore('p');
 // מזהה תמונה מתחיל בזמן היצירה, כדי שהניקוי לא ימחק תמונה חדשה שעוד לא נשמרה בדוח
 const phAge=id=>{const m=/^t([0-9a-z]+)_/.exec(id);return m?Date.now()-parseInt(m[1],36):1e12};
 let phFailWarned=false;
-function phFail(id){const u=PH[id];if(!u)return;eachImg(v=>v==='ph:'+id?u:v);if(S.dx)S.dx.photos=(S.dx.photos||[]).map(v=>v==='ph:'+id?u:v);save();
+function phFail(id){const u=PH[id];if(!u)return;eachImg(v=>v==='ph:'+id?u:v);if(S.dx){const m=v=>v==='ph:'+id?u:v;S.dx.photos=(S.dx.photos||[]).map(m);Object.keys(S.dx.xp||{}).forEach(k=>{S.dx.xp[k]=S.dx.xp[k].map(m)})}save();
  if(!phFailWarned){phFailWarned=true;alert('לא הצלחתי לשמור תמונה במאגר התמונות של הדפדפן (ייתכן שהמקום במכשיר נגמר). התמונה נשמרה בתוך הדוח. כדאי לעשות גיבוי.')}}
 function phPut(u,id){if(!IDB||typeof u!=='string'||!PHOK.test(u))return u;id=id||'t'+Date.now().toString(36)+'_'+uid();PH[id]=u;
  try{const t=IDB.transaction('p','readwrite');t.objectStore('p').put(u,id);t.onerror=t.onabort=()=>phFail(id)}catch(e){return u}return 'ph:'+id}
 function phLoad(){return new Promise(res=>{try{const c=pst('readonly').openCursor();c.onsuccess=()=>{const k=c.result;if(k){PH[k.key]=k.value;k.continue()}else res()};c.onerror=()=>res()}catch(e){res()}})}
 // עובר על כל המקומות שיש בהם תמונה: f(ערך) מחזיר ערך חדש
-function eachImg(f){(db.reports||[]).forEach(r=>{(r.items||[]).forEach(x=>{x.photos=(x.photos||[]).map(f)});if(r.f)Object.keys(r.f).forEach(k=>{if(typeof r.f[k]==='string'&&r.f[k].startsWith('data:image/')||String(r.f[k]).startsWith('ph:'))r.f[k]=f(r.f[k])})});
+function eachImg(f){(db.reports||[]).forEach(r=>{(r.items||[]).forEach(x=>{x.photos=(x.photos||[]).map(f);if(x.xp)Object.keys(x.xp).forEach(k=>{x.xp[k]=(x.xp[k]||[]).map(f)})});if(r.f)Object.keys(r.f).forEach(k=>{if(typeof r.f[k]==='string'&&r.f[k].startsWith('data:image/')||String(r.f[k]).startsWith('ph:'))r.f[k]=f(r.f[k])})});
  (db.repo||[]).forEach(c=>c.subs.forEach(s=>s.defects.forEach(d=>{if(d.img)d.img=f(d.img)})));(db.tpls||[]).forEach(t=>t.secs.forEach(s=>{if(s.img)s.img=f(s.img)}))}
 function phWait(u,id){return new Promise(res=>{try{const t=IDB.transaction('p','readwrite');t.objectStore('p').put(u,id);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}})}
 async function phInit(){
@@ -541,23 +594,28 @@ async function bakDown(){const [s,name]=bakFile();const done=()=>{db.lastBak=new
  dlFile(s,name);done()}
 /* ניקוי קובץ גיבוי לפני שחזור: רק מבנה צפוי, מזהים בטוחים ותמונות תקינות, כדי שקובץ זדוני לא יוכל להריץ קוד */
 const PHOK=/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$|^data:image\/svg\+xml;charset=utf-8,[^"<>\\]*$/;
+function itClean(i,S_,A,O,IMG){const KO=/^[A-Za-z0-9_-]{1,40}$/,o={inote:S_(i.inote)},xp={},lab={};
+ Object.entries(O(i.xp)).forEach(([k,v])=>{if(KO.test(k))xp[k]=A(v).map(IMG).filter(Boolean)});o.xp=xp;
+ Object.entries(O(i.lab)).forEach(([k,v])=>{if(FBK.includes(k)||(/^p:/.test(k)&&KO.test(k.slice(2))))lab[k]=S_(v).slice(0,60)});o.lab=lab;
+ o.ord=A(i.ord).map(S_).filter(k=>FBK.includes(k)||(/^p:/.test(k)&&KO.test(k.slice(2))));
+ if(Array.isArray(i.recA)){o.recA=i.recA.map(S_);o.recI=Number.isInteger(i.recI)&&i.recI>=-1&&i.recI<o.recA.length?i.recI:null}return o}
 function cleanBackup(d){const S_=v=>v==null?'':String(v),N=v=>{const n=Number(v);return isFinite(n)?n:0},B=v=>!!v,A=v=>Array.isArray(v)?v:[],O=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
  const ids=new Map(),ID=v=>{v=S_(v);if(/^[A-Za-z0-9_-]{1,40}$/.test(v))return v;if(!ids.has(v))ids.set(v,uid());return ids.get(v)};
  const IMG=v=>{v=S_(v);if(/^ph:[A-Za-z0-9_-]{1,60}$/.test(v)||PHOK.test(v))return v;return ''};
  const NUM=v=>v===''||v==null?'':String(N(v));
  const ph={};Object.entries(O(d.photos)).forEach(([k,v])=>{if(/^[A-Za-z0-9_-]{1,60}$/.test(k)&&PHOK.test(S_(v)))ph[k]=v});
- const x=O(d.db),out={iv:2,tplv:2,demov:2,lastBak:S_(x.lastBak)};
+ const x=O(d.db),out={iv:2,tplv:2,demov:2,lastBak:S_(x.lastBak)};if(Array.isArray(x.chips))out.chips=x.chips.map(S_).map(v=>v.trim().slice(0,30)).filter(Boolean).slice(0,40);
  out.fields=A(x.fields).map(f=>({id:ID(f.id),label:S_(f.label),type:['area','text','toggle','logo'].includes(f.type)?f.type:'area',on:B(f.on),internal:B(f.internal)}));
  if(!out.fields.length)out.fields=defFields();
  out.repo=A(x.repo).map(c=>({id:ID(c.id),name:S_(c.name),subs:A(c.subs).map(s=>({id:ID(s.id),name:S_(s.name),defects:A(s.defects).map(q=>({id:ID(q.id),desc:S_(q.desc),rec:S_(q.rec),note:S_(q.note),quote:S_(q.quote),cost:NUM(q.cost),img:IMG(q.img)}))}))}));
- out.tpls=A(x.tpls).map(t=>{const c=O(t.cfg);return {id:ID(t.id),name:S_(t.name),cfg:{vat:N(c.vat),sup:N(c.sup),unx:N(c.unx),prices:B(c.prices),sum:B(c.sum),rec:B(c.rec),font:c.font==='arial'?'arial':'David Libre',fs:N(c.fs)||12},
+ out.tpls=A(x.tpls).map(t=>{const c=O(t.cfg);return {id:ID(t.id),name:S_(t.name),cfg:{vat:N(c.vat),sup:N(c.sup),unx:N(c.unx),prices:B(c.prices),sum:B(c.sum),rec:B(c.rec),font:c.font==='arial'?'arial':'David Libre',fs:N(c.fs)||12,colors:Object.fromEntries(Object.entries(O(c.colors)).filter(([k,v])=>CF.some(f=>f[0]===k)&&okc(v)))},
   secs:A(t.secs).map(s=>({id:ID(s.id),t:S_(s.t),k:s.k==='image'?'image':'text',np:B(s.np),on:B(s.on),x:S_(s.x),img:IMG(s.img)}))}});
  if(!out.tpls.length)out.tpls=TPL0();
  const ST=['','לא טופל','טופל חלקית','טופל'],PR=['','תקין','לא תקין'];
  out.reports=A(x.reports).map(r=>{const f={};Object.entries(O(r.f)).forEach(([k,v])=>{f[ID(k)]=typeof v==='boolean'?v:(S_(v).startsWith('data:')||S_(v).startsWith('ph:'))?IMG(v):S_(v)});
   const pd={};Object.entries(O(r.pd)).forEach(([k,v])=>{const o={off:{},v:{}};Object.entries(O(O(v).off)).forEach(([a,b])=>{if(/^\d{1,4}$/.test(a))o.off[a]=B(b)});Object.entries(O(O(v).v)).forEach(([a,b])=>{if(/^\d{1,4}-\d{1,4}$/.test(a))o.v[a]=S_(b)});pd[ID(k)]=o});
   const o={id:ID(r.id),address:S_(r.address),client:S_(r.client),email:S_(r.email),phone:S_(r.phone),date:S_(r.date),tech:S_(r.tech),tpl:r.tpl?ID(r.tpl):'',paid:B(r.paid),sent:B(r.sent),sentAt:S_(r.sentAt),master:B(r.master),f,pd,
-   items:A(r.items).map(i=>({cat:S_(i.cat),loc:S_(i.loc),desc:S_(i.desc),rec:S_(i.rec),quote:S_(i.quote),note:S_(i.note),prop:PR.includes(i.prop)?i.prop:'לא תקין',st:ST.includes(i.st)?i.st:'',unit:NUM(i.unit),qty:NUM(i.qty)||'1',cost:NUM(i.cost),photos:A(i.photos).map(IMG).filter(Boolean)}))};
+   items:A(r.items).map(i=>({cat:S_(i.cat),loc:S_(i.loc),desc:S_(i.desc),rec:S_(i.rec),quote:S_(i.quote),note:S_(i.note),prop:PR.includes(i.prop)?i.prop:'לא תקין',st:ST.includes(i.st)?i.st:'',unit:NUM(i.unit),qty:NUM(i.qty)||'1',cost:NUM(i.cost),photos:A(i.photos).map(IMG).filter(Boolean),...itClean(i,S_,A,O,IMG)}))};
   if(r.parent){o.parent=ID(r.parent);o.visit=Math.max(2,Math.round(N(r.visit))||2);o.from=S_(r.from)}if(r.demo)o.demo=1;return o});
  return {db:out,photos:ph}}
 function bakUp(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;const rd=new FileReader();
@@ -660,10 +718,10 @@ function del(l,id){if(!confirm('למחוק?'))return;const a=listAt(l);a.splice(
 
 
 const AIC={paste:'<svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h2"/></svg>',gal:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>',cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
-function attachBar(t){return `<div class="att noprint"><button type="button" onclick="pasteImg(${t})">${AIC.paste}הדבק תמונה</button><button type="button" onclick="pickImg(${t},false)">${AIC.gal}מהגלריה</button><button type="button" onclick="pickImg(${t},true)">${AIC.cam}צלם</button></div>`}
-function putImg(t,u){if(t==='d'){S.draft.img=u;const y=window.scrollY;render();window.scrollTo(0,y);return}const x=IX(t);if(!x)return;x.photos.push(u);if(t>=0)save();rr()}
-function pickImg(t,cam){const i=document.createElement('input');i.type='file';i.accept='image/*';if(cam)i.setAttribute('capture','environment');i.multiple=!cam&&t!=='d';i.onchange=()=>{[...i.files].forEach(f=>readImg(f,u=>putImg(t,u)))};i.click()}
-async function pasteImg(t){try{const items=await navigator.clipboard.read();for(const it of items){const ty=it.types.find(x=>x.startsWith('image/'));if(ty){const b=await it.getType(ty);readImg(b,u=>putImg(t,u));return}}alert('לא נמצאה תמונה בלוח. העתק תמונה ונסה שוב.')}catch(e){alert('אין גישה ללוח. השתמש ב"מהגלריה".')}}
+function attachBar(t,b){const q=b?`,'${b}'`:'';return `<div class="att noprint"><button type="button" onclick="pasteImg(${t}${q})">${AIC.paste}הדבק תמונה</button><button type="button" onclick="pickImg(${t},false${q})">${AIC.gal}מהגלריה</button><button type="button" onclick="pickImg(${t},true${q})">${AIC.cam}צלם</button></div>`}
+function putImg(t,u,b){if(t==='d'){S.draft.img=u;const y=window.scrollY;render();window.scrollTo(0,y);return}const x=IX(t);if(!x)return;(b&&x.xp&&x.xp[b]?x.xp[b]:x.photos).push(u);if(t>=0)save();rr()}
+function pickImg(t,cam,b){const i=document.createElement('input');i.type='file';i.accept='image/*';if(cam)i.setAttribute('capture','environment');i.multiple=!cam&&t!=='d';i.onchange=()=>{[...i.files].forEach(f=>readImg(f,u=>putImg(t,u,b)))};i.click()}
+async function pasteImg(t,b){try{const items=await navigator.clipboard.read();for(const it of items){const ty=it.types.find(x=>x.startsWith('image/'));if(ty){const bl=await it.getType(ty);readImg(bl,u=>putImg(t,u,b));return}}alert('לא נמצאה תמונה בלוח. העתק תמונה ונסה שוב.')}catch(e){alert('אין גישה ללוח. השתמש ב"מהגלריה".')}}
 function defectForm(sub,d){
   if(!S.draft)S.draft=d==='new'?{id:uid(),desc:'',rec:'',note:'',quote:'',cost:'',img:''}:{...sub.defects.find(x=>x.id===d)};
   const f=S.draft;
@@ -734,7 +792,7 @@ function repMenu(id,anc){closeMenu();const o=document.createElement('div');o.cla
  document.body.appendChild(o);popPlace(o.firstElementChild,anc)}
 // סריקה: עוברים על הסעיפים שחסר בהם מיקום, ליקוי, תיקונים נדרשים או עלות
 const SCF=[['loc','מיקום'],['desc','ליקוי'],['rec','תיקונים נדרשים'],['cost','עלות']];
-const missF=x=>SCF.filter(([k])=>k==='cost'?!(parseFloat(x.cost)>0):!plain(x[k]||'').trim()).map(([,l])=>l);
+const missF=x=>SCF.filter(([k])=>k==='cost'?!(parseFloat(x.cost)>0):k==='rec'?x.recI!==-1&&!plain(x.rec||'').trim():!plain(x[k]||'').trim()).map(([,l])=>l);
 function scanStart(){const r=R();if(!r)return;if(S.selm)selMode(false);const L=r.items.map((x,i)=>missF(x).length?i:-1).filter(i=>i>=0);
  if(!L.length){toast('הסריקה הסתיימה: כל הסעיפים מלאים ✓',3500);return}S.scan={L,k:0};openIt(L[0])}
 function scanGo(){const c=S.scan;if(!c)return;c.k++;if(c.k>=c.L.length){S.scan=null;S.dlg=null;S.dx=null;rr();toast('הסריקה הסתיימה ✓',3000);return}openIt(c.L[c.k])}
@@ -748,11 +806,11 @@ async function genPdf(id){closeMenu();const r=db.reports.find(x=>x.id===id);if(!
  catch(e){toast('');if(confirm('לא הצלחתי ליצור את קובץ ה-PDF'+(e&&e.message==='load'?' (צריך חיבור לאינטרנט בפעם הראשונה)':'')+'.\n\nלפתוח את חלון ההדפסה במקום?'))sendPdf(id)}
  finally{PDFBUSY=false}}
 function closeMenu(){if(typeof VR!=='undefined'&&VR){try{VR.abort()}catch(e){}VR=null}const o=$('ov');if(o)o.remove()}
-function dupReport(id,ph=true){const r=db.reports.find(x=>x.id===id);const c=JSON.parse(JSON.stringify(r));c.id=uid();if(!ph)c.items.forEach(x=>x.photos=[]);c.address=(r.address||'')+' (עותק)';Object.assign(c,{paid:false,sent:false,sentAt:'',master:false,demo:0});delete c.parent;delete c.visit;delete c.from;db.reports.push(c);save();closeMenu();paintList()}
+function dupReport(id,ph=true){const r=db.reports.find(x=>x.id===id);const c=JSON.parse(JSON.stringify(r));c.id=uid();if(!ph)c.items.forEach(x=>{x.photos=[];x.xp={}});c.address=(r.address||'')+' (עותק)';Object.assign(c,{paid:false,sent:false,sentAt:'',master:false,demo:0});delete c.parent;delete c.visit;delete c.from;db.reports.push(c);save();closeMenu();paintList()}
 function rmReport(id){if(!confirm('למחוק את הדוח?'))return;db.reports=db.reports.filter(x=>x.id!==id);save();closeMenu();paintList()}
 function paintList(){$('list').innerHTML=listHtml()}
 function newReport(){const r={id:uid(),address:'',client:'',email:'',date:today(),tech:'',items:[]};db.reports.push(r);save();openReport(r.id);openDlg('rep')}
-function openReport(id){S.rid=id;S.prev=false;S.selm=false;S.sel=new Set();S.dlg=null;S.dx=null;render()}
+function openReport(id){S.inf=false;S.rid=id;S.prev=false;S.selm=false;S.sel=new Set();S.dlg=null;S.dx=null;render()}
 const R=()=>db.reports.find(r=>r.id===S.rid);
 function ru(k,v){R()[k]=v;save()}
 const IX=i=>i<0?S.dx:R().items[i];
@@ -763,9 +821,9 @@ function selMode(on){S.selm=on;S.sel=new Set();rr()}
 function selTog(i){S.sel.has(i)?S.sel.delete(i):S.sel.add(i);rr()}
 function selAll(){const n=R().items.length;S.sel=S.sel.size===n?new Set():new Set([...Array(n).keys()]);rr()}
 function selDel(){const n=S.sel.size;if(!n)return;if(!confirm(`למחוק ${n} ליקויים מהדוח?`))return;R().items=R().items.filter((x,i)=>!S.sel.has(i));save();selMode(false)}
-function ovRow(x,i){const sm=S.selm,on=S.sel.has(i);return `<div class="trow o4${sm?' o5':''}${x.st==='טופל'?' fx':''}${on?' picked':''}" id="it${i}" onclick="${sm?`selTog(${i})`:`openIt(${i})`}">${sm?`<span class="cb"><input type="checkbox" ${on?'checked':''} aria-label="בחירת ליקוי ${i+1}" onclick="event.stopPropagation();selTog(${i})"></span>`:''}<span class="lc">${esc(x.loc||'—')}</span><span class="ad">${x.st&&!(R()&&R().parent&&!sm)?`<b class="stc ${STS.find(s=>s[0]===x.st)[1]}">${x.st}</b> `:''}${esc((plain(x.desc)||'ללא תיאור').slice(0,70))}${!sm&&R()&&R().parent?qBtns(x,i):''}</span><span class="pc">${thumbs(x.photos||[])}</span></div>`}
+function ovRow(x,i){const sm=S.selm,on=S.sel.has(i);return `<div class="trow o4${sm?' o5':''}${x.st==='טופל'?' fx':''}${on?' picked':''}" id="it${i}" onclick="${sm?`selTog(${i})`:`openIt(${i})`}">${sm?`<span class="cb"><input type="checkbox" ${on?'checked':''} aria-label="בחירת ליקוי ${i+1}" onclick="event.stopPropagation();selTog(${i})"></span>`:''}<span class="lc">${esc(x.loc||'—')}</span><span class="ad">${x.st&&!(R()&&R().parent&&!sm)?`<b class="stc ${STS.find(s=>s[0]===x.st)[1]}">${x.st}</b> `:''}${esc((plain(x.desc)||'ללא תיאור').slice(0,70))}${!sm&&R()&&R().parent?qBtns(x,i):''}</span><span class="pc">${thumbs(allPh(x))}</span>${(x.inote||'').trim()?`<b class="inb">${esc(x.inote)}</b>`:''}</div>`}
 function thumbs(a){const n=a.length;if(!n)return '';const show=n>4?[a[0],a[1],a[2],a[n-1]]:a;return `<span class="thm">${show.map((p,j)=>`<i${n>4&&j===3?` data-more="+${n-3}"`:''}><img src="${esc(pu(p))}" alt="" loading="lazy"></i>`).join('')}</span>`}
-function overview(r){if(!r.items.length)return '';const g={};r.items.forEach((x,i)=>{const c=(x.cat||'ליקוי חופשי').split(' › ')[0];(g[c]=g[c]||[]).push([x,i])});
+function overview(r){if(!r.items.length)return '';const g={};r.items.forEach((x,i)=>{if(S.inf&&!(x.inote||'').trim())return;const c=(x.cat||'ליקוי חופשי').split(' › ')[0];(g[c]=g[c]||[]).push([x,i])});
  const bar=S.selm?`<div class="selbar"><button class="btn sec" onclick="selAll()">${S.sel.size===r.items.length?'ביטול בחירה':'בחירת הכל'}</button><button class="btn red" onclick="selDel()" ${S.sel.size?'':'disabled'}>מחיקת ${S.sel.size} מסומנים</button><button class="btn sec" onclick="selMode(false)">סיום</button></div>`:'';
  return `<div class="noprint">${bar}<div class="list ovw"><div class="trow th o4${S.selm?' o5':''}">${S.selm?'<span></span>':''}<span>מיקום</span><span>ליקוי</span><span>תמונות</span></div>${Object.entries(g).map(([c,a])=>`<div class="chap">${esc(c)}</div>`+a.map(([x,i])=>ovRow(x,i)).join('')).join('')}</div></div>`}
 const total=()=>R().items.reduce((s,x)=>s+(parseFloat(x.cost)||0),0).toLocaleString('he-IL')+' ₪';
@@ -781,7 +839,7 @@ function reportView(){
   return `<div class="rv hasdoc${S.prev?' prev':''}${S.selm?' sm':''}"><h2 class="crumb"><a onclick="S.rid=null;render()" class="noprint">‹ לכל הדוחות</a></h2>
   <div class="rhd noprint"><h1>${esc(r.address||'דוח ללא כתובת')}</h1><button type="button" class="edl" onclick="openDlg('rep')">${PEN}עריכת פרטי הדוח</button></div>
   <div class="racts noprint">${S.prev?`<button class="btn sec pvb" onclick="S.prev=false;render()">‹ חזרה לליקויים</button>`:`<button class="btn" id="addb" onclick="openIt(-1)">${IC.plus}הוספת ליקוי</button><button class="btn sec" id="vbtn" onclick="voiceAdd()">${MIC}<span>ליקוי בהקלטה</span></button>`}<button class="btn sec repset" id="setb" onclick="repMenu('${r.id}',this)">${GEAR}הגדרות</button></div>
-  ${S.prev?'':`<div class="minis noprint"><button class="mini" id="scanb" onclick="scanStart()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>סריקה</button>${r.items.length&&!S.selm?`<button class="mini" id="selb" onclick="selMode(true)">${AI.del}מחיקת סעיפים</button>`:''}</div>`}
+  ${S.prev?'':`<div class="minis noprint"><button class="mini" id="scanb" onclick="scanStart()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>סריקה</button>${r.items.length&&!S.selm?`<button class="mini" id="selb" onclick="selMode(true)">${AI.del}מחיקת סעיפים</button>${(()=>{const n=r.items.filter(x=>(x.inote||'').trim()).length;return n||S.inf?`<button class="mini${S.inf?' on':''}" id="infb" aria-pressed="${!!S.inf}" onclick="S.inf=!S.inf;render(true)">${S.inf?'כל הסעיפים':`הערות פנימיות (${n})`}</button>`:''})()}`:''}</div>`}
   ${fuBar(r)}
   <div class="edit">
   ${r.items.length?overview(r):empty('עוד לא נוספו ליקויים','לחצו על "הוספת ליקוי" ובחרו פרק, תת-פרק וסעיף מהמאגר.')}
@@ -794,12 +852,12 @@ function dlgHtml(){const r=R();if(!r)return '';
    <div class="card" id="top"><div class="fgrid">${fld('address','כתובת')}${fld('client','שם לקוח')}${fld('phone','טלפון','tel')}${fld('email','אימייל','email')}${fld('date','תאריך')}${fld('tech','טכנאי')}<div><label>תבנית</label><select onchange="ru('tpl',this.value);rr()"><option value="">ללא תבנית</option>${db.tpls.map(t=>`<option value="${t.id}" ${r.tpl===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div></div><label class="chk"><span>דוח מאסטר (תבנית)</span><input type="checkbox" ${r.master?'checked':''} onchange="ru('master',this.checked)"></label></div>${fieldsBlock(r)}${propCard(r,tp)}
    </div><div class="dlgf"><button class="btn" id="saverep" onclick="closeDlg()">שמירה וסגירה</button></div></div></div>`}
   if(S.dlg==='it'&&S.dx){const n=S.di<0;
-   return `<div class="dlg" onclick="if(event.target===this)closeDlg()"><div class="dlgw" role="dialog" aria-modal="true" aria-label="הוספת או עריכת ליקוי"><div class="dlgh"><h3>${n?'הוספת ליקוי':`עריכת ליקוי ${S.di+1}`}</h3><button class="x" aria-label="סגירה" onclick="closeDlg()">${XIC}</button></div>${S.scan?`<div class="scanbar" role="status"><b>סריקה: סעיף ${S.scan.k+1} מתוך ${S.scan.L.length}</b>${missF(S.dx).length?` · חסר: ${missF(S.dx).join(', ')}`:' · הכול מלא ✓'}</div>`:''}<div class="dlgb" id="itd">${itemCard(S.dx,-1)}</div>
+   return `<div class="dlg full"><div class="dlgw" role="dialog" aria-modal="true" aria-label="הוספת או עריכת ליקוי"><div class="dlgh"><h3>${n?'הוספת ליקוי':`עריכת ליקוי ${S.di+1}`}</h3><button class="x" aria-label="סגירה" onclick="closeDlg()">${XIC}</button></div>${S.scan?`<div class="scanbar" role="status"><b>סריקה: סעיף ${S.scan.k+1} מתוך ${S.scan.L.length}</b>${missF(S.dx).length?` · חסר: ${missF(S.dx).join(', ')}`:' · הכול מלא ✓'}</div>`:''}<div class="dlgb" id="itd"><div class="inn">${itemCard(S.dx,-1)}</div></div>
    <div class="dlgf">${S.scan?`<button class="btn" id="saveit" onclick="saveIt()">שמירה והבא</button><button class="btn sec" id="skipb" onclick="scanSkip()">דלג</button><button class="btn sec" onclick="scanEnd()">סיום סריקה</button>`:`<button class="btn" id="saveit" onclick="saveIt()">שמירת ליקוי</button><button class="btn sec" onclick="closeDlg()">ביטול</button>${n?'':`<button class="btn red" onclick="delIt()">מחיקה</button>`}`}</div></div></div>`}
   return ''}
 function openDlg(k){S.dlg=k;rr()}
 function closeDlg(){S.scan=null;S.dlg=null;S.dx=null;rr()}
-function openIt(i){if(S.selm&&i>=0){selTog(i);return}S.di=i;S.dorig=i<0?'':JSON.stringify(R().items[i]);S.dx=i<0?NI():JSON.parse(S.dorig);S.dx.photos=S.dx.photos||[];['qty','unit','cost'].forEach(k=>{if(typeof S.dx[k]==='number')S.dx[k]=String(S.dx[k])});S.dx0=JSON.stringify(S.dx);S.dlg='it';rr()}
+function openIt(i){if(S.selm&&i>=0){selTog(i);return}S.di=i;S.dorig=i<0?'':JSON.stringify(R().items[i]);S.dx=itNorm(i<0?NI():JSON.parse(S.dorig));['qty','unit','cost'].forEach(k=>{if(typeof S.dx[k]==='number')S.dx[k]=String(S.dx[k])});S.dx0=JSON.stringify(S.dx);S.dlg='it';rr()}
 function saveIt(){const r=R();if(!r){S.dlg=null;S.dx=null;rr();return}if(S.di<0)r.items.push(S.dx);else r.items[S.di]=S.dx;save();S.dlg=null;S.dx=null;if(S.scan){scanGo();return}rr()}
 function delIt(){if(!confirm('למחוק את הליקוי מהדוח?'))return;S.scan=null;if(S.di>=0&&R())R().items.splice(S.di,1);save();S.dlg=null;S.dx=null;rr()}
 function jump(id){closeMenu();S.prev=false;if(id==='top'||id==='propc'){S.dlg='rep';rr();const e=$(id);if(e)e.scrollIntoView({block:'start'})}else openIt(+id.slice(2))}
@@ -885,17 +943,43 @@ const RTC=[['#111111','שחור'],['#d92d20','אדום'],['#1d4ed8','כחול'],
 function sanitize(h){const t=document.createElement('template');t.innerHTML=h;const OK={B:1,STRONG:1,U:1,I:1,EM:1,BR:1,DIV:1,P:1,SPAN:1,FONT:1};
  (function walk(n){[...n.childNodes].forEach(c=>{if(c.nodeType===3)return;if(c.nodeType!==1||c.tagName==='SCRIPT'||c.tagName==='STYLE'){c.remove();return}walk(c);
   if(!OK[c.tagName]){c.replaceWith(...c.childNodes);return}
-  const col=c.style&&c.style.color||c.getAttribute('color')||'',bw=c.style&&c.style.fontWeight,ud=c.style&&(c.style.textDecorationLine||c.style.textDecoration);
+  const col=c.style&&c.style.color||c.getAttribute('color')||'',bw=c.style&&c.style.fontWeight,ud=c.style&&(c.style.textDecorationLine||c.style.textDecoration),fi=c.style&&c.style.fontStyle,fz=c.style&&c.style.fontSize||FSZ[c.getAttribute('size')]||'';
   [...c.attributes].forEach(a=>c.removeAttribute(a.name));
   if(/^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|[a-z]+)$/i.test(col.trim()))c.style.color=col.trim();
-  if(bw&&(bw==='bold'||+bw>=600))c.style.fontWeight='700';if(ud&&/underline/.test(ud))c.style.textDecoration='underline'})})(t.content);
+  if(bw&&(bw==='bold'||+bw>=600))c.style.fontWeight='700';if(ud&&/underline/.test(ud))c.style.textDecoration='underline';if(fi==='italic')c.style.fontStyle='italic';if(/^(x-small|small|medium|large|x-large|xx-large)$/.test(fz))c.style.fontSize=fz})})(t.content);
  return t.innerHTML}
+const FSZ={1:'x-small',2:'small',3:'medium',4:'large',5:'x-large',6:'xx-large',7:'xx-large'};
 const isH=v=>/<[a-z][^>]*>|&(?:[a-z]+|#\d+|#x[0-9a-f]+);/i.test(v||'');
 const rich=v=>isH(v)?sanitize(v):esc(v||'').replace(/\n/g,'<br>');
 const plain=v=>{if(!isH(v))return v||'';const d=document.createElement('div');d.innerHTML=sanitize(v.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(div|p)>/gi,'\n'));return d.textContent.trim()};
 function fmt(c,v){try{document.execCommand('styleWithCSS',false,true)}catch(e){}document.execCommand(c,false,v||null)}
 const ND='onmousedown="event.preventDefault()" onpointerdown="event.preventDefault()"';
-function rte(i,k,l){const x=IX(i);return `<label>${l}</label><div class="rte"><div class="rtb noprint"><button type="button" ${ND} onclick="fmt('bold')" aria-label="הדגשה"><b>B</b></button><button type="button" ${ND} onclick="fmt('underline')" aria-label="קו תחתון"><u>U</u></button>${RTC.map(([c,n])=>`<button type="button" class="cl" style="--c:${c}" ${ND} onclick="fmt('foreColor','${c}')" aria-label="צבע ${n}" title="${n}"></button>`).join('')}<button type="button" class="clr" ${ND} onclick="fmt('removeFormat')">נקה עיצוב</button></div><div class="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${l}" oninput="iu(${i},'${k}',sanitize(this.innerHTML))">${rich(x[k])}</div></div>`}
+function rte(i,k,l){const x=IX(i);return `<div class="rte"><div class="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(l)}" oninput="iu(${i},'${k}',sanitize(this.innerHTML))">${rich(x[k])}</div></div>`}
+/* ---------- סרגל עיצוב: נפתח רק כשמסמנים טקסט ---------- */
+const FTC=['#111111','#4b5563','#9ca3af','#d92d20','#c2410c','#b45309','#15803d','#0e7490','#1d4ed8','#be185d'];
+const TST=[['רגיל',()=>fmt('removeFormat'),''],['כותרת',()=>{fmt('bold');fmt('fontSize','5')},'font-weight:800;font-size:18px'],['הדגשה באדום',()=>{fmt('bold');fmt('foreColor','#d92d20')},'font-weight:800;color:#d92d20'],['הערה באפור',()=>{fmt('italic');fmt('foreColor','#6b7280')},'font-style:italic;color:#6b7280'],['מודגש עם קו',()=>{fmt('bold');fmt('underline')},'font-weight:800;text-decoration:underline']];
+const FTI={c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.5-1.1-.3-.3-.5-.7-.5-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.6-9-7.6z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg>',
+ st:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg>',
+ un:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>',
+ re:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>'};
+function ftbEl(){let e=$('ftb');if(e)return e;document.body.insertAdjacentHTML('beforeend',`<div id="ftb" class="ftb noprint" role="toolbar" aria-label="עיצוב טקסט" hidden><div class="fr">
+ <button type="button" ${ND} onclick="fmt('bold')" aria-label="הדגשה" title="הדגשה"><b>B</b></button><button type="button" ${ND} onclick="fmt('italic')" aria-label="נטוי" title="נטוי"><i style="font-family:serif">I</i></button><button type="button" ${ND} onclick="fmt('underline')" aria-label="קו תחתון" title="קו תחתון"><u>U</u></button>
+ <button type="button" ${ND} onclick="ftbP('ftc')" aria-label="צבע טקסט" title="צבע">${FTI.c}</button>
+ <button type="button" ${ND} onclick="fmt('fontSize','2')" aria-label="טקסט קטן" title="קטן"><span style="font-size:12px">A</span></button><button type="button" ${ND} onclick="fmt('fontSize','3')" aria-label="טקסט רגיל" title="רגיל"><span style="font-size:15px">A</span></button><button type="button" ${ND} onclick="fmt('fontSize','5')" aria-label="טקסט גדול" title="גדול"><span style="font-size:20px">A</span></button>
+ <button type="button" ${ND} onclick="ftbP('fts')" aria-label="סוגי טקסט" title="סוגי טקסט">${FTI.st}</button>
+ <button type="button" ${ND} onclick="fmt('undo')" aria-label="ביטול פעולה" title="ביטול">${FTI.un}</button><button type="button" ${ND} onclick="fmt('redo')" aria-label="חזרה על פעולה" title="חזרה">${FTI.re}</button></div>
+ <div class="fp" id="ftc" hidden>${FTC.map(c=>`<button type="button" class="cl" style="--c:${c}" ${ND} onclick="fmt('foreColor','${c}')" aria-label="צבע ${c}"></button>`).join('')}</div>
+ <div class="fp fs" id="fts" hidden>${TST.map(([n,,st],j)=>`<button type="button" ${ND} onclick="TST[${j}][1]()" style="${st}">${n}</button>`).join('')}</div></div>`);return $('ftb')}
+function ftbP(id){const e=$(id),o=id==='ftc'?'fts':'ftc';$(o).hidden=true;e.hidden=!e.hidden;ftbPos()}
+function ftbPos(){const e=$('ftb'),s=getSelection();if(!e||e.hidden||!s.rangeCount)return;
+ if(matchMedia('(pointer:coarse)').matches){e.classList.add('dock');e.style.top=e.style.left='';return}
+ const q=s.getRangeAt(0).getBoundingClientRect(),W=e.offsetWidth,H=e.offsetHeight;let t=q.top-H-10;if(t<8)t=q.bottom+10;
+ e.style.top=Math.min(t,innerHeight-H-8)+'px';e.style.left=Math.min(Math.max(8,q.left+q.width/2-W/2),innerWidth-W-8)+'px'}
+function ftbUpd(){const s=getSelection(),n=s.rangeCount&&!s.isCollapsed?s.anchorNode:null,el=n&&(n.nodeType===1?n:n.parentElement),ed=el&&el.closest&&el.closest('.ed[contenteditable]');
+ if(!ed){const e=$('ftb');if(e&&!e.hidden){e.hidden=true;$('ftc').hidden=$('fts').hidden=true}return}
+ const e=ftbEl();e.hidden=false;ftbPos()}
+let ftbT=0;document.addEventListener('selectionchange',()=>{clearTimeout(ftbT);ftbT=setTimeout(ftbUpd,120)});
+addEventListener('scroll',()=>{const e=$('ftb');if(e&&!e.hidden)ftbPos()},true);
 /* ---------- מצב טיפול ---------- */
 const STS=[['לא טופל','bad'],['טופל חלקית','part'],['טופל','ok']];
 function stSet(i,v){const x=IX(i);x.st=x.st===v?'':v;if(i>=0)save();rr()}
@@ -905,28 +989,56 @@ function recPick(i){const x=IX(i),mine=(x.cat||'').split(' › ')[0],seen=new Se
  const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeMenu()};
  o.innerHTML=`<div class="sheet tall"><h3>בחירת תיקון נדרש</h3><p>${mine?`תחילה תיקונים מהפרק "${esc(mine)}"`:'כל התיקונים מהמאגר'}</p><input placeholder="חיפוש תיקון" oninput="const q=this.value.trim();document.querySelectorAll('#rpl button').forEach(b=>b.hidden=q&&!b.textContent.includes(q))"><div id="rpl" class="rpl">${L.map(([,c,t])=>`<button type="button" onclick="recSet(${i},this.dataset.t)" data-t="${esc(t)}"><small>${esc(c)}</small>${esc(t)}</button>`).join('')||'<p class="muted">אין תיקונים במאגר עדיין.</p>'}</div></div>`;
  document.body.appendChild(o)}
-function recSet(i,t){const x=IX(i);x.rec=x.rec&&plain(x.rec)?rich(x.rec)+'<br>'+esc(t):t;if(i>=0)save();closeMenu();rr()}
+function recSet(i,t){const x=IX(i);if(i<0){closeMenu();ansAdd(t);return}x.rec=x.rec&&plain(x.rec)?rich(x.rec)+'<br>'+esc(t):t;save();closeMenu();rr()}
 function catSel(x){const [cn,sn]=(x.cat||'').split(' › ');const c=db.repo.find(z=>z.name===cn),sb=c&&c.subs.find(z=>z.name===sn);
   const o=(a,v)=>`<option value="">— בחר —</option>`+a.map(z=>`<option value="${z.id}" ${z===v?'selected':''}>${esc(z.name)}</option>`).join('');
-  return `<div class="g3c"><div><label>פרק</label><select id="selc" onchange="itCat(this.value,'')">${o(db.repo,c)}${cn&&!c?`<option selected>${esc(cn)}</option>`:''}</select></div>
+  return `<div class="g3c one"><div><label>פרק</label><select id="selc" onchange="itCat(this.value,'')">${o(db.repo,c)}${cn&&!c?`<option selected>${esc(cn)}</option>`:''}</select></div>
   <div><label>תת-פרק</label><select id="sels" ${c?'':'disabled'} onchange="itCat('${c?c.id:''}',this.value)">${c?o(c.subs,sb)+(sn&&!sb?`<option selected>${esc(sn)}</option>`:''):'<option>בחרו פרק קודם</option>'}</select></div>
-  <div><label>סעיף מהמאגר</label><select id="seld" ${sb&&sb.defects.length?'':'disabled'} onchange="itDef(this.value)">${sb?(sb.defects.length?`<option value="">— בחר ליקוי (${sb.defects.length}) —</option>`+sb.defects.map(d=>`<option value="${d.id}">${esc(plain(d.desc).slice(0,90))}</option>`).join(''):'<option>אין ליקויים בתת-פרק</option>'):'<option>בחרו תת-פרק קודם</option>'}</select></div></div>`}
+  <div><label>סעיף</label><select id="seld" ${sb&&sb.defects.length?'':'disabled'} onchange="itDef(this.value)">${sb?(sb.defects.length?`<option value="">— בחר סעיף (${sb.defects.length}) —</option>`+sb.defects.map(d=>`<option value="${d.id}">${esc(plain(d.desc).slice(0,90))}</option>`).join(''):'<option>אין ליקויים בתת-פרק</option>'):'<option>בחרו תת-פרק קודם</option>'}</select></div></div>`}
 function itCat(cid,sid){const c=db.repo.find(z=>z.id===cid),sb=c&&c.subs.find(z=>z.id===sid);S.dx.cat=c?c.name+(sb?' › '+sb.name:''):'';rr()}
 function itDef(id){const [cn,sn]=(S.dx.cat||'').split(' › '),c=db.repo.find(z=>z.name===cn),sb=c&&c.subs.find(z=>z.name===sn),d=sb&&sb.defects.find(z=>z.id===id);if(!d)return;const x=S.dx;
-  if((plain(x.desc)||plain(x.rec))&&!confirm('להחליף את מה שכבר כתוב בליקוי בטקסט מהמאגר?')){rr();return}
-  Object.assign(x,{desc:d.desc||'',rec:d.rec||'',note:d.note||'',quote:d.quote||'',unit:d.cost||'',cost:String((parseFloat(d.cost)||0)*(parseFloat(x.qty)||1))});if(d.img&&!x.photos.includes(d.img))x.photos.push(d.img);rr()}
-function itemCard(x,i){
-  const ta=(k,l,c='')=>`<label>${l}</label><textarea class="${c}" oninput="iu(${i},'${k}',this.value)">${esc(x[k])}</textarea>`;
-  return `${catSel(x)}
-  <div class="g3c"><div><label>תקינות</label><select onchange="iu(${i},'prop',this.value)">${['לא תקין','תקין',''].map(v=>`<option value="${v}" ${x.prop===v?'selected':''}>${v||'— לא צוין —'}</option>`).join('')}</select></div><div style="grid-column:span 2"><label>מיקום</label><input value="${esc(x.loc)}" oninput="iu(${i},'loc',this.value)"></div></div>
-  <label>מצב טיפול <small class="muted">(יופיע מודגש בתחילת תיאור הליקוי)</small></label><div class="seg" role="group" aria-label="מצב טיפול">${STS.map(([v,c])=>`<button type="button" class="${c}${x.st===v?' on':''}" aria-pressed="${x.st===v}" onclick="stSet(${i},'${v}')">${v}</button>`).join('')}</div>
-  ${rte(i,'desc','ליקוי')}
-  <label>תמונות</label><div class="photos">${(x.photos||[]).map((p,j)=>`<div><img src="${esc(pu(p))}" alt=""><button onclick="rmPhoto(${i},${j})" aria-label="הסרת תמונה">×</button></div>`).join('')}</div>
-  ${attachBar(i)}
-  ${rte(i,'rec','תיקונים נדרשים')}<button type="button" class="btn sec pick" onclick="recPick(${i})">${IC.plus}בחירת תיקון מהרשימה</button>
-  ${ta('quote','ציטטא (תקן / מפרט)','gray')}${rte(i,'note','הערה')}
-  <div class="g3"><div><label>עלות יחידה ₪</label><input type="number" inputmode="decimal" value="${esc(x.unit)}" oninput="iu(${i},'unit',this.value)"></div><div><label>מספר יחידות</label><input type="number" inputmode="decimal" min="0" value="${esc(x.qty)}" oninput="iu(${i},'qty',this.value)"></div></div>
-  <p class="lt">סה״כ לליקוי: <b id="lt${i}">${nis(parseFloat(x.cost)||0)}</b></p>`;
+  const ra=plain(d.rec||'')?[d.rec]:[];
+  Object.assign(x,{desc:d.desc||'',rec:d.rec||'',recA:ra,recI:ra.length?0:null,note:d.note||'',quote:d.quote||'',unit:d.cost||'',cost:String((parseFloat(d.cost)||0)*(parseFloat(x.qty)||1))});if(d.img&&!x.photos.includes(d.img))x.photos.push(d.img);rr()}
+/* ---------- חלון ליקוי: תיבות בסדר שבוחרים, כותרות לכל ליקוי, תיבות תמונות נוספות ---------- */
+const FB=[['loc','מיקום'],['desc','ליקוי'],['photos','תמונות'],['rec','תיקונים נדרשים'],['quote','ציטטא (תקן / מפרט)'],['note','הערה']],FBK=FB.map(f=>f[0]);
+function ordOf(x){const xp=x.xp||{},o=(Array.isArray(x.ord)?x.ord:[]).filter((k,j,a)=>typeof k==='string'&&a.indexOf(k)===j&&(FBK.includes(k)||(k.startsWith('p:')&&Array.isArray(xp[k.slice(2)]))));
+ FBK.forEach((k,j)=>{if(o.includes(k))return;const p=FBK.slice(0,j).reverse().find(z=>o.includes(z));o.splice(p?o.indexOf(p)+1:0,0,k)});
+ Object.keys(xp).forEach(id=>{if(Array.isArray(xp[id])&&!o.includes('p:'+id))o.push('p:'+id)});return o}
+const fLab=(x,k)=>((x.lab||{})[k]||'').trim()||(k.startsWith('p:')?'תמונות נוספות':FB.find(f=>f[0]===k)[1]);
+const allPh=x=>[...(x.photos||[]),...Object.values(x.xp||{}).filter(Array.isArray).flat()];
+function itNorm(x){x.photos=x.photos||[];x.lab=x.lab&&typeof x.lab==='object'?x.lab:{};x.xp=x.xp&&typeof x.xp==='object'?x.xp:{};x.inote=x.inote||'';
+ if(!Array.isArray(x.recA)){x.recA=plain(x.rec)?[x.rec]:[];x.recI=x.recA.length?0:null}x.ord=ordOf(x);return x}
+function fbMv(k,d){const o=S.dx.ord,j=o.indexOf(k),t=j+d;if(j<0||t<0||t>=o.length)return;[o[j],o[t]]=[o[t],o[j]];rr();const e=$('fb-'+k);if(e)e.scrollIntoView({block:'nearest'})}
+function fbRen(k){const x=S.dx,v=prompt('שם הכותרת בליקוי הזה בלבד (להחזרת השם הרגיל: להשאיר ריק):',fLab(x,k));if(v===null)return;const t=v.trim().slice(0,60);if(t)x.lab[k]=t;else delete x.lab[k];rr()}
+function pbAdd(){const id=uid();S.dx.xp[id]=[];S.dx.ord.push('p:'+id);rr();const e=$('fb-p:'+id);if(e)e.scrollIntoView({block:'center'})}
+function pbDel(id){const x=S.dx;if((x.xp[id]||[]).length&&!confirm('למחוק את תיבת התמונות ואת התמונות שבה?'))return;delete x.xp[id];x.ord=x.ord.filter(k=>k!=='p:'+id);delete x.lab['p:'+id];rr()}
+/* תיקונים נדרשים: כמה תשובות, הטכנאי בוחר אחת או "ללא תשובה" */
+function ansSel(j){const x=S.dx;x.recI=j;x.rec=j>=0?(x.recA[j]||''):'';rr()}
+function ansIn(j,v){const x=S.dx;x.recA[j]=v;if(x.recI===j)x.rec=v}
+function ansAdd(t){const x=S.dx;x.recA.push(t?esc(t):'');ansSel(x.recA.length-1);if(!t){const e=document.querySelectorAll('#itd .ans .ed');const l=e[e.length-1];if(l)l.focus()}}
+function ansDel(j){const x=S.dx;x.recA.splice(j,1);if(x.recI===j){x.recI=null;x.rec=''}else if(x.recI>j)x.recI--;rr()}
+const NAI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 18.4 18.4 5.6"/></svg>';
+function ansHtml(x){return `<div class="answ" role="radiogroup" aria-label="${esc(fLab(x,'rec'))}"><div class="ansl">${x.recA.map((a,j)=>`<div class="ans${x.recI===j?' on':''}"><button type="button" class="rd" role="radio" aria-checked="${x.recI===j}" aria-label="בחירת תשובה ${j+1}" onclick="ansSel(${j})"></button><div class="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="תשובה ${j+1}" oninput="ansIn(${j},sanitize(this.innerHTML))">${rich(a)}</div><button type="button" class="ax" aria-label="הסרת תשובה ${j+1}" onclick="ansDel(${j})">${XI}</button></div>`).join('')}
+ <div class="ansb"><button type="button" class="mini" onclick="ansAdd()">${IC.plus}תשובה</button><button type="button" class="mini" onclick="recPick(-1)">${IC.plus}מהמאגר</button></div></div>
+ <button type="button" class="nan${x.recI===-1?' on':''}" role="radio" aria-checked="${x.recI===-1}" aria-label="ללא תשובה" title="ללא תשובה" onclick="ansSel(-1)">${NAI}</button></div>`}
+/* הערה פנימית: למנהל ולטכנאים, לא מופיעה בדוח ללקוח */
+const CHIPS0=['לתיקון','לתמחור','לערוך'],chips=()=>Array.isArray(db.chips)?db.chips:CHIPS0;
+function chipAdd(t){const x=S.dx,v=(x.inote||'').trim();if(!v.split(/[,\s]+/).includes(t))x.inote=v?v+', '+t:t;rr()}
+function chipNew(){const v=(prompt('מילה חדשה לבחירה מהירה:')||'').trim().slice(0,30);if(!v||chips().includes(v))return;db.chips=[...chips(),v];save();rr()}
+function chipDel(j){const a=[...chips()];a.splice(j,1);db.chips=a;save();rr()}
+function itemCard(x,i){const o=x.ord,n=o.length,fu=R()&&R().parent;
+  const head=(k,j)=>`<div class="fbh"><b>${esc(fLab(x,k))}</b><button type="button" class="ib" aria-label="שינוי שם הכותרת ${esc(fLab(x,k))}" title="שינוי שם הכותרת" onclick="fbRen('${k}')">${PEN}</button><span class="sp"></span>${k.startsWith('p:')?`<button type="button" class="ib" aria-label="מחיקת תיבת התמונות" onclick="pbDel('${k.slice(2)}')">${XI}</button>`:''}<button type="button" class="ib" aria-label="הזזה למעלה" onclick="fbMv('${k}',-1)" ${j?'':'disabled'}>${UPI}</button><button type="button" class="ib" aria-label="הזזה למטה" onclick="fbMv('${k}',1)" ${j<n-1?'':'disabled'}>${DNI}</button></div>`;
+  const phs=(a,b)=>`<div class="photos">${a.map((p,j)=>`<div><img src="${esc(pu(p))}" alt=""><button onclick="rmPhoto(${i},${j}${b?`,'${b}'`:''})" aria-label="הסרת תמונה">×</button></div>`).join('')}</div>${attachBar(i,b)}`;
+  const body=k=>k==='loc'?`<input value="${esc(x.loc)}" aria-label="${esc(fLab(x,k))}" oninput="iu(${i},'loc',this.value)">`:k==='desc'||k==='note'?rte(i,k,fLab(x,k))
+   :k==='photos'?phs(x.photos||[]):k.startsWith('p:')?phs(x.xp[k.slice(2)]||[],k.slice(2)):k==='rec'?ansHtml(x):k==='quote'?`<textarea class="gray" aria-label="${esc(fLab(x,k))}" oninput="iu(${i},'quote',this.value)">${esc(x.quote)}</textarea>`:'';
+  return `<div class="ff inote"><div class="fbh"><b>הערה פנימית</b><small class="muted">לא מופיעה בדוח ללקוח</small></div><textarea id="inote" rows="2" aria-label="הערה פנימית" oninput="S.dx.inote=this.value">${esc(x.inote)}</textarea>
+  <div class="chips">${chips().map((c,j)=>`<span class="chip"><button type="button" data-t="${esc(c)}" onclick="chipAdd(this.dataset.t)">${esc(c)}</button>${CHIPS0.includes(c)?'':`<button type="button" class="cx" aria-label="הסרת ${esc(c)}" onclick="chipDel(${j})">×</button>`}</span>`).join('')}<button type="button" class="chip add" aria-label="הוספת מילה לבחירה מהירה" onclick="chipNew()">+</button></div></div>
+  ${catSel(x)}
+  ${o.map((k,j)=>`<div class="ff" id="fb-${k}">${head(k,j)}${body(k)}</div>`).join('')}
+  <button type="button" class="mini pba" onclick="pbAdd()">${IC.plus}תיבת תמונות נוספת</button>
+  <div class="ff"><div class="g3"><div><label>עלות יחידה ₪</label><input type="number" inputmode="decimal" value="${esc(x.unit)}" oninput="iu(${i},'unit',this.value)"></div><div><label>מספר יחידות</label><input type="number" inputmode="decimal" min="0" value="${esc(x.qty)}" oninput="iu(${i},'qty',this.value)"></div></div>
+  <p class="lt">סה״כ לליקוי: <b id="lt${i}">${nis(parseFloat(x.cost)||0)}</b></p></div>
+  ${fu?`<div class="ff"><div class="fbh"><b>מצב טיפול</b></div><div class="seg sm" role="group" aria-label="מצב טיפול">${STS.map(([v,c])=>`<button type="button" class="${c}${x.st===v?' on':''}" aria-pressed="${x.st===v}" onclick="stSet(${i},'${v}')">${v}</button>`).join('')}</div></div>`:''}`;
 }
 function repoAdd(x){const [cn,sn]=(x.cat||'').split(' › ').map(v=>(v||'').trim());if(!cn||!plain(x.desc))return;
   let c=db.repo.find(z=>z.name===cn);if(!c){c={id:uid(),name:cn,subs:[]};db.repo.push(c)}
@@ -934,7 +1046,7 @@ function repoAdd(x){const [cn,sn]=(x.cat||'').split(' › ').map(v=>(v||'').trim
   if(!sb.defects.some(d=>plain(d.desc)===plain(x.desc)))sb.defects.push({id:uid(),desc:x.desc,rec:x.rec||'',note:x.note||'',quote:x.quote||'',cost:x.unit||'',img:''})}
 function addFree(){openIt(-1)}
 function rmItem(i){if(confirm('להסיר?')){R().items.splice(i,1);save();render()}}
-function rmPhoto(i,j){IX(i).photos.splice(j,1);if(i>=0)save();rr()}
+function rmPhoto(i,j,b){const x=IX(i);(b&&x.xp&&x.xp[b]?x.xp[b]:x.photos).splice(j,1);if(i>=0)save();rr()}
 function addPhoto(i,inp){if(!inp.files[0])return;readImg(inp.files[0],u=>putImg(i,u))}
 function delReport(){if(confirm('למחוק את הדוח?')){db.reports=db.reports.filter(r=>r.id!==S.rid);save();S.rid=null;render()}}
 
@@ -1061,8 +1173,12 @@ function fieldsDoc(r){const f0=r.f||{};return db.fields.filter(f=>f.on&&!f.inter
 function fieldLogo(r){const f=db.fields.find(x=>x.type==='logo'&&x.on&&!x.internal),v=f&&(r.f||{})[f.id];return v?`<img class="dimg" src="${esc(pu(v))}" alt="">`:''}
 function docHtml(r,t){const c=t.cfg,its=r.items,cost=x=>parseFloat(x.cost)||0,sa=db.fields.find(f=>f.id==='showatt'),noAtt=sa&&sa.on&&(r.f||{}).showatt===false;let fdone=false;
  const sub=its.reduce((s,x)=>s+cost(x),0),sup=sub*c.sup/100,unx=sub*c.unx/100,pre=sub+sup+unx,vat=pre*c.vat/100;
- const q=x=>parseFloat(x.qty)||1, COL=c.colors||{},cv=(k,h)=>okc(COL[k])?`<span style="color:${COL[k]}">${h}</span>`:h,P=(l,v,c='',k='')=>plain(v)?`<p class="${c}"><b>${l} </b>${cv(k,rich(v))}</p>`:'';
- const finds=()=>its.map((x,i)=>`<div class="df"><h4>${i+1}. ${esc(x.cat||'ליקוי')}</h4>${P('מיקום:',x.loc,'','loc')}${plain(x.desc)||x.st?`<p><b>ממצאים: </b>${x.st?`<b class="dst">${esc(x.st)}.</b> `:''}${cv('desc',rich(x.desc))}</p>`:''}${(x.photos||[]).length&&!noAtt?`<div class="dph">${x.photos.map(p=>`<img src="${esc(pu(p))}" alt="">`).join('')}</div>`:''}${c.rec?P('תיקונים נדרשים ומסקנות:',x.rec,'','rec'):''}${P('ציטטא:',x.quote,'dq','quote')}${P('הערות:',x.note,'','note')}${c.prices&&x.cost?`<p><b>עלות: </b>${q(x)>1?`${q(x)} × ${nis(parseFloat(x.unit)||0)} = `:''}${nis(cost(x))}</p>`:''}</div>`).join('')||'<p>לא נמצאו ליקויים.</p>';
+ const q=x=>parseFloat(x.qty)||1, COL=c.colors||{},cv=(k,h)=>okc(COL[k])?`<span style="color:${COL[k]}">${h}</span>`:h,P=(l,v,c='',k='')=>plain(v)?`<p class="${c}"><b>${esc(l)} </b>${cv(k,rich(v))}</p>`:'';
+ const DLB={loc:'מיקום:',desc:'ממצאים:',rec:'תיקונים נדרשים ומסקנות:',quote:'ציטטא:',note:'הערות:'},lb=(x,k)=>{const v=((x.lab||{})[k]||'').trim();return v?(/:$/.test(v)?v:v+':'):DLB[k]};
+ const phs=a=>a&&a.length&&!noAtt?`<div class="dph">${a.map(p=>`<img src="${esc(pu(p))}" alt="">`).join('')}</div>`:'';
+ const blk=(x,k)=>k==='loc'?P(lb(x,k),x.loc,'','loc'):k==='desc'?(plain(x.desc)||x.st?`<p><b>${esc(lb(x,k))} </b>${x.st?`<b class="dst">${esc(x.st)}.</b> `:''}${cv('desc',rich(x.desc))}</p>`:''):k==='photos'?phs(x.photos):k==='rec'?(c.rec?P(lb(x,k),x.rec,'','rec'):''):k==='quote'?P(lb(x,k),x.quote,'dq','quote'):k==='note'?P(lb(x,k),x.note,'','note')
+  :(()=>{const a=(x.xp||{})[k.slice(2)],t=((x.lab||{})[k]||'').trim();return a&&a.length&&!noAtt?(t?`<p><b>${esc(t)}</b></p>`:'')+phs(a):''})();
+ const finds=()=>its.map((x,i)=>`<div class="df"><h4>${i+1}. ${esc(x.cat||'ליקוי')}</h4>${ordOf(x).map(k=>blk(x,k)).join('')}${c.prices&&x.cost?`<p><b>עלות: </b>${q(x)>1?`${q(x)} × ${nis(parseFloat(x.unit)||0)} = `:''}${nis(cost(x))}</p>`:''}</div>`).join('')||'<p>לא נמצאו ליקויים.</p>';
  const ft=(l,v,k='')=>`<tr${k}><td colspan="2">${l}</td><td>${nis(v)}</td></tr>`;
  const costs=()=>c.prices?`<table class="dt"><thead><tr><th>#</th><th>ליקוי</th><th>עלות</th></tr></thead><tbody>${its.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.cat||plain(x.desc).slice(0,60))}</td><td>${nis(cost(x))}</td></tr>`).join('')}</tbody>${c.sum?`<tfoot>${ft('סה״כ ליקויים',sub)}${c.sup?ft(`פיקוח הנדסי ${c.sup}%`,sup):''}${c.unx?ft(`בלתי צפוי ${c.unx}%`,unx):''}${c.vat?ft(`מע״מ ${c.vat}%`,vat):''}${ft('סה״כ כולל',pre+vat,' class="gt"')}</tfoot>`:''}</table>`:'';
  const body=s=>s.k==='image'?(s.img?`<img class="dimg" src="${esc(pu(s.img))}" alt="">`:''):(s.x?dxHtml(fillPh(isProp(s)?pText(s,r):s.x,r)):'')+(s.t.trim()==='ממצאים'?(fdone=true,fieldsDoc(r)+finds()):s.t.trim()==='טבלת עלויות'?costs():'');
@@ -1093,7 +1209,7 @@ let _usr='';
 async function sha256Hex(s){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 function user(){if(_usr)return _usr;try{return localStorage.getItem(USERK)||''}catch(e){return ''}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 11 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 12 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u=$('lu').value.trim(),p=$('lp').value.trim();if(!u||!p){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
