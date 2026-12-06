@@ -937,7 +937,7 @@ function usersView(){if(!isMgr())return '';
  return `<h2>משתמשים</h2>${note}
  <div class="ulist">${L.map(x=>`<div class="card urow${x.active?'':' off'}"><div class="uh"><b>${esc(x.name)}</b><span class="uid">${esc(x.u)}</span><span class="ur">${x.role==='mgr'?'מנהל':'טכנאי'}${x.active?'':' · מושבת'}</span></div>
   <div class="ui"><span>${cnt(x.u)} דוחות</span>${x.role==='mgr'?'':`<span>היסטוריה: ${x.hist?x.hist+' ימים':'ללא הגבלה'}</span>`}</div>
-  <div class="ua"><button type="button" class="btn sec" onclick="uReports('${x.u}')">הדוחות שלו</button>${x.role==='mgr'?'':`<button type="button" class="btn sec" onclick="uRen('${x.u}')">שינוי שם</button><button type="button" class="btn sec" onclick="uHist('${x.u}')">תקופת היסטוריה</button><button type="button" class="btn sec" onclick="uPw('${x.u}')">שינוי סיסמה</button>${x.active?`<button type="button" class="btn sec red" onclick="uAct('${x.u}',0)">הסרה</button>`:`<button type="button" class="btn sec" onclick="uAct('${x.u}',1)">החזרה</button>`}`}</div></div>`).join('')}</div>
+  <div class="ua"><button type="button" class="btn sec" onclick="uReports('${x.u}')">הדוחות שלו</button>${x.role==='mgr'?(SESS&&x.u===SESS.u?'<button type="button" class="btn sec" onclick="myPw()">שינוי הסיסמה שלי</button>':''):`<button type="button" class="btn sec" onclick="uRen('${x.u}')">שינוי שם</button><button type="button" class="btn sec" onclick="uHist('${x.u}')">תקופת היסטוריה</button><button type="button" class="btn sec" onclick="uPw('${x.u}')">שינוי סיסמה</button>${x.active?`<button type="button" class="btn sec red" onclick="uAct('${x.u}',0)">הסרה</button>`:`<button type="button" class="btn sec" onclick="uAct('${x.u}',1)">החזרה</button>`}`}</div></div>`).join('')}</div>
  ${S.uerr?'':`<div class="card"><b class="cth">הוספת טכנאי</b><p class="sethint">שם המשתמש: mivnim ואחריו 3 ספרות. ‏3xx מופיע בטאב 301, ו-5xx בטאב 501.</p>
  <label for="nu">שם משתמש</label><input id="nu" dir="ltr" autocapitalize="off" placeholder="mivnim304">
  <label for="nn">שם הטכנאי</label><input id="nn">
@@ -954,6 +954,12 @@ function uAct(u,a){if(!a&&!confirm('להסיר את המשתמש? הוא לא י
 async function uPw(u){const o=prompt('הסיסמה הקיימת של '+u+':');if(!o)return;const p=prompt('סיסמה חדשה.\n'+WEAK);if(!p)return;if(!pwOk(p.trim()))return alert(WEAK);
  if(prompt('הסיסמה החדשה שוב, לאימות:')!==p)return alert('הסיסמאות לא זהות');
  const r=await apiCall('users/'+u+'/password',{method:'POST',body:{old:o,p:p.trim()}});if(r.s!==200)return alert(apiErr(r));toast('הסיסמה הוחלפה. הטכנאי צריך להיכנס מחדש.')}
+async function myPw(){if(!SESS||!SESS.tok)return alert('צריך חיבור לשרת כדי להחליף סיסמה.');
+ const o=prompt('הסיסמה הקיימת שלך:');if(!o)return;const p=prompt('סיסמה חדשה.\n'+WEAK);if(!p)return;if(!pwOk(p.trim()))return alert(WEAK);
+ if(prompt('הסיסמה החדשה שוב, לאימות:')!==p)return alert('הסיסמאות לא זהות');
+ const r=await apiCall('me/password',{method:'POST',body:{old:o,p:p.trim()}});if(r.s!==200)return alert(apiErr(r));
+ const salt=rhex(16),off=lsGet(OFFK,{});off[SESS.u]={...(off[SESS.u]||{name:SESS.name,role:SESS.role}),s:salt,h:await pbk(p.trim(),salt)};lsSet(OFFK,off);
+ toast('הסיסמה שלך הוחלפה. במכשירים אחרים צריך להיכנס מחדש עם הסיסמה החדשה.')}
 function uReports(u){S.tab='reports';S.rid=null;S.rt=u.startsWith('mivnim5')?'5':u.startsWith('mivnim3')?'3':'trk';S.tech=u;S.sg='';render()}
 /* ---------- טבים ברשימת הדוחות: מעקב, 301, 501 (מנהל). טכנאי רואה רק את הדוחות שלו ---------- */
 const okey=r=>r.owner||(r.tech?'t:'+r.tech:'');
@@ -1566,7 +1572,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 18 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 19 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)

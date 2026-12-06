@@ -107,6 +107,16 @@ async function api(req, env, path) {
 
   if (path === 'logout' && M === 'POST') { const m = /^Bearer (.+)$/.exec(req.headers.get('authorization')); await db.prepare('DELETE FROM sessions WHERE tok=?').bind(await sha(m[1])).run(); return J({ ok: 1 }) }
   if (path === 'me') return J({ user: pub(me) });
+  // any user changes their own password (the old one is required). Other devices of this user are signed out.
+  if (path === 'me/password' && M === 'POST') {
+    const b = await body(req, 4000), t = await db.prepare('SELECT * FROM users WHERE u=?').bind(me.u).first();
+    if (!t || !same(await pbkdf2(String(b.old || ''), t.salt), t.hash)) return ERR('הסיסמה הקיימת שגויה', 403);
+    if (!strong(b.p)) return ERR('weak');
+    if (b.p === b.old) return ERR('הסיסמה החדשה זהה לקיימת');
+    const salt = rnd(16), cur = await sha(/^Bearer (.+)$/.exec(req.headers.get('authorization'))[1]);
+    await db.batch([db.prepare('UPDATE users SET salt=?,hash=?,fails=0,lock=0 WHERE u=?').bind(salt, await pbkdf2(b.p, salt), me.u), db.prepare('DELETE FROM sessions WHERE u=? AND tok<>?').bind(me.u, cur)]);
+    return J({ ok: 1 });
+  }
 
   if (path === 'sync' && M === 'POST') {
     const b = await body(req, 8e6), now = Date.now(), since = Number(b.since) || 0, ops = [];
