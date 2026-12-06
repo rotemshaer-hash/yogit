@@ -1,8 +1,13 @@
 {
-  // Cloudflare: static site (no server code).
+  // Cloudflare: the site + a small server (worker.js) for users, sync, AI and email.
   // Before upload, only the site files are copied into dist/ - nothing else (not .git and not README) goes up.
+  // Requests to /api/* go to worker.js; everything else is served from dist/.
+  // The D1 database "myreports-db" is created automatically on the first deploy (no ID needed).
+  // Optional secrets (Settings -> Variables and Secrets): ANTHROPIC_API_KEY, RESEND_API_KEY, MAIL_FROM.
   "name": "myreports",
+  "main": "worker.js",
   "compatibility_date": "2025-09-01",
   "build": { "command": "rm -rf dist && mkdir -p dist && cp -r index.html sw.js vendor dist/" },
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "myreports-db" }]
 }
