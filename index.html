@@ -205,7 +205,7 @@ p.lt{margin:10px 4px 0;color:var(--ink2);font-size:15px}p.lt b{color:var(--ink)}
 .mv{display:flex;gap:2px;flex:none}.mv .ico:disabled{opacity:.25}
 .doc{display:none;background:#fff;color:#111;border-radius:var(--r);padding:30px 28px;box-shadow:var(--sh2);margin:16px 0;line-height:1.65;direction:rtl;border:1px solid var(--line)}
 .prev .doc{display:block}.prev .edit{display:none}.rv:not(.prev) .pb2{display:none}
-.doc .ds{margin-bottom:18px}.doc h3{font-size:1.15em;margin:0 0 6px}.doc h3.dch{margin:20px 0 6px;text-decoration:underline}.doc .dx{white-space:pre-wrap}
+.doc .ds{margin-bottom:18px}.doc .dcov{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:60vh;padding:20px 0}.doc .dcov h1{font-size:2.1em;line-height:1.35;margin:0 0 18px}.doc .dcov p{font-size:1.15em;font-weight:700;margin:0}.doc h3{font-size:1.15em;margin:0 0 6px}.doc h3.dch{margin:20px 0 6px;text-decoration:underline}.doc .dx{white-space:pre-wrap}
 .doc .df{margin:14px 0;break-inside:avoid}.doc h4{margin:0 0 4px;font-size:1.05em}.doc p{margin:2px 0;white-space:pre-wrap}
 .doc .dph{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.doc .dph img{width:170px;height:128px;object-fit:cover;border-radius:6px}
 .doc .dimg{max-width:280px;max-height:150px;display:block;margin:0 auto}
@@ -529,6 +529,7 @@ header b{letter-spacing:.2px}
 .btn.sec.red{color:#dc2626}
 .unote{padding:14px 16px}
 [hidden]{display:none!important}
+.conn .cr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.conn .cr small{grid-column:1/-1;color:var(--ink3);font-size:12.5px;line-height:1.5}.cst{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}.cst.on{background:#d9f5e1;color:#15803d}.cst.off{background:var(--surf2);color:var(--ink3)}
 #tour{position:fixed;inset:0;z-index:9999;pointer-events:none}
 #tour .tspot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,20,28,.55);outline:3px solid #fbbf24;transition:all .25s}
 #tour .tspot.none{top:50%;left:50%;width:0;height:0;outline:0}
@@ -688,8 +689,8 @@ function cleanBackup(d){const S_=v=>v==null?'':String(v),N=v=>{const n=Number(v)
  out.fields=A(x.fields).map(f=>({id:ID(f.id),label:S_(f.label),type:['area','text','toggle','logo'].includes(f.type)?f.type:'area',on:B(f.on),internal:B(f.internal)}));
  if(!out.fields.length)out.fields=defFields();
  out.repo=A(x.repo).map(c=>({id:ID(c.id),name:S_(c.name),subs:A(c.subs).map(s=>({id:ID(s.id),name:S_(s.name),defects:A(s.defects).map(q=>({id:ID(q.id),title:S_(q.title),desc:S_(q.desc),rec:S_(q.rec),note:S_(q.note),quote:S_(q.quote),cost:NUM(q.cost),img:IMG(q.img)}))}))}));
- out.tpls=A(x.tpls).map(t=>{const c=O(t.cfg);return {id:ID(t.id),name:S_(t.name),cfg:{vat:N(c.vat),sup:N(c.sup),unx:N(c.unx),prices:B(c.prices),sum:B(c.sum),rec:B(c.rec),font:c.font==='arial'?'arial':'David Libre',fs:N(c.fs)||12,colors:Object.fromEntries(Object.entries(O(c.colors)).filter(([k,v])=>CF.some(f=>f[0]===k)&&okc(v)))},
-  secs:A(t.secs).map(s=>({id:ID(s.id),t:S_(s.t),k:s.k==='image'?'image':'text',np:B(s.np),on:B(s.on),x:S_(s.x),img:IMG(s.img)}))}});
+ out.tpls=A(x.tpls).map(t=>{const c=O(t.cfg);return {id:ID(t.id),name:S_(t.name),cfg:{vat:N(c.vat),sup:N(c.sup),unx:N(c.unx),prices:B(c.prices),sum:B(c.sum),rec:B(c.rec),font:c.font==='arial'?'arial':'David Libre',fs:N(c.fs)||12,lh:B(c.lh),foot:S_(c.foot).slice(0,400),colors:Object.fromEntries(Object.entries(O(c.colors)).filter(([k,v])=>CF.some(f=>f[0]===k)&&okc(v)))},
+  secs:A(t.secs).map(s=>({id:ID(s.id),t:S_(s.t),k:s.k==='image'?'image':'text',...(s.cov&&s.k!=='image'?{cov:1}:{}),np:B(s.np),on:B(s.on),x:S_(s.x),img:IMG(s.img)}))}});
  if(!out.tpls.length)out.tpls=TPL0();
  const ST=['','לא טופל','טופל חלקית','טופל'],PR=['','תקין','לא תקין'];
  out.reports=A(x.reports).map(r=>{const f={};Object.entries(O(r.f)).forEach(([k,v])=>{f[ID(k)]=typeof v==='boolean'?v:(S_(v).startsWith('data:')||S_(v).startsWith('ph:'))?IMG(v):S_(v)});
@@ -828,8 +829,16 @@ function setView(){const t=db.tpls.find(x=>x.id===S.ctpl)||db.tpls[0],col=(t&&t.
  <div class="card"><b class="cth">צבעי השדות בדוח המופק</b><p class="sethint">בוחרים תבנית, ולכל שדה בוחרים צבע. למשל: כל מה שכתוב ב"ציטטא" יודפס באפור בהיר. הצבע חל על כל הדוחות של התבנית.</p>
  ${t?`<label>תבנית</label><select onchange="S.ctpl=this.value;rr()">${db.tpls.map(x=>`<option value="${x.id}" ${x===t?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
  <div class="cfl">${CF.map(([k,l])=>`<div class="cfr"><span>${l}</span><input type="color" aria-label="צבע ${l}" value="${okc(col[k])?col[k]:'#111111'}" onchange="setCol('${t.id}','${k}',this.value)">${okc(col[k])?`<button type="button" class="btn sec cfx" onclick="setCol('${t.id}','${k}','')">ברירת מחדל</button>`:'<small>ברירת מחדל</small>'}</div>`).join('')}</div>`:'<p>אין תבניות עדיין.</p>'}</div>
+ ${isMgr()?connCard():''}
  ${isMgr()?`<div class="card"><b class="cth">משתמשים</b><p class="sethint">הוספה והסרה של טכנאים, שינוי שם, סיסמה ותקופת היסטוריה.</p><button type="button" class="btn sec" onclick="tab('users')">לניהול המשתמשים</button></div>`:''}
  ${bakCard()}`}
+/* מה מחובר: שרת, AI, מייל. ומה חסר כדי להפעיל */
+function connCard(){const ft=lsGet('myreports_feat',{}),srv=!!(SESS&&!SESS.local),on=(b,t)=>`<span class="cst ${b?'on':'off'}">${b?'פעיל':'כבוי'}</span>${b?'':`<small>${t}</small>`}`;
+ return `<div class="card conn"><b class="cth">חיבורים</b>
+ <div class="cr"><span>שרת וסנכרון</span>${on(srv,'האתר עדיין לא מחובר לשרת. הנתונים נשמרים רק במכשיר הזה.')}</div>
+ <div class="cr"><span>כפתור AI</span>${on(srv&&ft.ai,'ב-Cloudflare: myreports ← Settings ← Variables and Secrets ← מוסיפים Secret בשם ANTHROPIC_API_KEY עם המפתח מ-platform.claude.com')}</div>
+ <div class="cr"><span>שליחת מייל ללקוח</span>${on(srv&&ft.mail,'ב-Cloudflare באותו מקום: Secret בשם RESEND_API_KEY (מ-resend.com), ומשתנה MAIL_FROM, למשל: myreports &lt;reports@הדומיין-שלכם&gt;')}</div>
+ ${srv?'<p class="sethint">אחרי שמוסיפים מפתח, הוא נכנס לפעולה תוך דקה. המצב כאן מתעדכן בסנכרון הבא.</p>':''}</div>`}
 function setCol(tid,k,v){const t=db.tpls.find(x=>x.id===tid);if(!t)return;t.cfg.colors=t.cfg.colors||{};if(okc(v))t.cfg.colors[k]=v;else delete t.cfg.colors[k];save();rr()}
 /* ---------- הדרכה עם קריינות: סיור על המסכים האמיתיים, הקול של המכשיר מקריא בעברית ---------- */
 const TID='tour_demo';
@@ -1085,12 +1094,25 @@ const pdfName=r=>('דוח בדק בית - '+(r.address||r.client||r.date||'')).r
 function rtlFix(n){const N='[\\s:,;.()\\[\\]\\-–"\'׳״/₪%!?]*',A=new RegExp('([\\u0590-\\u05FF])(?='+N+'[0-9A-Za-z])','g'),B=new RegExp('([0-9A-Za-z])(?='+N+'(?:[\\u0590-\\u05FF]|$)|\\s+\\()','g');
  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())t.nodeValue=t.nodeValue.replace(A,'$1‏').replace(B,'$1‏').replace(/ {2,}/g,m=>'\u00a0'.repeat(m.length))}
 // הדוח נמדד ומחולק לעמודי A4 בלי לחתוך ליקוי באמצע; כל עמוד מצולם לחוד (אין מגבלת גובה)
+// שורת התחתית של עמוד ב-PDF, מצוירת כתמונה כדי שהעברית תצא נכון
+function pdfFoot(i,n,FL,wmm,hmm){const k=8,cv=document.createElement('canvas');cv.width=Math.round(wmm*k);cv.height=Math.round(hmm*k);const g=cv.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.strokeStyle='#c8d3d6';g.lineWidth=2;g.beginPath();g.moveTo(0,3);g.lineTo(cv.width,3);g.stroke();
+ g.fillStyle='#555';g.direction='rtl';g.textBaseline='top';g.font='26px Arial, sans-serif';g.textAlign='right';g.fillText(`עמוד ${i} מתוך ${n}`,cv.width-4,16);
+ g.textAlign='left';g.direction='ltr';FL.forEach((l,j)=>{g.save();g.direction='rtl';g.textAlign='left';g.fillText(l,4,16+j*36);g.restore()});
+ return cv.toDataURL('image/png')}
 async function makePdf(r,prog){await loadH2P();
- const MT=12,MS=12,MB=16,PW=210-2*MS,PH=297-MT-MB,W=Math.round(PW*96/25.4),PX=Math.floor(PH/PW*W),SC=2;
+ // נייר מכתבים: הלוגו בראש כל עמוד, ופרטי קשר ומספר עמוד בתחתית (כמו בדוחות לדוגמה)
+ const T0=db.tpls.find(t=>t.id===r.tpl)||BASIC,C0=T0.cfg||{},FL=String(C0.foot||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3);
+ let LG=null,LGD='';if(C0.lh){const ls=T0.secs.find(z=>z.on&&z.k==='image'&&z.t.trim()==='לוגו'&&z.img);if(ls){const im=new Image();im.src=pu(ls.img);try{await im.decode()}catch(e){}
+  if(im.naturalWidth){const k=Math.min(1,1600/im.naturalWidth),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);LG=im;LGD=cv.toDataURL('image/jpeg',.9)}}}
+ const LH=LG?Math.min(24,186*LG.naturalHeight/LG.naturalWidth):0;
+ const MT=LG?12+LH:12,MS=12,MB=FL.length?12+FL.length*4.5:16,PW=210-2*MS,PH=297-MT-MB,W=Math.round(PW*96/25.4),PX=Math.floor(PH/PW*W),SC=2;
  const host=document.createElement('div');host.style.cssText=`position:absolute;left:-40000px;top:0;width:${W}px;background:#fff`;
  host.innerHTML=docHtml(r,db.tpls.find(t=>t.id===r.tpl)||BASIC);document.body.appendChild(host);
  try{const doc=host.firstElementChild;doc.classList.add('pdf');doc.style.width=W+'px';
   doc.querySelectorAll('.dx').forEach(d=>d.replaceWith(...d.textContent.split('\n').map(l=>{const e=document.createElement('div');e.className='dx';e.textContent=l||' ';return e})));
+  if(LG)doc.querySelectorAll('img.dlogo').forEach(i=>(i.closest('section')||i).remove());
+  doc.querySelectorAll('.dcov').forEach(e=>e.style.minHeight=Math.floor(PX*.85)+'px');
   rtlFix(doc);
   await Promise.all([...doc.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));
   const fam=getComputedStyle(doc).fontFamily.split(',')[0].replace(/["']/g,'').trim();
@@ -1110,7 +1132,8 @@ async function makePdf(r,prog){await loadH2P();
   for(let i=0;i<PP.length;i++){const [a,b]=PP[i];if(prog)prog(i+1,PP.length);
    const cv=await html2canvas(doc,opt(a,b-a));
    if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.82),'JPEG',MS,MT,PW,(b-a)/W*PW,undefined,'FAST');
-   pdf.setFontSize(9);pdf.setTextColor(140);pdf.text(`${i+1} / ${PP.length}`,105,297-7,{align:'center'})}
+   if(LG){const lw=LH*LG.naturalWidth/LG.naturalHeight;pdf.addImage(LGD,'JPEG',210-MS-lw,7,lw,LH,'lg','FAST')}
+   pdf.addImage(pdfFoot(i+1,PP.length,FL,PW,MB-5),'PNG',MS,297-MB+3,PW,MB-5,undefined,'FAST')}
   return pdf.output('blob')}
  finally{host.remove()}}
 let PDFBUSY=false;
@@ -1329,6 +1352,7 @@ async function vidFiles(r){const out=[];for(const x of r.items||[])for(const v o
 const TPL0=()=>JSON.parse($('tpl0').textContent).map(t=>({...t,id:uid(),secs:t.secs.map(s=>({...s,id:uid()}))}));
 if((db.iv||0)<2){(db.reports||[]).forEach(r=>(r.items||[]).forEach(x=>{if(x.unit==null)x.unit=x.cost;if(x.qty==null)x.qty=1;if(x.prop==null)x.prop='לא תקין';if(x.st==null)x.st=x.fixed?'טופל':'';delete x.fixed}));db.iv=2;save()}
 if((db.tplv||0)<2){const old=db.tpls||[];db.tpls=TPL0();(db.reports||[]).forEach(r=>{if(r.tpl){const o=old.find(x=>x.id===r.tpl),n=o&&db.tpls.find(x=>x.name===o.name);r.tpl=n?n.id:''}});db.tplv=2;save()}
+if((db.tplv||0)<3){(db.tpls||[]).forEach(t=>{if(!t.secs.some(z=>z.cov)&&t.secs.some(z=>z.t.trim()==='ממצאים')){const j=t.secs.findIndex(z=>z.k!=='image');t.secs.splice(j<0?0:j,0,{id:uid(),t:'עמוד שער',k:'text',cov:1,np:false,on:true,x:COV0()});const n=t.secs[(j<0?0:j)+1];if(n)n.np=true}if(t.cfg.lh===undefined)t.cfg.lh=t.secs.some(z=>z.k==='image'&&z.t.trim()==='לוגו');if(t.cfg.foot===undefined)t.cfg.foot=''});db.tplv=3;save()}
 if((db.demov||0)<1){try{JSON.parse($('demo0').textContent).forEach(d=>{const t=db.tpls.find(x=>x.name===d.tp);db.reports.push({id:uid(),address:d.a,client:d.c,email:d.e,date:d.d,tech:d.t,tpl:t?t.id:'',paid:!!d.p,sent:!!d.s,master:false,demo:1,items:d.i.map(x=>({...NI(),...x,photos:[]}))});d.i.forEach(repoAdd)})}catch(e){console.warn(e)}db.demov=1;save()}
 if((db.demov||0)<2){const L=t=>typeof t==='string'?t.replace(/^[\s.,;:\-–]+/,''):t;db.reports.forEach(r=>{if(r.demo)r.items.forEach(x=>['desc','rec','note','quote','loc'].forEach(f=>{x[f]=L(x[f])}))});db.repo.forEach(c=>c.subs.forEach(q=>q.defects.forEach(d=>{d.desc=L(d.desc);d.rec=L(d.rec)})));db.demov=2;save()}
 if((db.demov||0)<3){db.reports.forEach(r=>{if(/^(client|demo)\d+@example\.com$/.test(r.email||'')){r.demo=1;if(r.owner)delete r.owner}});db.demov=3;save()}
@@ -1353,7 +1377,7 @@ function secAddImg(){T().secs.push({id:uid(),t:'תמונה',k:'image',np:false,o
 function secImg(i){const n=document.createElement('input');n.type='file';n.accept='image/*';n.onchange=()=>{if(n.files[0])readImg(n.files[0],u=>su(i,'img',u,1))};n.click()}
 const SPECIAL={'ממצאים':'בדוח המוכן יופיעו כאן הליקויים של הדוח.','טבלת עלויות':'בדוח המוכן תופיע כאן טבלת העלויות, עם פיקוח ומע״מ לפי ההגדרות.'};
 const UPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>',DNI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',XI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-function secCard(s,i,n){const sp=SPECIAL[s.t.trim()],rows=Math.min(22,Math.max(3,Math.ceil(s.x.length/70)+(s.x.match(/\n/g)||[]).length));
+function secCard(s,i,n){const sp=s.cov?'עמוד שער: השורות הראשונות הן הכותרת הגדולה. אחרי שורה ריקה: "נערך על ידי" וכל טקסט נוסף.':SPECIAL[s.t.trim()],rows=Math.min(22,Math.max(3,Math.ceil(s.x.length/70)+(s.x.match(/\n/g)||[]).length));
  return `<div class="card tsec${s.on?'':' off'}"><div class="ihead"><b><span class="n">${i+1}</span><input class="st" value="${esc(s.t)}" aria-label="שם הפרק" oninput="su(${i},'t',this.value)"></b>
  <span class="mv"><button class="ico" aria-label="הזזה למעלה" onclick="secMv(${i},-1)" ${i?'':'disabled'}>${UPI}</button><button class="ico" aria-label="הזזה למטה" onclick="secMv(${i},1)" ${i<n-1?'':'disabled'}>${DNI}</button><button class="x" aria-label="מחיקת הפרק" onclick="secDel(${i})">${XI}</button></span></div>
  <label class="chk"><span>מוצג בדוח</span><input type="checkbox" ${s.on?'checked':''} onchange="su(${i},'on',this.checked,1)"></label>
@@ -1367,6 +1391,8 @@ function tplEdit(){const t=T();if(!t){S.tid=null;return tplView()}const c=t.cfg;
  <div class="card"><label>שם התבנית</label><input value="${esc(t.name)}" oninput="T().name=this.value;save()"></div>
  <h2>הגדרות</h2><div class="card"><div class="g3">${num('vat','מע״מ %')}${num('sup','פיקוח הנדסי %')}${num('unx','בלתי צפוי %')}</div>
  ${chk('prices','הצגת מחירים')}${chk('sum','סיכום עלויות')}${chk('rec','תיקונים נדרשים')}
+ ${chk('lh','הלוגו בראש כל עמוד ב-PDF')}
+ <label>פרטי קשר בתחתית כל עמוד ב-PDF</label><textarea rows="2" placeholder="טלפון 050-0000000 | www.example.co.il | office@example.co.il" oninput="tc('foot',this.value)">${esc(c.foot||'')}</textarea><p class="sethint">בתחתית כל עמוד יודפס גם "עמוד X מתוך Y".</p>
  <div class="g3"><div><label>גופן</label><select onchange="tc('font',this.value)">${[['David Libre','דוד'],['arial','Arial']].map(([v,l])=>`<option value="${v}" ${c.font===v?'selected':''}>${l}</option>`).join('')}</select></div>${num('fs','גודל גופן')}</div></div>
  <h2>פרקים</h2><p class="sethint">בטקסט אפשר לכתוב {שם_לקוח}, {כתובת_הנכס} ו-{תאריך_יצירה}. בדוח המוכן הם יוחלפו בפרטים של הדוח.</p>
  ${t.secs.map((s,i)=>secCard(s,i,t.secs.length)).join('')}
@@ -1452,6 +1478,9 @@ function dxHtml(x){const ls=x.split('\n'),h=ls[0].length<45?`<h3>${esc(ls.shift(
 // שדות פרטי הדוח (לא פנימיים) שמודפסים לפני הממצאים
 function fieldsDoc(r){const f0=r.f||{};return db.fields.filter(f=>f.on&&!f.internal&&f.type!=='toggle'&&f.type!=='logo'&&String(f0[f.id]||'').trim()).map(f=>`<p><b>${esc(f.label)}: </b>${esc(f0[f.id]).replace(/\n/g,'<br>')}</p>`).join('')}
 function fieldLogo(r){const f=db.fields.find(x=>x.type==='logo'&&x.on&&!x.internal),v=f&&(r.f||{})[f.id];return v?`<img class="dimg" src="${esc(pu(v))}" alt="">`:''}
+/* עמוד שער כמו בדוחות לדוגמה: כותרת גדולה באמצע, ומתחת "נערך על ידי" */
+function covHtml(x){const p=x.split(/\n\s*\n/),t=(p.shift()||'').trim(),b=p.join('\n\n').trim();return t||b?`<div class="dcov"><h1>${esc(t).replace(/\n/g,'<br>')}</h1>${b?`<p>${esc(b).replace(/\n/g,'<br>')}</p>`:''}</div>`:''}
+function COV0(){return 'דו"ח ביקורת ליקויים -\nחוות דעת מהנדס מומחה\n\nנערך על ידי: מהנדס ישראל ישראלי'}
 function docHtml(r,t){const c=t.cfg,its=r.items,cost=x=>parseFloat(x.cost)||0,sa=db.fields.find(f=>f.id==='showatt'),noAtt=sa&&sa.on&&(r.f||{}).showatt===false;let fdone=false;
  const sub=its.reduce((s,x)=>s+cost(x),0),sup=sub*c.sup/100,unx=sub*c.unx/100,pre=sub+sup+unx,vat=pre*c.vat/100;
  const q=x=>parseFloat(x.qty)||1, COL=c.colors||{},cv=(k,h)=>okc(COL[k])?`<span style="color:${COL[k]}">${h}</span>`:h,P=(l,v,c='',k='')=>plain(v)?`<p class="${c}"><b>${esc(l)} </b>${cv(k,rich(v))}</p>`:'';
@@ -1468,7 +1497,7 @@ function docHtml(r,t){const c=t.cfg,its=r.items,cost=x=>parseFloat(x.cost)||0,sa
  const finds=()=>its.length?cord.map((ch,ci)=>`<h3 class="dch">${ci+1}. ${esc(ch)}</h3>`+its.map((x,i)=>CH[i]!==ch?'':`<div class="df"><h4>${num[i]} ${esc(x.title||(x.cat||'').split(' › ').pop()||'ליקוי')}</h4>${dord(x).map(k=>k==='$cost'?costP(x):blk(x,k)).join('')}</div>`).join('')).join(''):'<p>לא נמצאו ליקויים.</p>';
  const ft=(l,v,k='')=>`<tr${k}><td colspan="2">${l}</td><td>${nis(v)}</td></tr>`;
  const costs=()=>c.prices?`<table class="dt"><thead><tr><th>#</th><th>ליקוי</th><th>עלות</th></tr></thead><tbody>${its.map((x,i)=>[num[i],i]).sort((a,b)=>{const p=s=>s.split('.').map(Number);const [a1,a2]=p(a[0]),[b1,b2]=p(b[0]);return a1-b1||a2-b2}).map(([n,i])=>{const x=its[i];return `<tr><td>${n}</td><td>${esc(x.title||x.cat||plain(x.desc).slice(0,60))}</td><td>${nis(cost(x))}</td></tr>`}).join('')}</tbody>${c.sum?`<tfoot>${ft('סה״כ ליקויים',sub)}${c.sup?ft(`פיקוח הנדסי ${c.sup}%`,sup):''}${c.unx?ft(`בלתי צפוי ${c.unx}%`,unx):''}${c.vat?ft(`מע״מ ${c.vat}%`,vat):''}${ft('סה״כ כולל',pre+vat,' class="gt"')}</tfoot>`:''}</table>`:'';
- const body=s=>s.k==='image'?(s.img?`<img class="dimg" src="${esc(pu(s.img))}" alt="">`:''):(s.x?dxHtml(fillPh(isProp(s)?pText(s,r):s.x,r)):'')+(s.t.trim()==='ממצאים'?(fdone=true,fieldsDoc(r)+finds()):s.t.trim()==='טבלת עלויות'?costs():'');
+ const body=s=>s.cov?covHtml(fillPh(s.x||'',r)):s.k==='image'?(s.img?`<img class="dimg${s.t.trim()==='לוגו'?' dlogo':''}" src="${esc(pu(s.img))}" alt="">`:''):(s.x?dxHtml(fillPh(isProp(s)?pText(s,r):s.x,r)):'')+(s.t.trim()==='ממצאים'?(fdone=true,fieldsDoc(r)+finds()):s.t.trim()==='טבלת עלויות'?costs():'');
  const secs=t.secs.filter(s=>s.on).map(s=>{const b=body(s);return b?`<section class="ds${s.np?' np':''}">${b}</section>`:''}).join('');const fx=fdone?'':fieldsDoc(r),lg=fieldLogo(r);
  return `<div class="doc" style="font-family:${c.font==='arial'?'Arial,sans-serif':"'David Libre',David,serif"};font-size:${c.fs||12}pt">${lg?`<section class="ds">${lg}</section>`:''}${secs}${fx?`<section class="ds">${fx}</section>`:''}</div>`}
 const KEBAB='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
@@ -1508,7 +1537,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 16 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 17 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)

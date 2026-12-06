@@ -4,5 +4,8 @@
   "description": "Server (worker.js) dependencies. The site itself (index.html) has no build step.",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
   }
 }
