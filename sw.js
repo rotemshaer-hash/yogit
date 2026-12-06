@@ -1,7 +1,7 @@
 /* myreports: עבודה גם בלי אינטרנט.
    האתר נטען מהרשת כשיש חיבור (תמיד הגרסה העדכנית), ונשמר בזיכרון של הדפדפן.
    בלי חיבור, הדפדפן פותח את העותק השמור. הנתונים עצמם נשמרים ממילא במכשיר. */
-const CACHE = 'myreports-v12';
+const CACHE = 'myreports-v13';
 const CORE = ['./', './index.html'];
 
 self.addEventListener('install', e => {
@@ -25,6 +25,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // השרת (/api): תמיד ישר מהרשת, אף פעם לא נשמר בזיכרון
   if (url.origin === location.origin && url.pathname.startsWith('/api/')) return;
+  // סרטוני הדרכה: ישר מהרשת (קבצים גדולים, לא נשמרים בזיכרון)
+  if (url.origin === location.origin && url.pathname.includes('/training/')) return;
   if (url.origin === location.origin) {
     // רשת קודם (תמיד הגרסה הכי חדשה, בלי זיכרון ביניים), ובלי חיבור: העותק השמור
     e.respondWith(
