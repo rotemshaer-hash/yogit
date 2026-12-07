@@ -529,7 +529,7 @@ header b{letter-spacing:.2px}
 .btn.sec.red{color:#dc2626}
 .unote{padding:14px 16px}
 [hidden]{display:none!important}
-.conn .cr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.conn .cr small{grid-column:1/-1;color:var(--ink3);font-size:12.5px;line-height:1.5}.cst{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}.cst.on{background:#d9f5e1;color:#15803d}.cst.off{background:var(--surf2);color:var(--ink3)}.oldsite{background:#fff4d6;color:#5c4400;border:1px solid #f0d58a;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.5;text-align:center}.oldsite a{color:inherit;font-weight:700;text-decoration:underline;direction:ltr;unicode-bidi:isolate}.conn .cf,.conn .cb{grid-column:1/-1}.conn .cb{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.conn .cb .btn{flex:1;width:auto;margin:0;min-width:120px}.tvid{display:flex;gap:8px;flex-wrap:wrap}.tvid .btn{flex:1;width:auto;margin:0;min-width:140px;text-align:center;text-decoration:none}.conn .cf label{margin-top:8px}.conn .cf .sethint a{color:inherit;text-decoration:underline}.conn .cerr{color:#b91c1c;font-size:13px}.steps .st{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.steps .st small{display:block;color:var(--ink3);font-size:12.5px;line-height:1.5}.steps .sti{font-size:18px;color:var(--ink3);text-align:center}.steps .done .sti{color:#15803d}.steps .done b{color:var(--ink3);text-decoration:line-through}.steps .cb{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.steps .cb .btn{flex:1;width:auto;margin:0;min-width:120px}
+.conn .cr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.conn .cr small{grid-column:1/-1;color:var(--ink3);font-size:12.5px;line-height:1.5}.cst{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}.cst.on{background:#d9f5e1;color:#15803d}.cst.off{background:var(--surf2);color:var(--ink3)}.oldsite{background:#fff4d6;color:#5c4400;border:1px solid #f0d58a;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.5;text-align:center}.oldsite a{color:inherit;font-weight:700;text-decoration:underline;direction:ltr;unicode-bidi:isolate}.conn .cf,.conn .cb{grid-column:1/-1}.conn .cb{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.conn .cb .btn{flex:1;width:auto;margin:0;min-width:120px}.tvid{display:flex;gap:8px;flex-wrap:wrap}.tvid .btn{flex:1;width:auto;margin:0;min-width:140px;text-align:center;text-decoration:none}.conn .cf label{margin-top:8px}.conn .cf .sethint a{color:inherit;text-decoration:underline}.conn .cerr{color:#b91c1c;font-size:13px}
 #tour{position:fixed;inset:0;z-index:9999;pointer-events:none}
 #tour .tspot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,20,28,.55);outline:3px solid #fbbf24;transition:all .25s}
 #tour .tspot.none{top:50%;left:50%;width:0;height:0;outline:0}
@@ -826,7 +826,6 @@ const CF=[['loc','מיקום'],['desc','ליקוי (ממצאים)'],['rec','תי
 const okc=c=>/^#[0-9a-f]{6}$/i.test(c||'');
 function setView(){const t=db.tpls.find(x=>x.id===S.ctpl)||db.tpls[0],col=(t&&t.cfg.colors)||{};
  return `<h2>הגדרות</h2>
- ${isMgr()?startCard():''}
  <div class="card"><b class="cth">צבעי השדות בדוח המופק</b><p class="sethint">בוחרים תבנית, ולכל שדה בוחרים צבע. למשל: כל מה שכתוב ב"ציטטא" יודפס באפור בהיר. הצבע חל על כל הדוחות של התבנית.</p>
  ${t?`<label>תבנית</label><select onchange="S.ctpl=this.value;rr()">${db.tpls.map(x=>`<option value="${x.id}" ${x===t?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
  <div class="cfl">${CF.map(([k,l])=>`<div class="cfr"><span>${l}</span><input type="color" aria-label="צבע ${l}" value="${okc(col[k])?col[k]:'#111111'}" onchange="setCol('${t.id}','${k}',this.value)">${okc(col[k])?`<button type="button" class="btn sec cfx" onclick="setCol('${t.id}','${k}','')">ברירת מחדל</button>`:'<small>ברירת מחדל</small>'}</div>`).join('')}</div>`:'<p>אין תבניות עדיין.</p>'}</div>
@@ -835,26 +834,12 @@ function setView(){const t=db.tpls.find(x=>x.id===S.ctpl)||db.tpls[0],col=(t&&t.
  ${isMgr()?`<div class="card"><b class="cth">משתמשים</b><p class="sethint">הוספה והסרה של טכנאים, שינוי שם, סיסמה ותקופת היסטוריה.</p><button type="button" class="btn sec" onclick="tab('users')">לניהול המשתמשים</button></div>`:''}
  ${bakCard()}`}
 /* מה מחובר: שרת, AI, מייל. ומה חסר כדי להפעיל */
-async function shareTxt(t){try{if(navigator.share){await navigator.share({text:t});return 1}}catch(e){if(e&&e.name==='AbortError')return 0}
- try{await navigator.clipboard.writeText(t);toast('הקישור הועתק. אפשר להדביק בוואטסאפ.')}catch(e){prompt('העתיקו את הקישור:',t)}return 1}
-/* צעדים ראשונים למנהל: מה נשאר כדי שהמערכת תהיה שלו. נעלם כשהכול בוצע */
-function stepsLeft(){const C=S.conf;if(!C||!isMgr())return null;const k=lsGet('myreports_chk',{});
- return [['pw',!!C.pw_changed],['ai',!!C.ai],['logo',!!k.logo],['vid',!!k.vid]].filter(x=>!x[1]).map(x=>x[0])}
-function chkSet(k,v){const c=lsGet('myreports_chk',{});c[k]=v;lsSet('myreports_chk',c);rr()}
-function startNag(){if(!isMgr()||!(SESS&&SESS.tok&&!SESS.local))return '';if(!S.conf&&!S.cerr){confLoad();return ''}
- const l=stepsLeft();return l&&l.length?`<button class="nag noprint" onclick="tab('set')">${l.length===1?'נשאר צעד אחד':'נשארו '+l.length+' צעדים'} כדי לסיים את ההתקנה. <u>להגדרות</u></button>`:''}
-function startCard(){const l=stepsLeft();if(!l||!l.length)return '';const tu=new URL('training/tech.mp4',location.href).href;
- const row=(k,t,d,b)=>`<div class="st${l.includes(k)?'':' done'}"><span class="sti">${l.includes(k)?'○':'✓'}</span><div><b>${t}</b><small>${d}</small>${l.includes(k)?`<div class="cb">${b}</div>`:''}</div></div>`;
- return `<div class="card steps"><b class="cth">צעדים ראשונים</b><p class="sethint">כמה צעדים קצרים, וזהו. כל צעד שמסתיים מסומן כאן. כשכולם מסומנים, הכרטיס נעלם.</p>
- ${row('pw','החלפת סיסמת המנהל','שרק אתה תדע אותה.','<button type="button" class="btn" onclick="myPw()">החלפת הסיסמה</button>')}
- ${row('ai','חיבור ה-AI','מדביקים את המפתח מ-platform.claude.com בכרטיס "חיבורים" שמתחת.',`<button type="button" class="btn sec" onclick="S.cedit='ai';rr();setTimeout(()=>{const e=$('cai');if(e){e.scrollIntoView({block:'center'});e.focus()}},50)">למפתח</button>`)}
- ${row('logo','הלוגו והפרטים של העסק','בתבניות: לוגו, שם העסק, טלפון וחתימה, כדי שהדוח ייצא עם השם שלך.',`<button type="button" class="btn sec" onclick="tab('tpl')">לתבניות</button><button type="button" class="btn sec" onclick="chkSet('logo',1)">כבר עשיתי</button>`)}
- ${row('vid','שליחת סרטון ההדרכה לטכנאים','קישור לסרטון קצר שמסביר להם הכול.',`<button type="button" class="btn sec" onclick="shareTxt('סרטון הדרכה ל-myreports: ${tu}').then(ok=>ok&&chkSet('vid',1))">שליחה לטכנאים</button><button type="button" class="btn sec" onclick="chkSet('vid',1)">כבר שלחתי</button>`)}
- </div>`}
+async function shareTxt(t){try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(t);toast('הקישור הועתק. אפשר להדביק בוואטסאפ.')}catch(e){prompt('העתיקו את הקישור:',t)}}
 function trainCard(){const u=f=>new URL('training/'+f,location.href).href;
  return `<div class="card"><b class="cth">סרטוני הדרכה</b><p class="sethint">סרטון קצר עם כתוביות לכל תפקיד. אפשר לשלוח את הקישור לטכנאים. ההדרכה עם קול נמצאת באפליקציה, בכפתור ההדרכה.</p>
  <div class="cb tvid"><a class="btn sec" href="training/tech.mp4" target="_blank" rel="noopener">סרטון לטכנאי</a><a class="btn sec" href="training/manager.mp4" target="_blank" rel="noopener">סרטון למנהל</a>
- <button type="button" class="btn sec" onclick="shareTxt('סרטון הדרכה ל-myreports: ${u('tech.mp4')}').then(ok=>{if(ok){const c=lsGet('myreports_chk',{});c.vid=1;lsSet('myreports_chk',c)}})">שליחת הקישור לטכנאי</button></div></div>`}
+ <button type="button" class="btn sec" onclick="shareTxt('סרטון הדרכה ל-myreports: ${u('tech.mp4')}')">שליחת הקישור לטכנאי</button></div></div>`}
 function connCard(){const ft=lsGet('myreports_feat',{}),srv=!!(SESS&&SESS.tok&&!SESS.local),C=S.conf,ed=S.cedit||'';
  const st=b=>`<span class="cst ${b?'on':'off'}">${b?'פעיל':'כבוי'}</span>`;
  if(!srv)return `<div class="card conn"><b class="cth">חיבורים</b><div class="cr"><span>שרת וסנכרון</span>${st(0)}<small>${SESS&&SESS.local?'האתר עדיין לא מחובר לשרת. הנתונים נשמרים רק במכשיר הזה.':'צריך להיכנס מחדש כשיש אינטרנט.'}</small></div></div>`;
@@ -880,7 +865,7 @@ function connCard(){const ft=lsGet('myreports_feat',{}),srv=!!(SESS&&SESS.tok&&!
  <div class="cr"><span>כפתור AI</span>${st(ai)}${aiB}</div>
  <div class="cr"><span>שליחת מייל ללקוח</span>${st(ml)}${mlB}</div></div>`}
 function fromSplit(v){const m=/^(.*?)\s*<([^<>]+)>$/.exec(v||'');return m?[m[1].trim(),m[2].trim()]:['',(v||'').trim()]}
-async function confLoad(){if(S.cload)return;S.cload=1;S.cerr='';const r=await apiCall('conf');S.cload=0;if(r.s===200){S.conf=r.j;lsSet('myreports_feat',{ai:r.j.ai,mail:r.j.mail})}else S.cerr=apiErr(r);if(S.tab==='set'||(S.tab==='reports'&&!S.rid))rr()}
+async function confLoad(){S.cerr='';const r=await apiCall('conf');if(r.s===200){S.conf=r.j;lsSet('myreports_feat',{ai:r.j.ai,mail:r.j.mail})}else S.cerr=apiErr(r);if(S.tab==='set')rr()}
 async function confPut(b,kind){S.cbusy=kind;rr();const r=await apiCall('conf',{method:'PUT',body:b,ms:30000});S.cbusy='';
  if(r.s===200){S.conf=r.j;S.cedit='';lsSet('myreports_feat',{ai:r.j.ai,mail:r.j.mail});rr();return true}rr();alert(apiErr(r));return false}
 async function confSave(kind){if(kind==='ai'){const v=($('cai').value||'').trim();if(!v)return alert('הדביקו את המפתח');if(await confPut({ai_key:v},'ai'))toast('המפתח נשמר ועובד. כפתור ה-AI פעיל.');return}
@@ -983,7 +968,6 @@ async function myPw(){if(!SESS||!SESS.tok)return alert('צריך חיבור לש
  if(prompt('הסיסמה החדשה שוב, לאימות:')!==p)return alert('הסיסמאות לא זהות');
  const r=await apiCall('me/password',{method:'POST',body:{old:o,p:p.trim()}});if(r.s!==200)return alert(apiErr(r));
  const salt=rhex(16),off=lsGet(OFFK,{});off[SESS.u]={...(off[SESS.u]||{name:SESS.name,role:SESS.role}),s:salt,h:await pbk(p.trim(),salt)};lsSet(OFFK,off);
- if(S.conf){S.conf.pw_changed=true;rr()}
  toast('הסיסמה שלך הוחלפה. במכשירים אחרים צריך להיכנס מחדש עם הסיסמה החדשה.')}
 function uReports(u){S.tab='reports';S.rid=null;S.rt=u.startsWith('mivnim5')?'5':u.startsWith('mivnim3')?'3':'trk';S.tech=u;S.sg='';render()}
 /* ---------- טבים ברשימת הדוחות: מעקב, 301, 501 (מנהל). טכנאי רואה רק את הדוחות שלו ---------- */
@@ -1001,7 +985,7 @@ function sgSum(){const a=visReports(),n=k=>a.filter(r=>stageOf(r)===k).length;
  return `<div class="sgsum noprint" role="group" aria-label="מצב הדוחות"><button type="button" class="${S.sg?'':'on'}" onclick="S.sg='';paintList();sgPaint()">הכל <b>${a.length}</b></button>${STG.map(([k,l])=>`<button type="button" class="sg-${k}${S.sg===k?' on':''}" onclick="S.sg=S.sg==='${k}'?'':'${k}';paintList();sgPaint()">${l} <b>${n(k)}</b></button>`).join('')}</div>`}
 function sgPaint(){const e=document.querySelector('.sgsum');if(e)e.outerHTML=sgSum()}
 function reportsView(){const t=S.rt||(isMgr()?'trk':'mine');
-  return `${startNag()}${bakNag()}<div class="syl-m">${syncLine()}</div><div class="tabs" role="tablist">${RTABS().map(([k,l])=>`<button class="tb${t===k?' on':''}" role="tab" aria-selected="${t===k}" onclick="rtSet('${k}')">${l}</button>`).join('')}<button class="tb add" id="newb" onclick="newReport()">${IC.plus}<span>דוח חדש</span></button></div>
+  return `${bakNag()}<div class="syl-m">${syncLine()}</div><div class="tabs" role="tablist">${RTABS().map(([k,l])=>`<button class="tb${t===k?' on':''}" role="tab" aria-selected="${t===k}" onclick="rtSet('${k}')">${l}</button>`).join('')}<button class="tb add" id="newb" onclick="newReport()">${IC.plus}<span>דוח חדש</span></button></div>
   <div class="filt mfilt">${filtHtml()}</div>
   ${isMgr()&&t==='trk'?sgSum():stageLegend()}<div class="list" id="list">${listHtml()}</div>`;
 }
@@ -1597,7 +1581,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 21 · 07.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 20 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
