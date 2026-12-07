@@ -114,7 +114,9 @@ async function api(req, env, path) {
     if (!strong(b.p)) return ERR('weak');
     if (b.p === b.old) return ERR('הסיסמה החדשה זהה לקיימת');
     const salt = rnd(16), cur = await sha(/^Bearer (.+)$/.exec(req.headers.get('authorization'))[1]);
-    await db.batch([db.prepare('UPDATE users SET salt=?,hash=?,fails=0,lock=0 WHERE u=?').bind(salt, await pbkdf2(b.p, salt), me.u), db.prepare('DELETE FROM sessions WHERE u=? AND tok<>?').bind(me.u, cur)]);
+    await db.batch([db.prepare('UPDATE users SET salt=?,hash=?,fails=0,lock=0 WHERE u=?').bind(salt, await pbkdf2(b.p, salt), me.u), db.prepare('DELETE FROM sessions WHERE u=? AND tok<>?').bind(me.u, cur),
+      // remember that this user changed the password himself (for the manager's first-steps list)
+      db.prepare('INSERT INTO conf(k,v,upd) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v,upd=excluded.upd').bind('pwc:' + me.u, '1', Date.now())]);
     return J({ ok: 1 });
   }
 
@@ -243,7 +245,8 @@ async function api(req, env, path) {
   if (path === 'conf') {
     if (!mgr) return ERR('forbidden', 403);
     const show = async () => { const K = await keys(db, env);
-      return J({ ...feat(K), ai_set: !!K.ai, ai_app: K.aiApp, ai_tail: K.aiApp ? K.ai.slice(-4) : '', rk_set: !!K.rk, rk_app: K.rkApp, rk_tail: K.rkApp ? K.rk.slice(-4) : '', mail_from: K.from, mail_reply: K.reply }) };
+      return J({ ...feat(K), ai_set: !!K.ai, ai_app: K.aiApp, ai_tail: K.aiApp ? K.ai.slice(-4) : '', rk_set: !!K.rk, rk_app: K.rkApp, rk_tail: K.rkApp ? K.rk.slice(-4) : '', mail_from: K.from, mail_reply: K.reply,
+        pw_changed: !!(await db.prepare('SELECT 1 FROM conf WHERE k=?').bind('pwc:' + me.u).first()) }) };
     if (M === 'GET') return show();
     if (M === 'PUT') {
       const b = await body(req, 4000), now = Date.now(), ops = [];
