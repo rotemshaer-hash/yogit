@@ -565,11 +565,11 @@ header b{letter-spacing:.2px}
 .tbt{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surf);font-size:13px}.tbr{display:grid;grid-template-columns:84px 2.2fr 1.2fr 1fr 1.4fr 56px;align-items:center;gap:8px;padding:2px 10px;min-height:30px;border-top:1px solid var(--line)}.tbr.th{background:#0ea5e9;color:#fff;font-weight:700;border-top:0;min-height:34px}.tbr .ad{cursor:pointer;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tbr .ad:hover{text-decoration:underline}.tbr .mv{display:flex;gap:2px}.tbr .ib{width:24px;height:22px}.tbr .tbn{border:0;background:transparent;font:inherit;font-weight:700;padding:2px 4px;width:100%;min-height:0;border-radius:4px}.tbr .tbn:focus{background:#fff}.tbr.pin .dd:after{content:' 📌';font-size:10px}.tbr .mo{display:none}
 @media(max-width:700px){.tbr{grid-template-columns:64px 1fr 72px 52px}.tbr .hm{display:none}.tbr .mo{display:block;font-weight:400;color:var(--ink3);font-size:11.5px}}
 .tbr:not(.th){min-height:0;padding:0 8px;line-height:1.2}.tbr:not(.th)>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbr .ib{width:20px;height:18px;min-height:0}.tbr .ib svg{width:14px;height:14px}.tbr .tbn{padding:0 4px;line-height:1.2}
-@media(max-width:700px){.tbr.th{min-height:26px;font-size:12px}.tbr:not(.th){font-size:12px;padding:0 4px;gap:4px;grid-template-columns:62px minmax(0,1fr) 64px 44px}.tbr .mo{display:inline;margin-inline-start:5px;font-size:11px}.tbr .ib{width:18px;height:17px}}
+@media(max-width:700px){.tbr.pin .dd:after{content:none}.tbr.pin .dd{color:var(--p);font-weight:700}.tbr .mv{gap:4px}.tbr .ib{width:24px!important;height:22px!important}.tbr.th{min-height:26px;font-size:12px}.tbr:not(.th){font-size:12px;padding:0 4px;gap:4px;grid-template-columns:72px minmax(0,1fr) 58px 46px}.tbr .mo{display:inline;margin-inline-start:5px;font-size:11px}.tbr .ib{width:18px;height:17px}}
 .doc .dh{margin:0 0 6px}.doc .dh p{margin:0 0 4px;min-height:1em}.doc .dh table{border-collapse:collapse;width:100%}.doc .dh td,.doc .dh th{border:1px solid #999;padding:2px 4px}
 .doc.isz-m .dph img{width:260px;height:195px}.doc.isz-l .dph img{width:100%;height:auto;max-height:520px;object-fit:contain}.doc.isz-n .dph img{border-radius:0}
 .ted{border:1px solid var(--line,#d9e2e5);border-radius:10px;padding:10px 12px;min-height:90px;max-height:420px;overflow:auto;background:#fff;line-height:1.5}.ted p{margin:0 0 4px}
-.sbr{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin:6px 0}.sbr input[type=text]{margin:0}
+.sbr{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin:6px 0}.sbr input[type=text]{margin:0;min-width:0}.sbr .chk{display:flex;align-items:center;gap:6px;white-space:nowrap;position:static;margin:0;padding:0}.sbr .chk input{position:static;margin:0;width:20px;height:20px;flex:none}
 .lhp{max-width:160px;border:1px solid #ddd;border-radius:6px;display:block;margin:6px 0}
 /* שורות נמוכות בטאבי הדוחות (בערך חצי מהגובה הקודם) */
 #list .trow:not(.th){padding:2px 8px;gap:8px;font-size:14px;line-height:1.25}
@@ -766,7 +766,7 @@ function bakCard(){const n=db.lastBak?Math.floor((Date.now()-new Date(db.lastBak
  ${isMgr()?`<p class="bl" style="margin-top:12px"><b>ייבוא מ-datanets</b><br>קובץ ייבוא מוסיף תבניות ודוחות שהועתקו מ-datanets. מה שיש עכשיו נשאר.</p><div class="bakb"><button class="btn sec" onclick="impUp()">ייבוא תבניות ודוחות מקובץ</button></div>`:''}</div>`}
 function bakNag(){if(!db.reports.length||!isMgr())return '';const n=db.lastBak?(Date.now()-new Date(db.lastBak))/864e5:99;return n>=7?`<button class="nag noprint" onclick="tab('set')">${db.lastBak?`הגיבוי האחרון לפני ${Math.floor(n)} ימים.`:'עוד לא עשית גיבוי לדוחות.'} <u>לגיבוי עכשיו</u></button>`:''}
 function usage(){try{navigator.storage.estimate().then(e=>{const u=$('usage');if(u&&e.usage)u.textContent=` · נפח בשימוש: ${(e.usage/1048576).toFixed(1)} MB`})}catch(e){}}
-let S={rt:'defects',tab:'reports',path:[],rid:null,q:'',tech:'',draft:null,pick:{c:'',s:''}};
+let S={tab:'reports',path:[],rid:null,q:'',tech:'',draft:null,pick:{c:'',s:''}};
 
 function defFields(){return [
  {id:'desc',label:'תיאור הנכס',type:'area',on:true},
@@ -779,11 +779,11 @@ function defFields(){return [
  {id:'edu',label:'השכלה',type:'area',on:true},
  {id:'exp',label:'נסיון',type:'area',on:true}]}
 if(!db.fields){db.fields=defFields();save()}
-S.rt='defects';
+S.rs='defects';
 function repoView(){
   const gseg=`<div class="seg rg"><button class="${S.rg==='5'?'':'on'}" onclick="S.rg='3';S.path=[];render()">מאגר 301 · דירות</button><button class="${S.rg==='5'?'on':''}" onclick="S.rg='5';S.path=[];render()">מאגר 501 · רכוש משותף</button></div>`;
-  const seg=(S.rt==='fields'?'':gseg)+`<div class="seg"><button class="${S.rt==='defects'?'on':''}" onclick="S.rt='defects';S.path=[];render()">מאגר הליקויים שלך</button><button class="${S.rt==='fields'?'on':''}" onclick="S.rt='fields';render()">רשימת השדות שלך</button></div>`;
-  return seg+(S.rt==='fields'?fieldsView():repoView0());
+  const seg=(S.rs==='fields'?'':gseg)+`<div class="seg"><button class="${S.rs==='defects'?'on':''}" onclick="S.rs='defects';S.path=[];render()">מאגר הליקויים שלך</button><button class="${S.rs==='fields'?'on':''}" onclick="S.rs='fields';render()">רשימת השדות שלך</button></div>`;
+  return seg+(S.rs==='fields'?fieldsView():repoView0());
 }
 function fieldsView(){
   return `<h2>רשימת השדות שלך</h2><p class="muted" style="margin-top:-6px">בחר אילו שדות יופיעו בדוח.</p>`+db.fields.map(f=>`<div class="row"><button class="ico" aria-label="שינוי שם" onclick="fRen('${f.id}')">${PEN}</button><div class="box fb"><span>${esc(f.label)}${f.internal?'<span class="itag">פנימי</span>':''}</span><input class="sw" type="checkbox" ${f.on?'checked':''} onchange="fTog('${f.id}',this.checked)"></div><button class="x" aria-label="מחיקה" onclick="fDel('${f.id}')">${XIC}</button></div>`).join('')+`<button class="btn" onclick="fAdd()">חדש</button>`;
@@ -1011,7 +1011,7 @@ const WEAK='סיסמה חזקה: לפחות 8 תווים, עם אות גדולה
 const pwOk=p=>p.length>=8&&p.length<=64&&/[a-z]/.test(p)&&/[A-Z]/.test(p)&&/[0-9]/.test(p);
 const apiErr=r=>r.s===0?'אין חיבור לשרת. נסו שוב כשיש אינטרנט.':r.j&&r.j.error==='weak'?WEAK:(r.j&&r.j.error)||'הפעולה נכשלה';
 async function usersLoad(){if(!SESS||!SESS.tok){S.uerr=SESS&&SESS.local?'local':'login';rr();return}
- const r=await apiCall('users');if(r.s===200){S.users=r.j.users;S.uerr='';lsSet('myreports_users',S.users)}else S.uerr=apiErr(r);if(S.tab==='users')rr()}
+ const r=await apiCall('users');if(r.s===200){S.users=r.j.users;S.uerr='';lsSet('myreports_users',S.users)}else S.uerr=apiErr(r);if(S.tab==='users'||S.tab==='tpl')rr()}
 function usersView(){if(!isMgr())return '';
  if(!S.users){S.users=lsGet('myreports_users',null);usersLoad()}
  const L=S.users||[],cnt=u=>db.reports.filter(r=>r.owner===u&&!r.demo).length;
@@ -1138,7 +1138,7 @@ async function genPdf(id){closeMenu();const r=db.reports.find(x=>x.id===id);if(!
  catch(e){toast('');if(confirm('לא הצלחתי ליצור את קובץ ה-PDF'+(e&&e.message==='load'?' (צריך חיבור לאינטרנט בפעם הראשונה)':'')+'.\n\nלפתוח את חלון ההדפסה במקום?'))sendPdf(id)}
  finally{PDFBUSY=false}}
 function closeMenu(){setTimeout(navSync,0);if(typeof VR!=='undefined'&&VR){try{VR.abort()}catch(e){}VR=null}const o=$('ov');if(o)o.remove()}
-function dupReport(id,ph=true){const r=db.reports.find(x=>x.id===id);const c=JSON.parse(JSON.stringify(r));c.id=uid();if(!ph)c.items.forEach(x=>{x.photos=[];x.xp={};x.vids=[]});c.address=(r.address||'')+' (עותק)';Object.assign(c,{owner:user(),tech:myName(),stage:'open',paid:false,sent:false,sentAt:'',master:false,demo:0});delete c.parent;delete c.visit;delete c.from;db.reports.push(c);save();closeMenu();paintList()}
+function dupReport(id,ph=true){const r=db.reports.find(x=>x.id===id);const c=JSON.parse(JSON.stringify(r));c.id=uid();if(!ph)c.items.forEach(x=>{x.photos=[];x.xp={};x.vids=[]});c.address=(r.address||'')+' (עותק)';Object.assign(c,{owner:user(),tech:myName(),stage:'open',paid:false,sent:false,sentAt:'',master:false,demo:0});delete c.parent;delete c.visit;delete c.from;db.reports.push(c);save();closeMenu();paintList();toast('נוצר עותק: '+c.address,3000)}
 function syDel(id){const r=db.reports.find(x=>x.id===id);if(r&&!r.demo&&SESS){SY.del=[...(SY.del||[]),id];sySave()}}
 function rmReport(id){if(!isMgr()||!confirm('למחוק את הדוח?'))return;syDel(id);db.reports=db.reports.filter(x=>x.id!==id);save();closeMenu();paintList()}
 function paintList(){const l=$('list');if(l)l.innerHTML=listHtml();else if($('tbl'))$('tbl').outerHTML=tbTable()}
@@ -1154,7 +1154,8 @@ function tbNote(id,v){const r=db.reports.find(x=>x.id===id);if(!r)return;r.tnote
 function tbView(){return `<div class="tbh noprint">${stageLegend()}<button type="button" class="mini" onclick="tbReset()">סדר רגיל</button></div>${tbTable()}`}
 function tbTable(){const L=tbList();if(!L.length)return `<div id="tbl">${empty('אין בדיקות עדיין','בדיקות חדשות יופיעו כאן.')}</div>`;
  return `<div id="tbl" class="tbt" role="table"><div class="tbr th" role="row"><span>תאריך בדיקה</span><span>כתובת</span><span class="hm">שם הלקוח</span><span>שם הבודק</span><span class="hm">הערות</span><span></span></div>${L.map((r,j)=>`<div class="tbr sg-${stageOf(r)}${typeof r.tbo==='number'?' pin':''}" role="row"><span class="dd">${esc(r.date)}</span><span class="ad" onclick="openReport('${r.id}')" title="פתיחת הדוח">${esc(r.address||'(ללא כתובת)')}<small class="mo">${esc(r.client||'')}</small></span><span class="hm">${esc(r.client||'')}</span><span>${esc(uName(okey(r))||r.tech||'')}</span><span class="hm"><input class="tbn" value="${esc(r.tnote||'')}" aria-label="הערה" onchange="tbNote('${r.id}',this.value)"></span><span class="mv"><button type="button" class="ib" aria-label="למעלה" onclick="tbMv('${r.id}',-1)" ${j?'':'disabled'}>${UPI}</button><button type="button" class="ib" aria-label="למטה" onclick="tbMv('${r.id}',1)" ${j<L.length-1?'':'disabled'}>${DNI}</button></span></div>`).join('')}</div>`}
-function newReport(){const r={id:uid(),owner:user(),grp:isMgr()?(S.rt==='5'?'5':'3'):myGrp(),stage:'open',address:'',client:'',email:'',date:today(),tech:myName(),items:[]};db.reports.push(r);save();openReport(r.id);openDlg('rep')}
+function dropBlank(){const id=S.newId;if(!id||id===S.rid)return;S.newId=null;const r=db.reports.find(x=>x.id===id);if(r&&!r.address&&!r.client&&!r.email&&!r.phone&&!r.items.length&&!r.parent){syDel(id);db.reports=db.reports.filter(x=>x.id!==id);save()}}
+function newReport(){const r={id:uid(),owner:user(),grp:isMgr()?(S.rt==='5'?'5':'3'):myGrp(),stage:'open',address:'',client:'',email:'',date:today(),tech:myName(),items:[]};db.reports.push(r);save();openReport(r.id);S.newId=r.id;openDlg('rep')}
 function openReport(id){S.inf=false;S.rid=id;S.prev=false;S.selm=false;S.sel=new Set();S.dlg=null;S.dx=null;render()}
 const R=()=>db.reports.find(r=>r.id===S.rid);
 function ru(k,v){R()[k]=v;save()}
@@ -1181,7 +1182,7 @@ function reportView(){
   const PRN=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>`;
   const MIC=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
   const CHK=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11l2 2 4-4"/></svg>`;
-  return `<div class="rv hasdoc${S.prev?' prev':''}${S.selm?' sm':''}"><h2 class="crumb"><a onclick="S.rid=null;render()" class="noprint">‹ לכל הדוחות</a></h2>
+  return `<div class="rv hasdoc${S.prev?' prev':''}${S.selm?' sm':''}">
   <div class="rhd noprint"><h1>${esc(r.address||'דוח ללא כתובת')}</h1><button type="button" class="edl" onclick="openDlg('rep')">${PEN}עריכת פרטי הדוח</button></div>
   <div class="racts noprint">${S.prev?`<button class="btn sec pvb" onclick="S.prev=false;render()">‹ חזרה לליקויים</button>`:`<button class="btn" id="addb" onclick="openIt(-1)">${IC.plus}הוספת ליקוי</button><button class="btn sec" id="vbtn" onclick="voiceAdd()">${MIC}<span>ליקוי בהקלטה</span></button>`}<button class="btn sec repset" id="setb" onclick="repMenu('${r.id}',this)">${GEAR}הגדרות</button></div>
   ${S.prev?'':`<div class="minis noprint"><button class="mini scanb" id="scanb" onclick="scanStart()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>סריקה</button>${r.items.length&&!S.selm?`<button class="mini" id="selb" onclick="selMode(true)">${AI.del}מחיקת סעיפים</button>${(()=>{const n=r.items.filter(x=>(x.inote||'').trim()).length;return n||S.inf?`<button class="mini${S.inf?' on':''}" id="infb" aria-pressed="${!!S.inf}" onclick="S.inf=!S.inf;render(true)">${S.inf?'כל הסעיפים':`הערות פנימיות (${n})`}</button>`:''})()}`:''}</div>`}
@@ -1198,10 +1199,12 @@ function dlgHtml(){const r=R();if(!r)return '';
    </div><div class="dlgf"><button class="btn" id="saverep" onclick="closeDlg()">שמירה וסגירה</button></div></div></div>`}
   if(S.dlg==='it'&&S.dx){const n=S.di<0;
    return `<div class="dlg full"><div class="dlgw" role="dialog" aria-modal="true" aria-label="הוספת או עריכת ליקוי"><div class="dlgh"><button type="button" class="dbk" aria-label="חזרה" onclick="goBack()">${BKI}</button><h3>${n?'הוספת ליקוי':`עריכת ליקוי ${S.di+1}`}</h3><button class="x" aria-label="סגירה" onclick="closeDlg()">${XIC}</button></div>${scanBarHtml()}<div class="dlgb" id="itd"><div class="inn">${itemCard(S.dx,-1)}</div></div>
-   <div class="dlgf">${S.scan?`<button class="btn" id="saveit" onclick="saveIt()">שמירה והבא</button><button class="btn sec" id="skipb" onclick="scanSkip()">דלג</button><button class="btn sec" onclick="scanEnd()">סיום סריקה</button>`:`<button class="btn" id="saveit" onclick="saveIt()">שמירת ליקוי</button><button class="btn sec" onclick="closeDlg()">ביטול</button>${n?'':`<button class="btn red" onclick="delIt()">מחיקה</button>`}`}</div></div></div>`}
+   <div class="dlgf">${S.scan?`<button class="btn" id="saveit" onclick="saveIt()">שמירה והבא</button><button class="btn sec" id="skipb" onclick="scanSkip()">דלג</button><button class="btn sec" onclick="scanEnd()">סיום סריקה</button>`:`<button class="btn" id="saveit" onclick="saveIt()">שמירת ליקוי</button><button class="btn sec" onclick="cancelIt()">ביטול</button>${n?'':`<button class="btn red" onclick="delIt()">מחיקה</button>`}`}</div></div></div>`}
   return ''}
 function openDlg(k){S.dlg=k;rr()}
-function closeDlg(){if(S.dlg==='it'&&S.dx&&S.di<0&&R()&&(S.dx.cat||plain(S.dx.desc||'')||plain(S.dx.loc||'')||allPh(S.dx).length||(S.dx.recA||[]).some(a=>plain(a)))){S.scan=null;saveIt();toast('הליקוי נוסף לדוח ✓',2500);return}S.scan=null;S.dlg=null;S.dx=null;rr()}
+const itNew=()=>S.dx&&S.di<0&&(S.dx.cat||plain(S.dx.desc||'')||plain(S.dx.loc||'')||allPh(S.dx).length||(S.dx.recA||[]).some(a=>plain(a))),itChg=()=>S.dx&&S.di>=0&&JSON.stringify(S.dx)!==S.dx0;
+function cancelIt(){if((itNew()||itChg())&&!confirm(S.di<0?'לבטל את הליקוי? מה שמילאתם לא יישמר.':'לבטל את השינויים בליקוי?'))return;S.scan=null;S.dlg=null;S.dx=null;rr()}
+function closeDlg(){if(S.dlg==='it'&&R()&&(itNew()||itChg())){const n=S.di<0;S.scan=null;saveIt();toast(n?'הליקוי נוסף לדוח ✓':'השינויים בליקוי נשמרו ✓',2500);return}S.scan=null;S.dlg=null;S.dx=null;rr()}
 function openIt(i){if(S.selm&&i>=0){selTog(i);return}S.di=i;S.dorig=i<0?'':JSON.stringify(R().items[i]);S.dx=itNorm(i<0?NI():JSON.parse(S.dorig));['qty','unit','cost'].forEach(k=>{if(typeof S.dx[k]==='number')S.dx[k]=String(S.dx[k])});S.dx0=JSON.stringify(S.dx);S.dlg='it';rr()}
 function saveIt(){const r=R();if(!r){S.dlg=null;S.dx=null;rr();return}if(S.di<0)r.items.push(S.dx);else r.items[S.di]=S.dx;save();S.dlg=null;S.dx=null;if(S.scan){scanGo();return}rr()}
 function delIt(){if(!confirm('למחוק את הליקוי מהדוח?'))return;S.scan=null;if(S.di>=0&&R())R().items.splice(S.di,1);save();S.dlg=null;S.dx=null;rr()}
@@ -1572,7 +1575,7 @@ function secCard(s,i,n){const sp=s.cov?'עמוד שער: השורות הראשו
  :s.h!=null&&s.h!==''?`${s.st?`<p class="sethint">${esc(STN[s.st]||'פרק מערכת')}${s.st==='findings'||s.st==='costTable'?' · הטקסט מופיע לפני התוכן שנוצר אוטומטית.':''}</p>`:''}<label>טקסט (כמו ב-datanets: מודגש, גדלים, יישור)</label><div class="ted" contenteditable="true" dir="rtl" oninput="su(${i},'h',sanT(this.innerHTML))">${sanT(s.h)}</div>`
  :`${s.st?`<p class="sethint">${esc(STN[s.st]||'פרק מערכת')}</p>`:''}${sp?`<p class="sethint">${sp}</p>`:''}<label>טקסט</label><textarea rows="${rows}" oninput="su(${i},'x',this.value)">${esc(s.x)}</textarea>`}</div>`}
 const STN={findings:'פרק מערכת: כאן נכנסים הממצאים (הליקויים) של הדוח',costTable:'פרק מערכת: טבלת עלויות',signature:'פרק מערכת: חתימה',propertyPics:'פרק מערכת: תמונות מבנה',appendixPics:'פרק מערכת: תמונות נספחים',NormalFindings:'פרק מערכת: טבלת ממצאים תקינים',ImproperFindings:'פרק מערכת: טבלת ממצאים לא תקינים',IntegrityOfFindings:'פרק מערכת: טבלת תקינות ממצאים'};
-function subEd(){const t=T(),c=t.cfg,L=subOf(c)||SUBK.map(([k,l])=>({k,l,on:k==='rec'?!!c.rec:k==='$cost'?!!c.prices:true}));
+function subEd(){if(!S.users&&SESS&&SESS.tok&&!S.ul){S.ul=1;usersLoad()}const t=T(),c=t.cfg,L=subOf(c)||SUBK.map(([k,l])=>({k,l,on:k==='rec'?!!c.rec:k==='$cost'?!!c.prices:true}));
  return `<h2>שדות הליקוי בדוח</h2><div class="card"><p class="sethint">הכותרת של כל שדה בדוח, הסדר שלו והאם הוא מוצג. לדוגמה: "ליקוי:" או "תיאור טענת הבודק:".</p>
  ${L.map((z,j)=>`<div class="sbr"><input type="text" value="${esc(z.l)}" aria-label="כותרת השדה" oninput="subSet(${j},'l',this.value)"><label class="chk"><span>מוצג</span><input type="checkbox" ${z.on?'checked':''} onchange="subSet(${j},'on',this.checked)"></label><span class="mv"><button class="ico" aria-label="למעלה" onclick="subMv(${j},-1)" ${j?'':'disabled'}>${UPI}</button><button class="ico" aria-label="למטה" onclick="subMv(${j},1)" ${j<L.length-1?'':'disabled'}>${DNI}</button></span></div>`).join('')}</div>`}
 function subInit(){const c=T().cfg;if(!subOf(c))c.sub=SUBK.map(([k,l])=>({k,l,on:k==='rec'?!!c.rec:k==='$cost'?!!c.prices:true}));return c.sub}
@@ -1591,7 +1594,7 @@ const tplsFor=r=>db.tpls.filter(t=>t.id===r.tpl||(!t.grp||t.grp===grpOf(r))&&(is
 function tplEdit(){const t=T();if(!t){S.tid=null;return tplView()}const c=t.cfg;
  const num=(k,l)=>`<div><label>${l}</label><input type="number" inputmode="decimal" value="${c[k]}" oninput="tc('${k}',parseFloat(this.value)||0)"></div>`;
  const chk=(k,l)=>`<label class="chk"><span>${l}</span><input type="checkbox" ${c[k]?'checked':''} onchange="tc('${k}',this.checked)"></label>`;
- return `<h2 class="crumb"><a onclick="S.tid=null;render()">‹ לכל התבניות</a></h2>
+ return `
  <div class="card"><label>שם התבנית</label><input value="${esc(t.name)}" oninput="T().name=this.value;save()"></div>
  <h2>הגדרות</h2><div class="card"><div class="g3">${num('vat','מע״מ %')}${num('sup','פיקוח הנדסי %')}${num('unx','בלתי צפוי %')}</div>
  ${chk('prices','הצגת מחירים')}${chk('sum','סיכום עלויות')}${chk('rec','תיקונים נדרשים')}
@@ -1751,7 +1754,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 24 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 25 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
@@ -1829,15 +1832,17 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const BKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 function atHome(){return !$('ov')&&!S.dlg&&!S.prev&&!S.draft&&!S.rid&&!S.tid&&!(S.path&&S.path.length)&&S.tab==='reports'}
 function goBack(){if($('tour'))return;
- if($('ov')){closeMenu();navSync();return}
+ if($('ov')){if(PE&&$('ov').classList.contains('ped')&&(PE.sh.length||PE.hist.length)&&!confirm('לצאת מעריכת התמונה בלי לשמור את הסימונים?'))return;if(PE&&$('ov').classList.contains('ped'))PE=null;closeMenu();navSync();return}
  if(S.dlg){closeDlg();navSync();return}
- if(S.prev)S.prev=false;else if(S.draft)S.draft=null;else if(S.tab==='tpl'&&S.tid)S.tid=null;else if(S.tab==='repo'&&S.path&&S.path.length)S.path=S.path.slice(0,-1);else if(S.rid)S.rid=null;else if(S.tab!=='reports'){tab('reports');return}
+ if(S.prev)S.prev=false;else if(S.tab==='tpl'&&S.tid)S.tid=null;else if(S.tab==='repo'&&S.path&&S.path.length){S.path=S.path.slice(0,-1);S.draft=null}else if(S.draft)S.draft=null;else if(S.rid)S.rid=null;else if(S.tab!=='reports'){tab('reports');return}
  render()}
 let NAVB=0;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov')&&!$('ov').classList.contains('ped'))closeMenu()});
 function navSync(){try{if(!user())return;const st=history.state&&history.state.mr;if(!atHome()&&!st)history.pushState({mr:1},'');else if(atHome()&&st){NAVB=1;history.back()}}catch(e){}}
 addEventListener('popstate',()=>{if(NAVB){NAVB=0;return}if(!user()||atHome()||$('tour'))return;goBack();if(!atHome())try{history.pushState({mr:1},'')}catch(e){}});
 const bkBar=()=>atHome()||!user()?'':`<button type="button" class="bkb noprint" onclick="goBack()">${BKI}חזרה</button>`;
 function render(quiet){
+  if(S.newId&&S.newId!==S.rid)dropBlank();
   document.body.classList.toggle('lo',!user());
   if(!user()){$('app').innerHTML=loginView();const dc=$('dlgc');if(dc)dc.innerHTML='';document.body.classList.remove('dlgo');window.scrollTo(0,0);return}
   if(!isMgr()&&S.tab!=='reports')S.tab='reports';
