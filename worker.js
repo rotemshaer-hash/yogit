@@ -8,7 +8,9 @@ import Anthropic from '@anthropic-ai/sdk';
 const SEED = [
   ['mivnim301','מנהל','mgr','94e30281f7899988696e6dc4e301ef6f','70ad6fea772701b073948b1dac1b3d3eff25f639894001b969bc75bcfc8e007e'],
   ['mivnim302','טכנאי 302','tech','fed2e87c33c6b0a110ba9523469acaee','58806da75b5a2e9c6d2d5cd9213fd942c01cb8cdb6b51c604335ea6bc1db0f46'],
-  ['mivnim303','טכנאי 303','tech','91f9fd63b1a27c27e7842de1b4a417b6','5d68e84d14d0047058007706b75688293acc74bc095b49c769f2d4fab6be2ccd']
+  ['mivnim303','טכנאי 303','tech','91f9fd63b1a27c27e7842de1b4a417b6','5d68e84d14d0047058007706b75688293acc74bc095b49c769f2d4fab6be2ccd'],
+  ['mivnim502','טכנאי 502','tech','be5f9bb32ec1b018f15212c4048840c8','c65d998124671c6701e49b6090e7fda8d1bdcc8dc1e3d3fb22454178adeeb7ea'],
+  ['mivnim503','טכנאי 503','tech','16bbb28fc43a3828411ddffd3812e5af','360971c3840b4bc350c5184e082090b3c75164c031d173af8983391873910d46']
 ];
 const ITER = 100000, DAY = 864e5, SESSION_DAYS = 30;
 const enc = new TextEncoder();
@@ -33,7 +35,7 @@ desc – תיאור הליקוי: משפט או שניים, קצר, עובדתי
 rec – התיקון הנדרש: משפט או שניים, פעולה ברורה לביצוע ("יש לפרק… ולהתקין מחדש…").
 cost – הערכת עלות התיקון בשקלים, מספר שלם, לפי מחירי שוק סבירים בישראל לעבודה כולל חומרים. 0 אם אי אפשר להעריך.
 אם הבודק כתב טקסט – שמור על העובדות שלו ושפר רק את הניסוח. אל תמציא מספרי תקנים.`;
-const UOK = /^mivnim[0-9]{3}$/, IDOK = /^[A-Za-z0-9_-]{1,60}$/, SHARED = ['repo', 'tpls', 'fields', 'chips'];
+const UOK = /^mivnim[0-9]{3}$/, IDOK = /^[A-Za-z0-9_-]{1,60}$/, SHARED = ['repo', 'repo5', 'tpls', 'fields', 'chips', 'locs'];
 const strong = p => typeof p === 'string' && p.length >= 8 && p.length <= 64 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /[0-9]/.test(p);
 
 let ready = false;
@@ -49,8 +51,8 @@ async function init(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY,data TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS conf(k TEXT PRIMARY KEY,v TEXT,upd INTEGER)')
   ]);
-  const n = await db.prepare('SELECT COUNT(*) n FROM users').first('n');
-  if (!n) await db.batch(SEED.map(([u, name, role, salt, hash]) => db.prepare('INSERT INTO users(u,name,role,salt,hash,hist,active,created) VALUES(?,?,?,?,?,0,1,?)').bind(u, name, role, salt, hash, Date.now())));
+  // seed users that are missing (new ones are added to an existing database too; existing users are never changed)
+  await db.batch(SEED.map(([u, name, role, salt, hash]) => db.prepare('INSERT OR IGNORE INTO users(u,name,role,salt,hash,hist,active,created) VALUES(?,?,?,?,?,0,1,?)').bind(u, name, role, salt, hash, Date.now())));
   ready = true;
 }
 // keys: what the manager saved in the app comes first, then the Cloudflare settings
@@ -213,6 +215,35 @@ async function api(req, env, path) {
     const txt = r.content.filter(c => c.type === 'text').map(c => c.text).join('');
     let o; try { o = JSON.parse(txt) } catch (e) { return ERR('תשובת ה-AI לא הובנה. נסו שוב.', 502) }
     return J({ desc: String(o.desc || '').slice(0, 2000), rec: String(o.rec || '').slice(0, 2000), cost: Math.max(0, Math.round(Number(o.cost) || 0)) });
+  }
+
+  // photo check for the scan button: which photos are sideways or upside down (clockwise degrees to straighten)
+  if (path === 'ai/rot' && M === 'POST') {
+    const K = await keys(db, env); if (!K.ai) return ERR('ai_off', 503);
+    const day = Math.floor(Date.now() / DAY);
+    const used = await db.prepare('SELECT n FROM ai WHERE u=? AND day=?').bind(me.u, day).first('n') || 0;
+    if (used >= AI_DAILY) return ERR('הגעתם למכסת ה-AI היומית. נסו שוב מחר.', 429);
+    let b; try { b = await body(req, 6e6) } catch (e) { return ERR('too large', 413) }
+    const imgs = (Array.isArray(b.imgs) ? b.imgs : []).slice(0, 8)
+      .map(u => { const m = /^data:(image\/(?:png|jpeg|webp));base64,/.exec(String(u)); const d = m && String(u).slice(m[0].length); return m && b64ok(d, 100, 1.5e6) ? { type: 'image', source: { type: 'base64', media_type: m[1], data: d } } : null });
+    const ok = imgs.filter(Boolean);
+    if (!ok.length) return J({ rot: imgs.map(() => 0) });
+    await db.prepare('INSERT INTO ai(u,day,n) VALUES(?,?,1) ON CONFLICT(u,day) DO UPDATE SET n=n+1').bind(me.u, day).run();
+    const content = [];
+    ok.forEach((im, i) => { content.push({ type: 'text', text: 'תמונה ' + (i + 1) + ':' }, im) });
+    content.push({ type: 'text', text: 'For each photo, in order, how many degrees clockwise must it be rotated so that it is upright (floor at the bottom, text readable)? Answer 0 if it is already upright or if you cannot tell.' });
+    let r;
+    try {
+      r = await aiClient(env, K.ai).messages.create({ model: 'claude-opus-5-5', max_tokens: 2000,
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: { type: 'object', properties: { rot: { type: 'array', items: { type: 'integer', enum: [0, 90, 180, 270] } } }, required: ['rot'], additionalProperties: false } } },
+        messages: [{ role: 'user', content }] });
+    } catch (e) {
+      if (e instanceof Anthropic.AuthenticationError) return ERR('מפתח ה-AI לא תקין. המנהל צריך להחליף אותו בהגדרות ← חיבורים.', 502);
+      return ERR('בדיקת התמונות לא הצליחה כרגע.', 502);
+    }
+    let o; try { o = JSON.parse(r.content.filter(c => c.type === 'text').map(c => c.text).join('')) } catch (e) { o = {} }
+    const got = Array.isArray(o.rot) ? o.rot : []; let k = 0;
+    return J({ rot: imgs.map(im => im ? ([90, 180, 270].includes(got[k++]) ? got[k - 1] : 0) : 0) });
   }
 
   // email a report PDF to the client (any signed-in user)

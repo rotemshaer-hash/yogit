@@ -8,7 +8,7 @@
   "name": "myreports",
   "main": "worker.js",
   "compatibility_date": "2025-09-01",
-  "build": { "command": "rm -rf dist && mkdir -p dist && cp -r index.html sw.js vendor training dist/" },
+  "build": { "command": "rm -rf dist && mkdir -p dist && cp -r index.html sw.js vendor training rimg dist/" },
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   "d1_databases": [{ "binding": "DB", "database_name": "myreports-db" }]
 }
