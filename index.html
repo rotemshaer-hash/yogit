@@ -566,6 +566,18 @@ header b{letter-spacing:.2px}
 .ted{border:1px solid var(--line,#d9e2e5);border-radius:10px;padding:10px 12px;min-height:90px;max-height:420px;overflow:auto;background:#fff;line-height:1.5}.ted p{margin:0 0 4px}
 .sbr{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin:6px 0}.sbr input[type=text]{margin:0}
 .lhp{max-width:160px;border:1px solid #ddd;border-radius:6px;display:block;margin:6px 0}
+/* שורות נמוכות בטאבי הדוחות (בערך חצי מהגובה הקודם) */
+#list .trow:not(.th){padding:2px 8px;gap:8px;font-size:14px;line-height:1.25}
+#list .trow:not(.th) .hm small{display:none}
+#list .trow:not(.th) .ico{min-height:0}
+#list .trow:not(.th) .ico.st{width:28px;height:28px}#list .trow:not(.th) .ico.st svg{width:18px;height:18px}
+#list .trow:not(.th) .kb{width:28px;height:28px;min-height:0}
+@media(max-width:760px){#list .trow:not(.th){grid-template-columns:minmax(0,1fr) auto;row-gap:0;column-gap:6px}
+#list .trow:not(.th)>.ad{grid-column:1;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list .trow:not(.th)>.dd:not(.hm){grid-column:1;grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list .trow:not(.th) small.mo{display:inline!important;margin-inline-start:6px}
+#list .trow:not(.th)>.stt{grid-column:2;grid-row:1/span 2}
+#list .trow:not(.th){padding:2px 4px;font-size:13px;line-height:1.2}#list .trow:not(.th) small{font-size:11.5px}#list .trow:not(.th) .ico.st{width:26px;height:30px}#list .trow:not(.th) .ico.st svg{width:17px;height:17px}}
 </style>
 </head>
 <body>
