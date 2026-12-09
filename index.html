@@ -561,6 +561,8 @@ header b{letter-spacing:.2px}
 .tbh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
 .tbt{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surf);font-size:13px}.tbr{display:grid;grid-template-columns:84px 2.2fr 1.2fr 1fr 1.4fr 56px;align-items:center;gap:8px;padding:2px 10px;min-height:30px;border-top:1px solid var(--line)}.tbr.th{background:#0ea5e9;color:#fff;font-weight:700;border-top:0;min-height:34px}.tbr .ad{cursor:pointer;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tbr .ad:hover{text-decoration:underline}.tbr .mv{display:flex;gap:2px}.tbr .ib{width:24px;height:22px}.tbr .tbn{border:0;background:transparent;font:inherit;font-weight:700;padding:2px 4px;width:100%;min-height:0;border-radius:4px}.tbr .tbn:focus{background:#fff}.tbr.pin .dd:after{content:' 📌';font-size:10px}.tbr .mo{display:none}
 @media(max-width:700px){.tbr{grid-template-columns:64px 1fr 72px 52px}.tbr .hm{display:none}.tbr .mo{display:block;font-weight:400;color:var(--ink3);font-size:11.5px}}
+.tbr:not(.th){min-height:0;padding:0 8px;line-height:1.2}.tbr:not(.th)>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbr .ib{width:20px;height:18px;min-height:0}.tbr .ib svg{width:14px;height:14px}.tbr .tbn{padding:0 4px;line-height:1.2}
+@media(max-width:700px){.tbr.th{min-height:26px;font-size:12px}.tbr:not(.th){font-size:12px;padding:0 4px;gap:4px;grid-template-columns:62px minmax(0,1fr) 64px 44px}.tbr .mo{display:inline;margin-inline-start:5px;font-size:11px}.tbr .ib{width:18px;height:17px}}
 .doc .dh{margin:0 0 6px}.doc .dh p{margin:0 0 4px;min-height:1em}.doc .dh table{border-collapse:collapse;width:100%}.doc .dh td,.doc .dh th{border:1px solid #999;padding:2px 4px}
 .doc.isz-m .dph img{width:260px;height:195px}.doc.isz-l .dph img{width:100%;height:auto;max-height:520px;object-fit:contain}.doc.isz-n .dph img{border-radius:0}
 .ted{border:1px solid var(--line,#d9e2e5);border-radius:10px;padding:10px 12px;min-height:90px;max-height:420px;overflow:auto;background:#fff;line-height:1.5}.ted p{margin:0 0 4px}
@@ -1746,7 +1748,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 22 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 23 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
@@ -1786,23 +1788,23 @@ function syDirty(){if(!SESS)return false;if((SY.del||[]).length)return true;retu
 SYNC_ON=true;
 function syncSoon(ms=4000){if(!SESS||!SESS.tok)return;clearTimeout(SYT);SYT=setTimeout(syncNow,ms)}
 async function syncNow(){if(SYB||!SESS||!SESS.tok||!navigator.onLine){syncBadge();return}SYB=true;syncBadge();
- try{if(SY.u!==SESS.u)SY={u:SESS.u,since:0,h:{},sh:{},del:[]};SY.h=SY.h||{};SY.sh=SY.sh||{};
+ try{if(SY.u!==SESS.u)SY={u:SESS.u,since:0,h:{},sh:{},sv:{},del:[]};SY.h=SY.h||{};SY.sh=SY.sh||{};SY.sv=SY.sv||{};
   const out=[],sent={},ph=new Set(),shared={},shs={},first=!SY.since;
   db.reports.forEach(r=>{if(!syMine(r))return;if(!r.owner)r.owner=SESS.u;const j=repJ(r),h=fnv(j);if(SY.h[r.id]!==h){r.upd=Date.now();out.push(r);sent[r.id]=h;phIds(j,ph)}});
   // מכשיר חדש של המנהל: קודם מקבלים מהשרת את המאגר והתבניות, ולא דורסים אותם בברירת המחדל של המכשיר
   if(isMgr()&&!first)SHK.forEach(k=>{if(db[k]===undefined)return;const j=JSON.stringify(db[k]),h=fnv(j);if(SY.sh[k]!==h){shared[k]=db[k];shs[k]=h;phIds(j,ph)}});
   const del=[...(SY.del||[])];
-  const r=await apiCall('sync',{method:'POST',body:{since:SY.since||0,reports:out,del,shared,ph:[...ph]},ms:90000});
+  const r=await apiCall('sync',{method:'POST',body:{since:SY.since||0,reports:out,del,shared,sv:Object.fromEntries(Object.keys(shared).map(k=>[k,SY.sv[k]||0])),ph:[...ph]},ms:90000});
   if(r.s===401){SESS.tok=null;sessSave();SY.err='login';return}
   if(r.s!==200){SY.err='net';return}
-  const j=r.j;Object.assign(SY.h,sent);Object.assign(SY.sh,shs);SY.del=(SY.del||[]).filter(id=>!del.includes(id));
+  const j=r.j,rej=j.rej||[];rej.forEach(k=>delete shs[k]);Object.assign(SY.h,sent);Object.assign(SY.sh,shs);Object.assign(SY.sv,j.sv||{});SY.del=(SY.del||[]).filter(id=>!del.includes(id));
   for(const id of j.need||[]){const u=PH[id];if(u&&/^data:image\/(png|jpe?g|webp|gif);base64,/.test(u))await apiCall('ph/'+id,{method:'PUT',raw:u,ms:60000})}
   let ch=false;const busy=S.dlg&&S.rid;
   for(const x of j.reports||[]){if(!x||!x.id||(busy&&x.id===S.rid))continue;const i=db.reports.findIndex(z=>z.id===x.id),loc=i>=0?db.reports[i]:null;
    if(loc&&fnv(repJ(loc))!==(sent[x.id]||SY.h[x.id]))continue;
    if(i>=0)db.reports[i]=x;else db.reports.push(x);SY.h[x.id]=fnv(repJ(x));ch=true}
   for(const id of j.del||[]){const i=db.reports.findIndex(z=>z.id===id);if(i>=0&&!(busy&&id===S.rid)){db.reports.splice(i,1);ch=true;if(S.rid===id)S.rid=null}delete SY.h[id]}
-  for(const [k,v] of Object.entries(j.shared||{})){if(!SHK.includes(k)||v==null)continue;const h=fnv(JSON.stringify(v));if(isMgr()&&!first&&db[k]!==undefined&&fnv(JSON.stringify(db[k]))!==(shs[k]||SY.sh[k]))continue;db[k]=v;SY.sh[k]=h;ch=true}
+  for(const [k,v] of Object.entries(j.shared||{})){if(!SHK.includes(k)||v==null)continue;const h=fnv(JSON.stringify(v));if(isMgr()&&!first&&!rej.includes(k)&&db[k]!==undefined&&fnv(JSON.stringify(db[k]))!==(shs[k]||SY.sh[k]))continue;db[k]=v;SY.sh[k]=h;ch=true}
   if(j.feat)lsSet('myreports_feat',j.feat);
   if(j.user){SESS.name=j.user.name;SESS.role=j.user.role;SESS.hist=j.user.hist;sessSave()}
   SY.since=j.now;SY.at=Date.now();SY.err='';

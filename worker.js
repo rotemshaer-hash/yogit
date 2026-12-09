@@ -149,8 +149,12 @@ async function api(req, env, path) {
       ops.push(mgr ? db.prepare('UPDATE reports SET deleted=1,data=NULL,srv=? WHERE id=?').bind(now, id)
         : db.prepare('UPDATE reports SET deleted=1,data=NULL,srv=? WHERE id=? AND owner=?').bind(now, id, me.u));
     }
+    // shared data: a device may only replace the version it last received (sv), so an old device cannot overwrite newer work
+    const rej = [], sv = {}, bsv = b.sv && typeof b.sv === 'object' ? b.sv : {};
     if (mgr && b.shared && typeof b.shared === 'object') for (const k of SHARED) if (b.shared[k] !== undefined) {
-      const s = JSON.stringify(b.shared[k]); if (s.length < 1.9e6) ops.push(db.prepare('INSERT INTO shared(k,data,srv) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET data=excluded.data,srv=excluded.srv').bind(k, s, now));
+      const cur = await db.prepare('SELECT srv FROM shared WHERE k=?').bind(k).first('srv');
+      if (cur && Number(bsv[k]) !== cur) { rej.push(k); continue }
+      const s = JSON.stringify(b.shared[k]); if (s.length < 1.9e6) { ops.push(db.prepare('INSERT INTO shared(k,data,srv) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET data=excluded.data,srv=excluded.srv').bind(k, s, now)); sv[k] = now }
     }
     for (let i = 0; i < ops.length; i += 50) await db.batch(ops.slice(i, i + 50));
     // changes for the device
@@ -163,7 +167,8 @@ async function api(req, env, path) {
     // a technician with a history limit: reports that are now too old leave the device
     if (!mgr && me.hist) { const old = (await db.prepare('SELECT id FROM reports WHERE owner=? AND created<? AND deleted=0').bind(me.u, from).all()).results; old.forEach(r => del.push(r.id)) }
     const shared = {};
-    for (const r of (await db.prepare('SELECT k,data FROM shared WHERE srv>?').bind(since).all()).results) shared[r.k] = JSON.parse(r.data);
+    for (const r of (await db.prepare('SELECT k,data,srv FROM shared WHERE srv>?').bind(since).all()).results) { shared[r.k] = JSON.parse(r.data); sv[r.k] = r.srv }
+    for (const k of rej) if (!shared[k]) { const r = await db.prepare('SELECT data,srv FROM shared WHERE k=?').bind(k).first(); if (r) { shared[k] = JSON.parse(r.data); sv[k] = r.srv } }
     // photos the server does not have yet
     const want = (Array.isArray(b.ph) ? b.ph : []).filter(id => IDOK.test(id || '')).slice(0, 2000), need = [];
     for (let i = 0; i < want.length; i += 90) {
@@ -171,7 +176,7 @@ async function api(req, env, path) {
       const have = new Set((await db.prepare(`SELECT id FROM photos WHERE id IN (${part.map(() => '?').join(',')})`).bind(...part).all()).results.map(r => r.id));
       part.forEach(id => { if (!have.has(id)) need.push(id) });
     }
-    return J({ now, reports, del, shared, need, user: pub(me), feat: feat(await keys(db, env)) });
+    return J({ now, reports, del, shared, sv, rej, need, user: pub(me), feat: feat(await keys(db, env)) });
   }
 
   let m;
