@@ -1787,9 +1787,10 @@ SYNC_ON=true;
 function syncSoon(ms=4000){if(!SESS||!SESS.tok)return;clearTimeout(SYT);SYT=setTimeout(syncNow,ms)}
 async function syncNow(){if(SYB||!SESS||!SESS.tok||!navigator.onLine){syncBadge();return}SYB=true;syncBadge();
  try{if(SY.u!==SESS.u)SY={u:SESS.u,since:0,h:{},sh:{},del:[]};SY.h=SY.h||{};SY.sh=SY.sh||{};
-  const out=[],sent={},ph=new Set(),shared={},shs={};
+  const out=[],sent={},ph=new Set(),shared={},shs={},first=!SY.since;
   db.reports.forEach(r=>{if(!syMine(r))return;if(!r.owner)r.owner=SESS.u;const j=repJ(r),h=fnv(j);if(SY.h[r.id]!==h){r.upd=Date.now();out.push(r);sent[r.id]=h;phIds(j,ph)}});
-  if(isMgr())SHK.forEach(k=>{if(db[k]===undefined)return;const j=JSON.stringify(db[k]),h=fnv(j);if(SY.sh[k]!==h){shared[k]=db[k];shs[k]=h;phIds(j,ph)}});
+  // מכשיר חדש של המנהל: קודם מקבלים מהשרת את המאגר והתבניות, ולא דורסים אותם בברירת המחדל של המכשיר
+  if(isMgr()&&!first)SHK.forEach(k=>{if(db[k]===undefined)return;const j=JSON.stringify(db[k]),h=fnv(j);if(SY.sh[k]!==h){shared[k]=db[k];shs[k]=h;phIds(j,ph)}});
   const del=[...(SY.del||[])];
   const r=await apiCall('sync',{method:'POST',body:{since:SY.since||0,reports:out,del,shared,ph:[...ph]},ms:90000});
   if(r.s===401){SESS.tok=null;sessSave();SY.err='login';return}
@@ -1801,7 +1802,7 @@ async function syncNow(){if(SYB||!SESS||!SESS.tok||!navigator.onLine){syncBadge(
    if(loc&&fnv(repJ(loc))!==(sent[x.id]||SY.h[x.id]))continue;
    if(i>=0)db.reports[i]=x;else db.reports.push(x);SY.h[x.id]=fnv(repJ(x));ch=true}
   for(const id of j.del||[]){const i=db.reports.findIndex(z=>z.id===id);if(i>=0&&!(busy&&id===S.rid)){db.reports.splice(i,1);ch=true;if(S.rid===id)S.rid=null}delete SY.h[id]}
-  for(const [k,v] of Object.entries(j.shared||{})){if(!SHK.includes(k)||v==null)continue;const h=fnv(JSON.stringify(v));if(isMgr()&&db[k]!==undefined&&fnv(JSON.stringify(db[k]))!==(shs[k]||SY.sh[k]))continue;db[k]=v;SY.sh[k]=h;ch=true}
+  for(const [k,v] of Object.entries(j.shared||{})){if(!SHK.includes(k)||v==null)continue;const h=fnv(JSON.stringify(v));if(isMgr()&&!first&&db[k]!==undefined&&fnv(JSON.stringify(db[k]))!==(shs[k]||SY.sh[k]))continue;db[k]=v;SY.sh[k]=h;ch=true}
   if(j.feat)lsSet('myreports_feat',j.feat);
   if(j.user){SESS.name=j.user.name;SESS.role=j.user.role;SESS.hist=j.user.hist;sessSave()}
   SY.since=j.now;SY.at=Date.now();SY.err='';
