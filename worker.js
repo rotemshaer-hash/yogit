@@ -53,6 +53,14 @@ async function init(db) {
   ]);
   // seed users that are missing (new ones are added to an existing database too; existing users are never changed)
   await db.batch(SEED.map(([u, name, role, salt, hash]) => db.prepare('INSERT OR IGNORE INTO users(u,name,role,salt,hash,hist,active,created) VALUES(?,?,?,?,?,0,1,?)').bind(u, name, role, salt, hash, Date.now())));
+  // one time (owner's request, Dec 2026): put mivnim301/302/303 back on the agreed passwords and roles, and clear lockouts
+  if (!(await db.prepare("SELECT v FROM conf WHERE k='_pwreset1'").first('v'))) {
+    const R = SEED.filter(s => /^mivnim30[123]$/.test(s[0]));
+    await db.batch([
+      ...R.map(([u, , role, salt, hash]) => db.prepare('UPDATE users SET role=?,salt=?,hash=?,active=1,fails=0,lock=0 WHERE u=?').bind(role, salt, hash, u)),
+      ...R.map(([u]) => db.prepare('DELETE FROM sessions WHERE u=?').bind(u)),
+      db.prepare("INSERT OR REPLACE INTO conf(k,v,upd) VALUES('_pwreset1','1',?)").bind(Date.now())]);
+  }
   ready = true;
 }
 // keys: what the manager saved in the app comes first, then the Cloudflare settings
