@@ -1402,7 +1402,8 @@ function sanT(h){const t=document.createElement('template');t.innerHTML=String(h
   if(/^\d{1,2}$/.test(v.cs||''))c.setAttribute('colspan',v.cs);if(/^\d{1,2}$/.test(v.rs||''))c.setAttribute('rowspan',v.rs)})})(t.content);
  return t.innerHTML}
 const h2t=h=>{const d=document.createElement('div');d.innerHTML=sanT(String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|h\d|tr)>/gi,'$&\n'));return d.textContent.replace(/\u00a0/g,' ').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()};
-function fillPhH(h,r){return String(h||'').replace(/\{\s*שם_לקוח\s*\}/g,esc(r.client||'')).replace(/\{\s*כתובת_הנכס\s*\}/g,esc(r.address||'')).replace(/\{\s*תאריך_יצירה\s*\}/g,esc(r.date||''))}
+const PHG=n=>new RegExp('\\{(?:\\s|&nbsp;|<[^>]*>)*'+n+'(?:\\s|&nbsp;|<[^>]*>)*\\}','g');
+function fillPhH(h,r){return String(h||'').replace(PHG('שם_לקוח'),esc(r.client||'')).replace(PHG('כתובת_הנכס'),esc(r.address||'')).replace(PHG('תאריך_יצירה'),esc(r.date||''))}
 // שדות הליקוי בדוח: כותרת, סדר והצגה לפי התבנית (כמו "כותרות שדות" ב-datanets)
 const SUBK=[['desc','ליקוי: '],['rec','תיקונים נדרשים: '],['$cost','עלות: '],['quote','ציטטא: '],['spec','מפרטים: '],['note','הערות: '],['loc','מיקום: '],['photos','תמונות']];
 const subOf=c=>Array.isArray(c&&c.sub)&&c.sub.length?c.sub:null;
@@ -1820,7 +1821,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 29 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 30 · 06.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
