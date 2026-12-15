@@ -1020,9 +1020,9 @@ const TOURS={
   {t:'בסוף לוחצים שמירה. זהו, הליקוי בדוח. בהצלחה בשטח!',sel:'#saveit',go:tourItem}],
  mgr:[
   {t:'שלום! זו הדרכה על myreports למנהל.',go:tourHome},
-  {t:'למעלה יש ארבעה טאבים: מעקב מציג את כל הדוחות. שלוש מאות ואחת מציג את דוחות הדירות. חמש מאות ואחת את דוחות הרכוש המשותף. ומעקב בדיקות מציג טבלה מרוכזת.',sel:'.tabs',go:()=>{tourHome();rtSet('trk')}},
+  {t:'למעלה יש שלושה טאבים: מעקב מציג טבלה מרוכזת של כל הדוחות. שלוש מאות ואחת מציג את דוחות הדירות. חמש מאות ואחת את דוחות הרכוש המשותף.',sel:'.tabs',go:()=>{tourHome();rtSet('trk')}},
   {t:'צבע השורה מראה את מצב הדוח: אדום פתוח, ירוק הושלם, צהוב נבדק, לבן נשלח. בתפריט שלוש הנקודות משנים מצב, שולחים ללקוח, ופותחים דוח חוזר.',sel:'#list',go:()=>{tourHome();rtSet('trk')}},
-  {t:'בטאב מעקב בדיקות כל הדוחות בשורות נמוכות: תאריך, כתובת, לקוח, בודק והערות. הפתוחים ראשונים והנשלחים אחרונים, ואפשר להזיז שורות למעלה ולמטה. לחיצה על פתוח, הושלם, נבדק או נשלח מעלה את הבדיקות האלה לראש הטבלה.',sel:'#tbl',go:()=>{tourHome();rtSet('tb')}},
+  {t:'בטאב מעקב כל הדוחות בשורות נמוכות: תאריך, כתובת, לקוח, בודק והערות. הפתוחים ראשונים והנשלחים אחרונים, ואפשר להזיז שורות למעלה ולמטה. לחיצה על פתוח, הושלם, נבדק או נשלח מעלה את הבדיקות האלה לראש הטבלה.',sel:'#tbl',go:()=>{tourHome();rtSet('tb')}},
   {t:'במסך המשתמשים מוסיפים טכנאים ומסירים אותם, משנים שם וסיסמה, וקובעים כמה ימים אחורה כל טכנאי רואה את הדוחות שלו.',sel:'#n-users',go:()=>tab('users')},
   {t:'במאגר הליקויים בוחרים מאגר שלוש מאות ואחת לדירות, או מאגר חמש מאות ואחת לרכוש משותף.',sel:'.seg.rg',go:()=>tab('repo')},
   {t:'בחצים מזיזים פרקים למעלה ולמטה. זה גם הסדר של הפרקים בדוח. בכפתור האנשים קובעים איזה טכנאי רואה כל פרק.',sel:'.row',go:()=>tab('repo')},
@@ -1094,7 +1094,7 @@ function uReports(u){S.tab='reports';S.rid=null;S.rt=u.startsWith('mivnim5')?'5'
 /* ---------- טבים ברשימת הדוחות: מעקב, 301, 501 (מנהל). טכנאי רואה רק את הדוחות שלו ---------- */
 const okey=r=>r.owner||(r.tech?'t:'+r.tech:'');
 const uName=k=>{const u=(S.users||lsGet('myreports_users',[])).find(x=>x.u===k);if(u)return u.name;const r=db.reports.filter(x=>okey(x)===k).pop();return k.startsWith('t:')?k.slice(2):(r&&r.tech)||k};
-const RTABS=()=>isMgr()?[['tb','מעקב בדיקות'],['3','301'],['5','501']]:[['mine','הדוחות שלי']];
+const RTABS=()=>isMgr()?[['tb','מעקב'],['3','301'],['5','501']]:[['mine','הדוחות שלי']];
 const curRT=()=>{const L=RTABS();return L.some(x=>x[0]===S.rt)?S.rt:L[0][0]};
 /* 3xx = דירות, 5xx = רכוש משותף. לכל קבוצה מאגר ליקויים משלה */
 const grpOf=r=>r&&(r.grp==='5'||r.grp==='3')?r.grp:/^mivnim5/.test((r&&r.owner)||'')?'5':'3';
@@ -1218,7 +1218,7 @@ function dupReport(id,ph=true){const r=db.reports.find(x=>x.id===id);const c=JSO
 function syDel(id){const r=db.reports.find(x=>x.id===id);if(r&&!r.demo&&SESS){SY.del=[...(SY.del||[]),id];sySave()}}
 function rmReport(id){if(!isMgr()||!confirm('למחוק את הדוח?'))return;syDel(id);db.reports=db.reports.filter(x=>x.id!==id);save();closeMenu();paintList()}
 function paintList(){const l=$('list');if(l)l.innerHTML=listHtml();else if($('tbl'))$('tbl').outerHTML=tbTable()}
-/* מעקב בדיקות: כל הבדיקות של 301 ו-501 בשורות נמוכות. פתוח ראשון, נשלח אחרון. אפשר להזיז שורה ידנית */
+/* מעקב: כל הבדיקות של 301 ו-501 בשורות נמוכות. פתוח ראשון, נשלח אחרון. אפשר להזיז שורה ידנית */
 const SGI={open:0,done:1,chk:2,sent:3};
 const dts=d=>{const m=/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/.exec(d||'');if(!m)return 0;const y=+m[3]<100?2000+ +m[3]:+m[3];return Date.UTC(y,m[2]-1,+m[1])};
 const tbKey=r=>typeof r.tbo==='number'?r.tbo:SGI[stageOf(r)]*1e14+dts(r.date)/10+(r.id.charCodeAt(0)%10)/100;
@@ -1886,7 +1886,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 35 · 15.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 36 · 15.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
