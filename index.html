@@ -1230,11 +1230,11 @@ function toast(m,ms){let t=$('toast');if(!m){if(t)t.remove();return}if(!t){t=doc
 async function pdfPrev(id){closeMenu();const r=db.reports.find(x=>x.id===id);if(!r||PDFBUSY)return;PDFBUSY=true;
  const o=document.createElement('div');o.className='ov pvw';o.id='ov';o.innerHTML=`<div class="pvh"><button type="button" class="btn sec" onclick="closeMenu()">${BKI}סגירה</button><b>תצוגה מקדימה של ה-PDF</b><span id="pvs" class="pvs">מכין…</span><button type="button" class="btn" id="pvd" disabled onclick="closeMenu();genPdf('${id}')">הורדת PDF</button></div><div class="pvb" id="pvb"></div>`;
  document.body.appendChild(o);setTimeout(navSync,0);const pv=[];
- try{await makePdf(r,(i,n)=>{const e=$('pvs');if(e)e.textContent=`עמוד ${i} מתוך ${n}…`},pv);const b=$('pvb');if(!b)return;b.innerHTML=pv.map((u,i)=>`<div class="pvp"><img src="${u}" alt="עמוד ${i+1}"><small>עמוד ${i+1} מתוך ${pv.length}</small></div>`).join('');$('pvs').textContent=pv.length+' עמודים';$('pvd').disabled=false}
+ try{await makePdf(r,(i,n)=>{const e=$('pvs');if(e)e.textContent=pgTxt(i,n)+'…'},pv);const b=$('pvb');if(!b)return;b.innerHTML=pv.map((u,i)=>`<div class="pvp"><img src="${u}" alt="עמוד ${i+1}"><small>עמוד ${i+1} מתוך ${pv.length}</small></div>`).join('');$('pvs').textContent=pv.length+' עמודים';$('pvd').disabled=false}
  catch(e){const b=$('pvb');if(b)b.innerHTML='<p class="pve">לא הצלחתי להכין תצוגה מקדימה. בדקו את החיבור לאינטרנט ונסו שוב.</p>'}
  finally{PDFBUSY=false}}
 async function genPdf(id){closeMenu();const r=db.reports.find(x=>x.id===id);if(!r||PDFBUSY)return;PDFBUSY=true;toast('מכין את הדוח…');
- try{const blob=await makePdf(r,(i,n)=>toast(`מכין את הדוח: עמוד ${i} מתוך ${n}`));const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=pdfName(r);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('הדוח ירד כקובץ PDF ✓',3500)}
+ try{const blob=await makePdf(r,(i,n)=>toast(`מכין את הדוח: ${pgTxt(i,n)}`,60000));const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=pdfName(r);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('הדוח ירד כקובץ PDF ✓',3500)}
  catch(e){toast('');if(confirm('לא הצלחתי ליצור את קובץ ה-PDF'+(e&&e.message==='load'?' (צריך חיבור לאינטרנט בפעם הראשונה)':'')+'.\n\nלפתוח את חלון ההדפסה במקום?'))sendPdf(id)}
  finally{PDFBUSY=false}}
 /* מצלמה בתוך האפליקציה: כל צילום נכנס מיד לליקוי, בלי מסך אישור */
@@ -1300,7 +1300,8 @@ function chVisU(ch){if(isMgr())return true;const c=RPO('5').find(z=>z.name===ch)
 const bParts=bid=>db.reports.filter(r=>r.bid===bid&&chVisU(r.ch));
 const bCur=()=>db.reports.find(r=>r.id===S.bid);
 function pLv(r){if(r.pk==='f')return +r.lv||0;const k=ch5(r.ch||r.pname);return k<40?10000-k:-1000-k}
-const pSort=a=>a.slice().sort((x,y)=>pLv(y)-pLv(x)||String(x.pname||'').localeCompare(String(y.pname||''),'he',{numeric:true}));
+const pCn=r=>{const m=/\s(\d+)$/.exec(String(r.pname||''));return r.pk!=='f'&&m?+m[1]:1};
+const pSort=a=>a.slice().sort((x,y)=>pLv(y)-pLv(x)||pCn(x)-pCn(y)||String(x.pname||'').localeCompare(String(y.pname||''),'he',{numeric:true}));
 function itIds(r){if(!mrg(r))return;(r.items||[]).forEach(x=>{if(!x.id)x.id=iid();if(!x.u)x.u=1})}
 function itDelMark(r,a){if(!mrg(r))return;r.dI=Array.isArray(r.dI)?r.dI:[];a.forEach(x=>{if(x&&x.id)r.dI.push(x.id)})}
 const pCan=p=>isMgr()||p.owner===user();
@@ -1495,7 +1496,7 @@ async function pdfShot(doc,y0,h,opt){const y1=y0+h,M=40,D0=doc.getBoundingClient
  try{const cv=await html2canvas(doc,o);if(!bad)return cv}finally{anc.removeAttribute('data-pa')}
  return html2canvas(doc,opt(y0,h))}
 async function makePdf(r,prog,pv){PDFNOW++;try{return await makePdf0(r,prog,pv)}finally{PDFNOW--}}
-async function makePdf0(r,prog,pv){if(r&&r.bld)r=bldMerged(r);await Promise.all([loadH2P(),phEnsure(r)]);
+async function makePdf0(r,prog,pv){if(r&&r.bld)r=bldMerged(r);await Promise.all([loadH2P(),phEnsure(r,prog?(g,n)=>prog(-g,n):null)]);
  // נייר מכתבים: הלוגו בראש כל עמוד, ופרטי קשר ומספר עמוד בתחתית (כמו בדוחות לדוגמה)
  const T0=db.tpls.find(t=>t.id===r.tpl)||BASIC,C0=T0.cfg||{},FL=String(C0.foot||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3);
  let LG=null,LGD='';if(C0.lh){const ls=T0.secs.find(z=>z.on&&z.k==='image'&&z.t.trim()==='לוגו'&&z.img);if(ls){const im=new Image();im.src=pu(ls.img);try{await im.decode()}catch(e){}
@@ -1554,6 +1555,7 @@ async function makePdf0(r,prog,pv){if(r&&r.bld)r=bldMerged(r);await Promise.all(
   return pdf.output('blob')}
  finally{host.remove()}}
 let PDFBUSY=false;
+const pgTxt=(i,n)=>i<0?`מוריד תמונות: ${-i} מתוך ${n}`:`עמוד ${i} מתוך ${n}`;
 /* שליחה במייל דרך השרת (כשהמנהל הפעיל שירות מייל). אחרת: שיתוף או הורדה כמו קודם */
 const EMOK=/^[^\s@<>,;"]{1,64}@[^\s@<>,;"]{1,190}\.[A-Za-z]{2,24}$/;
 const b64=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=rej;fr.readAsDataURL(blob)});
@@ -1563,7 +1565,7 @@ async function mailTry(r,blob,name){const ft=lsGet('myreports_feat',{});const to
  const q=await apiCall('mail',{method:'POST',body:{to,subject:pdfName(r).replace(/\.pdf$/,''),text:sendMsg(r),name,pdf:await b64(blob)},ms:180000});
  if(q.s===200)return true;alert('השליחה במייל נכשלה: '+(q.s===503?'שליחת מייל עוד לא הופעלה. המנהל מגדיר אותה בהגדרות ← חיבורים.':apiErr(q))+'\nאפשר לשלוח בדרך הרגילה.');return false}
 async function pdfSend(id,share,btn){const r=db.reports.find(x=>x.id===id);if(!r||PDFBUSY)return;PDFBUSY=true;const t=btn&&btn.innerHTML;if(btn){btn.disabled=true;btn.innerHTML='<small>רגע…</small>מכין את קובץ ה-PDF'}
- try{const blob=await makePdf(r,(i,n)=>{if(btn)btn.innerHTML=`<small>רגע…</small>מכין PDF: עמוד ${i} מתוך ${n}`}),f=new File([blob],pdfName(r),{type:'application/pdf'});
+ try{const blob=await makePdf(r,(i,n)=>{if(btn)btn.innerHTML=`<small>רגע…</small>מכין PDF: ${pgTxt(i,n)}`}),f=new File([blob],pdfName(r),{type:'application/pdf'});
   if(share&&await mailTry(r,blob,f.name)){markSent(id);closeMenu();rr();toast('הדוח נשלח במייל ללקוח ✓',3500);return}
   if(share&&PDFSHARE){let fl=[f];try{const vf=await vidFiles(r);if(vf.length&&navigator.canShare({files:[f,...vf]}))fl=[f,...vf]}catch(e){}try{await navigator.share({files:fl,title:pdfName(r).replace('.pdf',''),text:sendMsg(r)});markSent(id);closeMenu();rr()}catch(e){if(btn){btn.disabled=false;btn.innerHTML=t}}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);if(btn){btn.disabled=false;btn.innerHTML='<small>✓ ירד</small>הקובץ ירד. אפשר לשלוח'}}
@@ -2051,7 +2053,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 46 · 19.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 47 · 19.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
@@ -2089,8 +2091,8 @@ const SHK=['repo','repo5','tpls','fields','chips','locs'];
 let PDFNOW=0;
 async function phFetch(ids,step,pri){ids=ids.filter(id=>!PH[id]);let got=0,i=0;const one=async()=>{while(i<ids.length){while(PDFNOW&&!pri)await new Promise(r=>setTimeout(r,400));const id=ids[i++];if(PH[id])continue;try{const q=await apiCall('ph/'+id,{text:1,ms:30000});if(q.s===200&&typeof q.j==='string'&&PHOK.test(q.j)){PH[id]=q.j;if(IDB)await phWait(q.j,id);got++;if(step)step(got)}}catch(e){}}};
  await Promise.all(Array.from({length:Math.min(pri?10:6,ids.length)},one));return got}
-async function phEnsure(r){if(!SESS||!SESS.tok||SESS.local||!navigator.onLine)return;const o={};Object.keys(db).forEach(k=>{if(!['reports','repo','repo5'].includes(k))o[k]=db[k]});
- const ids=[...phIds(JSON.stringify(r)+JSON.stringify(o),new Set())].filter(id=>!PH[id]);if(ids.length)await phFetch(ids,null,1)}
+async function phEnsure(r,step){if(!SESS||!SESS.tok||SESS.local||!navigator.onLine)return;const o={};Object.keys(db).forEach(k=>{if(!['reports','repo','repo5'].includes(k))o[k]=db[k]});
+ const ids=[...phIds(JSON.stringify(r)+JSON.stringify(o),new Set())].filter(id=>!PH[id]);if(ids.length)await phFetch(ids,step?g=>step(g,ids.length):null,1)}
 const phIds=(t,set)=>{const re=/"ph:([A-Za-z0-9_-]{1,60})"/g;let m;while((m=re.exec(t)))set.add(m[1]);return set};
 function syMine(r){return !r.demo&&(isMgr()||r.owner===user()||(isP(r)&&chVisU(r.ch)))}
 function syDirty(){if(!SESS)return false;if((SY.del||[]).length)return true;return db.reports.some(r=>syMine(r)&&(SY.h||{})[r.id]!==fnv(repJ(r)))}
