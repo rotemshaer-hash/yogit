@@ -87,6 +87,23 @@ async function body(req, max = 4e6) {
   return t ? JSON.parse(t) : {};
 }
 
+// מיזוג ליקוי-ליקוי לבניין, לקומות ולחללים: לכל ליקוי מזהה (id) וזמן עדכון (u). הגרסה החדשה של כל ליקוי נשארת,
+// ליקוי שנוסף במכשיר אחר לא נמחק, וליקוי שנמחק נרשם ב-dI כדי שלא יחזור.
+function mergeRec(o, n) {
+  const del = new Set([...(Array.isArray(o.dI) ? o.dI : []), ...(Array.isArray(n.dI) ? n.dI : [])].filter(x => typeof x === 'string'));
+  const m = new Map(), ord = [], noid = new Set();
+  const add = (x, pri) => {
+    if (!x || typeof x !== 'object') return;
+    if (!x.id) { const j = JSON.stringify(x); if (!noid.has(j)) { noid.add(j); ord.push(x) } return }
+    const p = m.get(x.id);
+    if (!p) { m.set(x.id, x); ord.push(x.id) } else if ((+x.u || 0) > (+p.u || 0) || (pri && (+x.u || 0) === (+p.u || 0))) m.set(x.id, x);
+  };
+  (Array.isArray(n.items) ? n.items : []).forEach(x => add(x, true));
+  (Array.isArray(o.items) ? o.items : []).forEach(x => add(x, false));
+  const items = ord.map(k => typeof k === 'string' ? m.get(k) : k).filter(x => x && !(x.id && del.has(x.id)));
+  return { ...n, items, dI: [...del].slice(-5000) };
+}
+
 async function api(req, env, path) {
   const db = env.DB; if (!db) return ERR('no database', 503);
   await init(db);
@@ -131,15 +148,27 @@ async function api(req, env, path) {
   if (path === 'sync' && M === 'POST') {
     const b = await body(req, 8e6), now = Date.now(), since = Number(b.since) || 0, ops = [];
     // reports from the device
+    // רכוש משותף: בניין (bld) מחולק לקומות ולחללים (bid), כל אחד רשומה נפרדת. טכנאי 5xx רואה ועורך את מה שהפרק שלו פתוח לו במאגר
+    const G5 = !mgr && /^mivnim5\d\d$/.test(me.u);
+    let R5 = null;
+    const pVis = async d => { if (R5 === null) { const x = await db.prepare("SELECT data FROM shared WHERE k='repo5'").first('data'); R5 = x ? JSON.parse(x) : [] }
+      const c = (Array.isArray(R5) ? R5 : []).find(z => z && z.name === d.ch); return !c || !Array.isArray(c.vis) || !c.vis.length || c.vis.includes(me.u) };
     for (const r of Array.isArray(b.reports) ? b.reports : []) {
       if (!r || !IDOK.test(r.id || '')) continue;
-      const ex = await db.prepare('SELECT owner,upd,deleted FROM reports WHERE id=?').bind(r.id).first();
-      if (ex && !mgr && ex.owner !== me.u) continue;            // a technician touches only his own reports
+      const mr = !!(r.bid || r.bld);
+      const ex = await db.prepare(mr ? 'SELECT owner,upd,deleted,data FROM reports WHERE id=?' : 'SELECT owner,upd,deleted FROM reports WHERE id=?').bind(r.id).first();
       if (ex && ex.deleted) continue;
-      const upd = Number(r.upd) || now;
-      if (ex && ex.upd > upd) continue;                         // newer version already on the server
+      const exd = mr && ex && ex.data ? JSON.parse(ex.data) : null;
+      if (!mgr) {
+        if (r.bld || (exd && exd.bld)) continue;                // only the manager writes the building itself
+        if (ex && ex.owner !== me.u && !(G5 && exd && exd.bid && await pVis(exd))) continue; // a technician touches only his own reports, or a floor/space open to him
+        if (!ex && r.bid && !(G5 && await pVis(r))) continue;
+      }
+      let upd = Number(r.upd) || now;
       const owner = ex ? ex.owner : (mgr && UOK.test(r.owner || '') ? r.owner : me.u);
-      const d = { ...r, owner }; delete d.dirty;
+      let d = { ...r, owner }; delete d.dirty;
+      if (exd) { d = mergeRec(exd, d); d.owner = owner; upd = Math.max(now, (Number(ex.upd) || 0) + 1); d.upd = upd } // merge defect by defect: nothing is lost when two people work at once
+      else if (ex && ex.upd > upd) continue;                    // newer version already on the server
       const s = JSON.stringify(d); if (s.length > 1.9e6) continue;
       ops.push(ex ? db.prepare('UPDATE reports SET data=?,upd=?,srv=? WHERE id=?').bind(s, upd, now, r.id)
         : db.prepare('INSERT INTO reports(id,owner,data,upd,srv,created) VALUES(?,?,?,?,?,?)').bind(r.id, owner, s, upd, now, now));
@@ -160,10 +189,17 @@ async function api(req, env, path) {
     // changes for the device
     const from = mgr || !me.hist ? 0 : now - me.hist * DAY;
     const q = mgr ? db.prepare('SELECT id,data,deleted FROM reports WHERE srv>?').bind(since)
+      : G5 ? db.prepare("SELECT id,data,deleted,created,owner FROM reports WHERE srv>? AND (owner=? OR deleted=1 OR json_extract(data,'$.grp')='5')").bind(since, me.u)
       : db.prepare('SELECT id,data,deleted,created FROM reports WHERE srv>? AND owner=?').bind(since, me.u);
     const rows = (await q.all()).results;
     const reports = [], del = [];
-    for (const r of rows) { if (r.deleted) del.push(r.id); else if (!r.created || r.created >= from) reports.push(JSON.parse(r.data)) }
+    for (const r of rows) {
+      if (r.deleted) { del.push(r.id); continue }
+      if (r.created && r.created < from) continue;
+      const d = JSON.parse(r.data);
+      if (G5 && r.owner !== me.u && !(d.bld || (d.bid && await pVis(d)))) continue;
+      reports.push(d);
+    }
     // a technician with a history limit: reports that are now too old leave the device
     if (!mgr && me.hist) { const old = (await db.prepare('SELECT id FROM reports WHERE owner=? AND created<? AND deleted=0').bind(me.u, from).all()).results; old.forEach(r => del.push(r.id)) }
     const shared = {};

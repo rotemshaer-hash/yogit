@@ -148,6 +148,18 @@ p.muted{margin:10px 4px}
 .trow .ok{color:#16a34a;font-weight:700}.trow .bad{color:var(--danger);font-weight:700}
 .chap{padding:10px 8px 4px;font-weight:800;color:var(--ink);font-size:15px;border-bottom:2px solid var(--p2)}
 .chap.ptch{background:var(--p2);color:var(--ink);font-size:16px;padding:10px 12px;border-radius:10px 10px 0 0;margin-top:10px;border:0}
+.bld .racts{margin-bottom:12px}
+.blist{display:flex;flex-direction:column;gap:10px}
+.brow{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 14px;background:var(--surf);border:1px solid var(--line);border-radius:16px;cursor:pointer;box-shadow:var(--sh1)}
+.brow:active{background:var(--pink)}
+.brow .bn{font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
+.brow .bn svg{width:22px;height:22px;color:var(--p)}
+.brow .bc{flex:1;color:var(--ink2);font-size:13.5px;text-align:start}
+.brow.fold{border:1.5px solid var(--p2);background:var(--pink)}
+.brow.gen{border-style:dashed}
+.brow .kb{margin-inline-start:auto}
+.bchs{display:flex;flex-direction:column;gap:8px}
+.btag{background:var(--pink);color:var(--p)}
 .ptbar{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 0 12px}
 .pth{font-weight:800;color:var(--ink2);font-size:14px;margin:0 2px 8px}
 .ptl{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
@@ -776,8 +788,8 @@ function cleanBackup(d){const S_=v=>v==null?'':String(v),N=v=>{const n=Number(v)
  const ST=['','לא טופל','טופל חלקית','טופל'],PR=['','תקין','לא תקין'];
  out.reports=A(x.reports).map(r=>{const f={};Object.entries(O(r.f)).forEach(([k,v])=>{f[ID(k)]=typeof v==='boolean'?v:(S_(v).startsWith('data:')||S_(v).startsWith('ph:'))?IMG(v):S_(v)});
   const pd={};Object.entries(O(r.pd)).forEach(([k,v])=>{const o={off:{},v:{}};Object.entries(O(O(v).off)).forEach(([a,b])=>{if(/^\d{1,4}$/.test(a))o.off[a]=B(b)});Object.entries(O(O(v).v)).forEach(([a,b])=>{if(/^\d{1,4}-\d{1,4}$/.test(a))o.v[a]=S_(b)});pd[ID(k)]=o});
-  const o={id:ID(r.id),owner:/^mivnim\d{3}$/.test(S_(r.owner))?S_(r.owner):'',address:S_(r.address),client:S_(r.client),email:S_(r.email),phone:S_(r.phone),date:S_(r.date),tech:S_(r.tech),tpl:r.tpl?ID(r.tpl):'',paid:B(r.paid),sent:B(r.sent),sentAt:S_(r.sentAt),stage:['open','done','chk','sent'].includes(r.stage)?r.stage:(r.sent?'sent':'open'),stageAt:S_(r.stageAt),master:B(r.master),f,pd,...(['3','5'].includes(r.grp)?{grp:r.grp}:{}),...(typeof r.tbo==='number'&&isFinite(r.tbo)?{tbo:r.tbo}:{}),...(r.tnote?{tnote:S_(r.tnote).slice(0,500)}:{}),...(r.dn?{dn:S_(r.dn).slice(0,20)}:{}),...(Array.isArray(r.parts)?{parts:r.parts.filter(q=>q&&q.id).map(q=>({id:ID(q.id),n:S_(q.n).slice(0,40),k:q.k==='f'?'f':'g',lv:N(q.lv)}))}:{}),...(r.sx&&typeof r.sx==='object'?{sx:Object.fromEntries(Object.entries(O(r.sx)).filter(([k])=>/^[A-Za-z0-9_-]{1,40}$/.test(k)).map(([k,v])=>[k,sanT(S_(v))]))}:{}),
-   items:A(r.items).map(i=>({...(i.pt?{pt:ID(i.pt)}:{}),...(/^[A-Za-z0-9_-]{1,40}$/.test(S_(i.lk))?{lk:S_(i.lk)}:{}),...(i.title?{title:S_(i.title)}:{}),...(i.pn?{pn:S_(i.pn)}:{}),cat:S_(i.cat),loc:S_(i.loc),desc:S_(i.desc),rec:S_(i.rec),quote:S_(i.quote),note:S_(i.note),prop:PR.includes(i.prop)?i.prop:'לא תקין',st:ST.includes(i.st)?i.st:'',unit:NUM(i.unit),qty:NUM(i.qty)||'1',cost:NUM(i.cost),photos:A(i.photos).map(IMG).filter(Boolean),...itClean(i,S_,A,O,IMG)}))};
+  const o={id:ID(r.id),owner:/^mivnim\d{3}$/.test(S_(r.owner))?S_(r.owner):'',address:S_(r.address),client:S_(r.client),email:S_(r.email),phone:S_(r.phone),date:S_(r.date),tech:S_(r.tech),tpl:r.tpl?ID(r.tpl):'',paid:B(r.paid),sent:B(r.sent),sentAt:S_(r.sentAt),stage:['open','done','chk','sent'].includes(r.stage)?r.stage:(r.sent?'sent':'open'),stageAt:S_(r.stageAt),master:B(r.master),f,pd,...(['3','5'].includes(r.grp)?{grp:r.grp}:{}),...(typeof r.tbo==='number'&&isFinite(r.tbo)?{tbo:r.tbo}:{}),...(r.tnote?{tnote:S_(r.tnote).slice(0,500)}:{}),...(r.dn?{dn:S_(r.dn).slice(0,20)}:{}),...(r.bld?{bld:1}:{}),...(r.bid?{bid:ID(r.bid),ch:S_(r.ch),pk:r.pk==='f'?'f':'g',pname:S_(r.pname).slice(0,60),lv:N(r.lv)}:{}),...(Array.isArray(r.dI)?{dI:r.dI.map(S_).filter(v=>/^[A-Za-z0-9_-]{1,40}$/.test(v)).slice(-5000)}:{}),...(Array.isArray(r.parts)?{parts:r.parts.filter(q=>q&&q.id).map(q=>({id:ID(q.id),n:S_(q.n).slice(0,40),k:q.k==='f'?'f':'g',lv:N(q.lv)}))}:{}),...(r.sx&&typeof r.sx==='object'?{sx:Object.fromEntries(Object.entries(O(r.sx)).filter(([k])=>/^[A-Za-z0-9_-]{1,40}$/.test(k)).map(([k,v])=>[k,sanT(S_(v))]))}:{}),
+   items:A(r.items).map(i=>({...(/^[A-Za-z0-9_-]{1,40}$/.test(S_(i.id))?{id:S_(i.id),u:N(i.u)}:{}),...(i.pt?{pt:ID(i.pt)}:{}),...(/^[A-Za-z0-9_-]{1,40}$/.test(S_(i.lk))?{lk:S_(i.lk)}:{}),...(i.title?{title:S_(i.title)}:{}),...(i.pn?{pn:S_(i.pn)}:{}),cat:S_(i.cat),loc:S_(i.loc),desc:S_(i.desc),rec:S_(i.rec),quote:S_(i.quote),note:S_(i.note),prop:PR.includes(i.prop)?i.prop:'לא תקין',st:ST.includes(i.st)?i.st:'',unit:NUM(i.unit),qty:NUM(i.qty)||'1',cost:NUM(i.cost),photos:A(i.photos).map(IMG).filter(Boolean),...itClean(i,S_,A,O,IMG)}))};
   if(r.parent){o.parent=ID(r.parent);o.visit=Math.max(2,Math.round(N(r.visit))||2);o.from=S_(r.from)}if(r.demo)o.demo=1;return o});
  return {db:out,photos:ph}}
 function bakUp(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;const rd=new FileReader();
@@ -874,7 +886,7 @@ function fieldsBlock(r){
   }).join('')+`</div>`
 }
 
-function tab(t){S.tab=t;S.path=[];S.rid=null;S.tid=null;S.prev=false;S.draft=null;S.dlg=null;S.dx=null;render()}
+function tab(t){S.tab=t;S.path=[];S.rid=null;S.bid=null;S.bfl=false;S.tid=null;S.prev=false;S.draft=null;S.dlg=null;S.dx=null;render()}
 function go(p){S.path=p;S.draft=null;render()}
 const $=id=>document.getElementById(id);
 
@@ -1125,7 +1137,7 @@ const chOk=c=>isMgr()||!Array.isArray(c.vis)||!c.vis.length||c.vis.includes(user
 const RPR=()=>RPO(grpOf(R())).filter(chOk);
 const RPE=()=>RPO(S.rg==='5'?'5':'3');
 function visReports(){const t=curRT();
- return db.reports.filter(r=>{if(!isMgr())return r.owner===user()||(!r.owner&&!r.demo);if(t==='tb')return true;return grpOf(r)===t})}
+ return db.reports.filter(r=>{if(r.bid)return false;if(!isMgr())return r.owner===user()||(!r.owner&&!r.demo)||(r.bld&&myGrp()==='5');if(t==='tb')return true;return grpOf(r)===t})}
 function filtHtml(){const ks=[...new Set(visReports().map(okey).filter(Boolean))];if(S.tech&&!ks.includes(S.tech))S.tech='';
   return `<div class="fq"><label>חיפוש</label><input type="search" placeholder="כתובת, לקוח או אימייל" value="${esc(S.q)}" oninput="S.q=this.value;paintList()"></div>
   ${isMgr()?`<div class="fq"><label>סינון</label><select onchange="S.tech=this.value;paintList()"><option value="">כל הטכנאים</option>${ks.map(k=>`<option value="${esc(k)}" ${S.tech===k?'selected':''}>${esc(uName(k))}</option>`).join('')}</select></div>`:''}
@@ -1135,14 +1147,14 @@ function sgSum(){const a=visReports(),n=k=>a.filter(r=>stageOf(r)===k).length;
  return `<div class="sgsum noprint" role="group" aria-label="מצב הדוחות"><button type="button" class="${S.sg?'':'on'}" onclick="S.sg='';paintList();sgPaint()">הכל <b>${a.length}</b></button>${STG.map(([k,l])=>`<button type="button" class="sg-${k}${S.sg===k?' on':''}" onclick="S.sg=S.sg==='${k}'?'':'${k}';paintList();sgPaint()">${l} <b>${n(k)}</b></button>`).join('')}</div>`}
 function sgPaint(){const e=document.querySelector('.sgsum');if(e)e.outerHTML=sgSum()}
 function reportsView(){const t=curRT();
-  return `${bakNag()}<div class="syl-m">${syncLine()}</div><div class="tabs" role="tablist">${RTABS().map(([k,l])=>`<button class="tb${t===k?' on':''}" role="tab" aria-selected="${t===k}" onclick="rtSet('${k}')">${l}</button>`).join('')}<button class="tb add" id="newb" onclick="newReport()">${IC.plus}<span>דוח חדש</span></button></div>
+  return `${bakNag()}<div class="syl-m">${syncLine()}</div><div class="tabs" role="tablist">${RTABS().map(([k,l])=>`<button class="tb${t===k?' on':''}" role="tab" aria-selected="${t===k}" onclick="rtSet('${k}')">${l}</button>`).join('')}${!isMgr()&&myGrp()==='5'?'':`<button class="tb add" id="newb" onclick="newReport()">${IC.plus}<span>${isMgr()&&t==='5'?'בניין חדש':'דוח חדש'}</span></button>`}</div>
   <div class="filt mfilt">${filtHtml()}</div>
   ${t==='tb'?tbView():`${isMgr()?sgSum():stageLegend()}<div class="list" id="list">${listHtml()}</div>`}`;
 }
 function listHtml(){
   const q=S.q.trim();
   const a=visReports().filter(r=>(!S.tech||okey(r)===S.tech)&&(!S.master||r.master)&&(!S.sg||stageOf(r)===S.sg)&&(!q||[r.address,r.client,r.email,r.phone,r.tech].join(' ').includes(q))).reverse();
-  return a.length?`<div class="trow th"><span>כתובת<i class="mo"> ולקוח</i></span><span class="hm">לקוח</span><span>תאריך<i class="mo"> וטכנאי</i></span><span class="hm">טכנאי</span><span class="stt">סטאטוס</span></div>`+a.map(r=>`<div class="trow sg-${stageOf(r)}${r.tnote&&isMgr()?' hasn':''}" onclick="rowTap('${r.id}',this)"${r.tnote&&isMgr()?` title="הערה: ${esc(r.tnote)}"`:''}>${r.tnote&&isMgr()?'<i class="xn" aria-hidden="true"></i>':''}<span class="ad">${esc(r.address||'(ללא כתובת)')}${r.master?'<span class="mtag">מאסטר</span>':''}${r.parent?`<span class="mtag">ביקור ${+r.visit||2}</span>`:''}<small class="mo">${esc(r.client||r.email)}</small></span><span class="hm cl">${esc(r.client)}<small>${esc(r.email)}</small></span><span class="dd">${esc(r.date)}<small class="mo">${esc(r.tech)}</small>${r.client?`<small class="mo mc">${esc(r.client)}</small>`:''}</span><span class="hm dd">${esc(r.tech)}</span><span class="stt">${stBtn(r,'paid')}${stBtn(r,'sent')}<button class="ico kb" aria-label="פעולות" onclick="event.stopPropagation();rowMenu('${r.id}',this.closest('.trow'))">${KEBAB}</button></span>${r.tnote&&isMgr()?`<small class="rnote">${esc(r.tnote)}</small>`:''}</div>`).join(''):empty('אין דוחות עדיין','לחצו על "דוח חדש" כדי להתחיל בדק בית ראשון.');
+  return a.length?`<div class="trow th"><span>כתובת<i class="mo"> ולקוח</i></span><span class="hm">לקוח</span><span>תאריך<i class="mo"> וטכנאי</i></span><span class="hm">טכנאי</span><span class="stt">סטאטוס</span></div>`+a.map(r=>`<div class="trow sg-${stageOf(r)}${r.tnote&&isMgr()?' hasn':''}" onclick="rowTap('${r.id}',this)"${r.tnote&&isMgr()?` title="הערה: ${esc(r.tnote)}"`:''}>${r.tnote&&isMgr()?'<i class="xn" aria-hidden="true"></i>':''}<span class="ad">${esc(r.address||'(ללא כתובת)')}${r.master?'<span class="mtag">מאסטר</span>':''}${r.parent?`<span class="mtag">ביקור ${+r.visit||2}</span>`:''}${r.bld?`<span class="mtag btag">בניין · ${db.reports.filter(z=>z.bid===r.id).length} חלקים</span>`:''}<small class="mo">${esc(r.client||r.email)}</small></span><span class="hm cl">${esc(r.client)}<small>${esc(r.email)}</small></span><span class="dd">${esc(r.date)}<small class="mo">${esc(r.tech)}</small>${r.client?`<small class="mo mc">${esc(r.client)}</small>`:''}</span><span class="hm dd">${esc(r.tech)}</span><span class="stt">${stBtn(r,'paid')}${stBtn(r,'sent')}<button class="ico kb" aria-label="פעולות" onclick="event.stopPropagation();rowMenu('${r.id}',this.closest('.trow'))">${KEBAB}</button></span>${r.tnote&&isMgr()?`<small class="rnote">${esc(r.tnote)}</small>`:''}</div>`).join(''):empty('אין דוחות עדיין','לחצו על "דוח חדש" כדי להתחיל בדק בית ראשון.');
 }
 const STI={paid:['שולם','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M15 9.2c-.5-1-1.6-1.6-3-1.6-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.5 0 1.3-1.3 2.2-3 2.2-1.5 0-2.6-.6-3.1-1.7M12 6v1.6M12 16.4V18"/></svg>'],sent:['נשלח ללקוח','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>']};
 /* מצב הדוח: צבע הרקע ברשימה. פתוח=אדום, הושלם (טכנאי)=ירוק, נבדק (מנהל)=צהוב, נשלח (מנהל)=לבן */
@@ -1162,9 +1174,9 @@ function rowMenu(id,anc){closeMenu();const r=db.reports.find(x=>x.id===id);if(!r
  o.innerHTML=`<div class="popw" role="menu" aria-label="${esc(r.address||'דוח')}"><div class="poph">${esc(r.address||'(ללא כתובת)')}${r.client?` · <small>${esc(r.client)}</small>`:''}</div>${isMgr()&&r.tnote?`<button type="button" class="pnote" onclick="noteEd('${id}')"><b>הערה:</b> ${esc(r.tnote)}</button>`:''}${isMgr()?`<div class="pact">
  <button type="button" style="--c:#2563eb" onclick="closeMenu();openReport('${id}')"><i>${AI.edit}</i>עריכה</button>
  <button type="button" style="--c:#15803d" onclick="genPdf('${id}')"><i>${AI.gen}</i>הפקת דוח</button>${isMgr()?`<button type="button" style="--c:#be185d" onclick="pdfPrev('${id}')"><i><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="11" cy="14" r="2.5"/><path d="m13 16 2 2"/></svg></i>תצוגת PDF</button>`:''}
- <button type="button" style="--c:#d97706" onclick="dupAsk('${id}')"><i>${AI.dup}</i>צור עותק</button>
+ ${r.bld?'':`<button type="button" style="--c:#d97706" onclick="dupAsk('${id}')"><i>${AI.dup}</i>צור עותק</button>`}
  <button type="button" style="--c:#0e9a93" onclick="sendMenu('${id}')"><i>${AI.send}</i>שליחה</button>
- <button type="button" style="--c:#7c3aed" onclick="closeMenu();followUp('${id}')"><i>${AI.fu}</i>דוח חוזר</button>
+ ${r.bld?'':`<button type="button" style="--c:#7c3aed" onclick="closeMenu();followUp('${id}')"><i>${AI.fu}</i>דוח חוזר</button>`}
  <button type="button" style="--c:#0f766e" onclick="noteEd('${id}')"><i><svg viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></i>הערה</button>
  <button type="button" style="--c:#dc2626" onclick="rmReport('${id}')"><i>${AI.del}</i>מחיקה</button></div>`:''}${stageRow(r)}</div>`;
  document.body.appendChild(o);popPlace(o.firstElementChild,anc)}
@@ -1262,8 +1274,8 @@ function tbView(){return `<div class="tbh noprint">${tbSg()}<button type="button
 function tbTable(){const L=tbList();if(!L.length)return `<div id="tbl">${empty('אין בדיקות עדיין','בדיקות חדשות יופיעו כאן.')}</div>`;
  return `<div id="tbl" class="tbt" role="table"><div class="tbr th" role="row"><span>תאריך בדיקה</span><span>כתובת</span><span class="hm">שם הלקוח</span><span>שם הבודק</span><span class="hm">הערות</span><span></span></div>${L.map((r,j)=>`<div class="tbr sg-${stageOf(r)}${typeof r.tbo==='number'?' pin':''}" role="row"><span class="dd">${esc(r.date)}</span><span class="ad" onclick="openReport('${r.id}')" title="פתיחת הדוח">${esc(r.address||'(ללא כתובת)')}<small class="mo">${esc(r.client||'')}</small></span><span class="hm">${esc(r.client||'')}</span><span>${esc(uName(okey(r))||r.tech||'')}</span><span class="hm"><input class="tbn" value="${esc(r.tnote||'')}" aria-label="הערה" onchange="tbNote('${r.id}',this.value)"></span><span class="mv"><button type="button" class="ib tbnb${r.tnote?' has':''}" aria-label="הערה" title="${esc(r.tnote||'הערה')}" onclick="tbNoteP('${r.id}')">✎</button><button type="button" class="ib" aria-label="למעלה" onclick="tbMv('${r.id}',-1)" ${j&&tbGrp(L[j-1])===tbGrp(r)?'':'disabled'}>${UPI}</button><button type="button" class="ib" aria-label="למטה" onclick="tbMv('${r.id}',1)" ${j<L.length-1&&tbGrp(L[j+1])===tbGrp(r)?'':'disabled'}>${DNI}</button></span></div>`).join('')}</div>`}
 function dropBlank(){const id=S.newId;if(!id||id===S.rid)return;S.newId=null;const r=db.reports.find(x=>x.id===id);if(r&&!r.address&&!r.client&&!r.email&&!r.phone&&!r.items.length&&!r.parent){syDel(id);db.reports=db.reports.filter(x=>x.id!==id);save()}}
-function newReport(){const r={id:uid(),owner:user(),grp:isMgr()?(S.rt==='5'?'5':'3'):myGrp(),stage:'open',address:'',client:'',email:'',date:today(),tech:myName(),items:[]};{const L=tplsFor(r),m=lsGet('myreports_lt',{})[r.grp],d=L.find(t=>t.id===m)||L[0];if(d)r.tpl=d.id}db.reports.push(r);save();openReport(r.id);S.newId=r.id;openDlg('rep')}
-function openReport(id){S.inf=false;S.rid=id;S.prev=false;S.selm=false;S.sel=new Set();S.dlg=null;S.dx=null;render();const r=db.reports.find(x=>x.id===id);if(r)phEnsure(r).then(()=>{if(S.rid===id&&!S.dlg&&!document.getElementById('ov'))render(true)})}
+function newReport(){if(!isMgr()&&myGrp()==='5')return;const r={id:uid(),owner:user(),grp:isMgr()?(S.rt==='5'?'5':'3'):myGrp(),stage:'open',address:'',client:'',email:'',date:today(),tech:myName(),items:[]};if(isMgr()&&r.grp==='5')r.bld=1;{const L=tplsFor(r),m=lsGet('myreports_lt',{})[r.grp],d=L.find(t=>t.id===m)||L[0];if(d)r.tpl=d.id}db.reports.push(r);save();openReport(r.id,true);S.newId=r.id;openDlg('rep')}
+function openReport(id,raw){{const r0=db.reports.find(x=>x.id===id);if(r0&&r0.bld&&!raw){openBld(id);return}if(r0&&(r0.bid||r0.bld))S.bid=r0.bid||r0.id}S.inf=false;S.rid=id;S.prev=false;S.selm=false;S.sel=new Set();S.dlg=null;S.dx=null;render();const r=db.reports.find(x=>x.id===id);if(r)phEnsure(r).then(()=>{if(S.rid===id&&!S.dlg&&!document.getElementById('ov'))render(true)})}
 const R=()=>db.reports.find(r=>r.id===S.rid);
 function ru(k,v){R()[k]=v;save()}
 const IX=i=>i<0?S.dx:R().items[i];
@@ -1275,12 +1287,74 @@ S.sel=new Set();S.selm=false;
 function selMode(on){S.selm=on;S.sel=new Set();rr()}
 function selTog(i){S.sel.has(i)?S.sel.delete(i):S.sel.add(i);rr()}
 function selAll(){const n=R().items.length;S.sel=S.sel.size===n?new Set():new Set([...Array(n).keys()]);rr()}
-function selDel(){const n=S.sel.size;if(!n)return;if(!confirm(`למחוק ${n} ליקויים מהדוח?`))return;R().items=R().items.filter((x,i)=>!S.sel.has(i));save();selMode(false)}
+function selDel(){const n=S.sel.size;if(!n)return;if(!confirm(`למחוק ${n} ליקויים מהדוח?`))return;itDelMark(R(),R().items.filter((x,i)=>S.sel.has(i)));R().items=R().items.filter((x,i)=>!S.sel.has(i));save();selMode(false)}
 function ovRow(x,i){const sm=S.selm,on=S.sel.has(i);return `<div class="trow o4${sm?' o5':''}${x.st==='טופל'?' fx':''}${on?' picked':''}" id="it${i}" onclick="${sm?`selTog(${i})`:`openIt(${i})`}">${sm?`<span class="cb"><input type="checkbox" ${on?'checked':''} aria-label="בחירת ליקוי ${i+1}" onclick="event.stopPropagation();selTog(${i})"></span>`:''}<span class="lc">${esc(x.loc||'—')}</span><span class="ad">${x.st&&!(R()&&R().parent&&!sm)?`<b class="stc ${STS.find(s=>s[0]===x.st)[1]}">${x.st}</b> `:''}${x.title?`<b>${esc(x.title)}</b> · `:''}${esc((plain(x.desc)||'ללא תיאור').slice(0,70))}${!sm&&R()&&R().parent?qBtns(x,i):''}</span><span class="pc">${thumbs(allPh(x),(x.vids||[]).length)}</span>${(x.inote||'').trim()?`<b class="inb">${esc(x.inote)}</b>`:''}</div>`}
 function thumbs(a,nv=0){const n=a.length;if(!n)return nv?`<span class="thm"><i class="vb">▶ ${nv}</i></span>`:'';const show=n>4?[a[0],a[1],a[2],a[n-1]]:a;return `<span class="thm">${show.map((p,j)=>`<i${n>4&&j===3?` data-more="+${n-3}"`:''}><img src="${esc(pu(p))}" alt="" loading="lazy"></i>`).join('')}${nv?`<i class="vb">▶ ${nv}</i>`:''}</span>`}
+// ===== רכוש משותף (501): בניין > פרקים > תיקיית קומות > קומה =====
+// הבניין (bld) שייך למנהל. כל קומה וכל פרק בבניין הם רשומה נפרדת (bid = הבניין), כדי ששני טכנאים יעבדו במקביל בלי לדרוס.
+// טכנאי רואה קומה או פרק רק אם הפרק שלהם (ch) פתוח לו במאגר הליקויים. הקומות הן הפרק "לובאים קומתיים".
+const FLOOR_CH='לובאים קומתיים';
+const isB=r=>!!(r&&r.bld),isP=r=>!!(r&&r.bid),mrg=r=>isB(r)||isP(r);
+const iid=()=>uid()+uid();
+function chVisU(ch){if(isMgr())return true;const c=RPO('5').find(z=>z.name===ch);return !c||chOk(c)}
+const bParts=bid=>db.reports.filter(r=>r.bid===bid&&chVisU(r.ch));
+const bCur=()=>db.reports.find(r=>r.id===S.bid);
+function pLv(r){if(r.pk==='f')return +r.lv||0;const k=ch5(r.ch||r.pname);return k<40?10000-k:-1000-k}
+const pSort=a=>a.slice().sort((x,y)=>pLv(y)-pLv(x)||String(x.pname||'').localeCompare(String(y.pname||''),'he',{numeric:true}));
+function itIds(r){if(!mrg(r))return;(r.items||[]).forEach(x=>{if(!x.id)x.id=iid();if(!x.u)x.u=1})}
+function itDelMark(r,a){if(!mrg(r))return;r.dI=Array.isArray(r.dI)?r.dI:[];a.forEach(x=>{if(x&&x.id)r.dI.push(x.id)})}
+const pCan=p=>isMgr()||p.owner===user();
+function bldMerged(B){const P=pSort(bParts(B.id));return {...B,bld:0,parts:P.map(p=>({id:p.id,n:p.pname||p.ch,k:p.pk==='f'?'f':'g',lv:pLv(p)})),items:[...(B.items||[]).map(x=>({...x,pt:''})),...P.flatMap(p=>(p.items||[]).map(x=>({...x,pt:p.id})))]}}
+function openBld(id){S.bid=id;S.bfl=false;S.rid=null;S.dlg=null;S.dx=null;render();window.scrollTo(0,0)}
+const FOLD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+function bRow(p){const n=(p.items||[]).length;return `<div class="brow" role="button" tabindex="0" onclick="openReport('${p.id}')" onkeydown="if(event.key==='Enter')openReport('${p.id}')"><span class="bn">${esc(p.pname||p.ch)}</span><small class="bc">${n} ליקויים</small><button type="button" class="ico kb" aria-label="פעולות ל${esc(p.pname||'')}" onclick="event.stopPropagation();pMenu('${p.id}',this)">${KEBAB}</button></div>`}
+function bldView(){const B=bCur();if(!B){S.bid=null;S.bfl=false;return reportsView()}
+ const P=pSort(bParts(B.id)),F=P.filter(p=>p.pk==='f'),G=P.filter(p=>p.pk!=='f'),fv=chVisU(FLOOR_CH),cnt=a=>a.reduce((s,p)=>s+(p.items||[]).length,0);
+ const hd=`<div class="rhd noprint"><h1>${esc(B.address||'בניין')}${S.bfl?' › קומות':''}</h1></div>`;
+ if(S.bfl)return `<div class="bld">${hd}<div class="racts noprint">${fv?`<button class="btn" id="bfladd" onclick="openDlg('bfl')">${IC.plus}הוספת קומות</button>`:''}</div><div class="blist">${F.map(bRow).join('')||empty('עוד אין קומות','לחצו על "הוספת קומות".')}</div></div>`;
+ const up=G.filter(p=>pLv(p)>0),dn=G.filter(p=>pLv(p)<=0);
+ return `<div class="bld">${hd}<div class="racts noprint">${RPO('5').some(c=>c.name!==FLOOR_CH&&chOk(c))?`<button class="btn" id="bspadd" onclick="openDlg('bsp')">${IC.plus}הוספת פרק</button>`:''}${isMgr()?`<button class="btn sec" id="bact" onclick="rowMenu('${B.id}',this)">${GEAR}פעולות לבניין (PDF ושליחה)</button>`:''}</div>
+ <div class="blist">${isMgr()?`<div class="brow gen" role="button" tabindex="0" onclick="openReport('${B.id}',true)"><span class="bn">כללי – כל הבניין</span><small class="bc">${(B.items||[]).length} ליקויים · פרטי הבניין והתבנית</small></div>`:''}
+ ${up.map(bRow).join('')}${fv?`<div class="brow fold" role="button" tabindex="0" id="bfold" onclick="S.bfl=true;render();scrollTo(0,0)"><span class="bn">${FOLD}קומות</span><small class="bc">${F.length} קומות · ${cnt(F)} ליקויים</small></div>`:''}${dn.map(bRow).join('')}
+ ${!P.length&&!fv?empty('אין כאן פרקים בשבילך','המנהל עוד לא פתח לך פרקים בבניין הזה.'):''}</div></div>`}
+function bNewPart(B,o){const p={id:iid(),bid:B.id,grp:'5',owner:user(),stage:'open',address:B.address||'',client:B.client||'',email:'',date:today(),tech:myName(),tpl:B.tpl||'',items:[],dI:[],...o};db.reports.push(p);return p}
+function bAddSp(ch){const B=bCur();if(!B)return;const n=db.reports.filter(p=>p.bid===B.id&&p.pk!=='f'&&p.ch===ch).length;bNewPart(B,{pk:'g',ch,pname:n?`${ch} ${n+1}`:ch});save();S.dlg=null;toast(`נוסף: ${ch} ✓`,2000);rr()}
+function bFloors(B,a,b){let n=0;for(let v=a;v<=b;v++){if(db.reports.some(p=>p.bid===B.id&&p.pk==='f'&&+p.lv===v))continue;bNewPart(B,{pk:'f',ch:FLOOR_CH,lv:v,pname:flName(v)});n++}return n}
+function bAddFl(){const B=bCur(),g=ptRange($('bfa').value,$('bfb').value);if(!B||!g)return;const n=bFloors(B,g[0],g[1]);save();S.dlg=null;toast(n?`נוספו ${n} קומות ✓`:'הקומות האלה כבר קיימות',2500);rr()}
+function bCopy(x){const c=itCopyTxt(x,'');delete c.pt;c.id=iid();c.u=Date.now();return c}
+function pMenu(id,anc){closeMenu();const p=db.reports.find(r=>r.id===id);if(!p)return;const o=document.createElement('div');o.className='ov pop';o.id='ov';o.onclick=e=>{if(e.target===o)closeMenu()};
+ const Bt=(c,f,ic,t)=>`<button type="button" style="--c:${c}" onclick="${f}"><i>${ic}</i>${t}</button>`;
+ o.innerHTML=`<div class="popw" role="menu" aria-label="${esc(p.pname||'')}"><div class="poph">${esc(p.pname||p.ch)}</div><div class="pact">${Bt('#2563eb',`closeMenu();openReport('${id}')`,AI.edit,'פתיחה')}${(p.items||[]).length?Bt('#d97706',p.pk==='f'?`bDupOpen('${id}')`:`bDupSp('${id}')`,AI.dup,p.pk==='f'?'שכפול לקומות':'שכפול'):''}${pCan(p)?Bt('#0f766e',`pRen('${id}')`,AI.edit,'שינוי שם')+Bt('#dc2626',`pDel('${id}')`,AI.del,'מחיקה'):''}</div></div>`;
+ document.body.appendChild(o);popPlace(o.firstElementChild,anc)}
+function pRen(id){closeMenu();const p=db.reports.find(r=>r.id===id);if(!p)return;const v=prompt('שם חדש:',p.pname||'');if(v&&v.trim()){p.pname=v.trim().slice(0,60);save();render()}}
+function pDel(id){closeMenu();const p=db.reports.find(r=>r.id===id);if(!p||!pCan(p))return;const n=(p.items||[]).length;if(!confirm(n?`למחוק את "${p.pname}" ואת ${n} הליקויים שבו?`:`למחוק את "${p.pname}"?`))return;syDel(id);db.reports=db.reports.filter(r=>r.id!==id);if(S.rid===id)S.rid=null;save();render()}
+function bDupSp(id){closeMenu();const p=db.reports.find(r=>r.id===id),B=p&&db.reports.find(r=>r.id===p.bid);if(!p||!B)return;if(!confirm(`לשכפל את "${p.pname}"?\nרק הטקסט עובר, בלי תמונות.`))return;
+ (p.items||[]).forEach(x=>{if(!x.lk){x.lk=iid();x.u=Date.now()}});const n=db.reports.filter(z=>z.bid===B.id&&z.pk!=='f'&&z.ch===p.ch).length;const c=bNewPart(B,{pk:'g',ch:p.ch,pname:`${p.ch} ${n+1}`});c.items=(p.items||[]).map(bCopy);save();toast(`נוצר: ${c.pname} ✓`,2500);render()}
+function bDupOpen(id){closeMenu();S.bd={src:id,sel:[]};if(S.rid!==id&&!S.bid){const p=db.reports.find(r=>r.id===id);if(p)S.bid=p.bid}S.dlg='bdup';rr()}
+const bdLbl=()=>S.bd&&S.bd.sel.length?`שכפול ל-${S.bd.sel.length} קומות`:'שכפול';
+function bdTog(id,on){const s=new Set(S.bd.sel);on?s.add(id):s.delete(id);S.bd.sel=[...s];const b=$('bdgo');if(b)b.textContent=bdLbl()}
+function bdFloors(){const p=db.reports.find(r=>r.id===S.bd.src);return p?pSort(bParts(p.bid)).filter(z=>z.pk==='f'&&z.id!==p.id):[]}
+function bdAll(){const F=bdFloors().map(z=>z.id);S.bd.sel=S.bd.sel.length===F.length?[]:F;rr()}
+function bdRange(){const p=db.reports.find(r=>r.id===S.bd.src),B=p&&db.reports.find(r=>r.id===p.bid),g=ptRange($('bda').value,$('bdb').value);if(!B||!g)return;bFloors(B,g[0],g[1]);const s=new Set(S.bd.sel);db.reports.forEach(z=>{if(z.bid===B.id&&z.pk==='f'&&+z.lv>=g[0]&&+z.lv<=g[1]&&z.id!==p.id)s.add(z.id)});S.bd.sel=[...s];save();rr()}
+function bdGo(){const d=S.bd,p=d&&db.reports.find(r=>r.id===d.src);if(!p)return;const T=d.sel.map(id=>db.reports.find(r=>r.id===id)).filter(Boolean);if(!T.length){alert('בחרו לפחות קומה אחת');return}const A=p.items||[];if(!A.length)return;
+ if(!confirm(`לשכפל ${A.length} ליקויים ל-${T.length} קומות?\nרק הטקסט עובר. בלי תמונות.`))return;const t=Date.now();A.forEach(x=>{if(!x.lk){x.lk=iid();x.u=t}});let n=0;
+ T.forEach(z=>{z.items=z.items||[];A.forEach(x=>{if(z.items.some(y=>y.lk===x.lk))return;z.items.push(bCopy(x));n++})});save();S.dlg=null;S.bd=null;toast(n?`שוכפלו ${n} ליקויים ✓`:'הליקויים כבר קיימים בקומות שבחרתם',3000);rr()}
+function bSibs(r,x){if(!isP(r)||!x||!x.lk)return [];const o=[];bParts(r.bid).forEach(p=>{if(p.id===r.id)return;(p.items||[]).forEach(y=>{if(y.lk===x.lk)o.push(y)})});return o}
+function bApply(){const r=R(),x=S.dx,sb=bSibs(r,x);if(!sb.length)return;if(!confirm(`לעדכן את הליקוי הזה גם ב-${sb.length} ${r.pk==='f'?'קומות':'עותקים'} נוספים?\nעובר: הליקוי, ההמלצה, הציטוט, ההערות והעלות.\nהתמונות והמיקום בכל ${r.pk==='f'?'קומה':'עותק'} נשארים כמו שהם.`))return;if(!saveIt())return;
+ const t=Date.now();sb.forEach(y=>{PTF.forEach(k=>{if(x[k]===undefined)delete y[k];else y[k]=JSON.parse(JSON.stringify(x[k]))});y.u=t});save();toast(`עודכן ב-${sb.length+1} ${r.pk==='f'?'קומות':'מקומות'} ✓`,3000);rr()}
+function bDlg(){const B=bCur();if(!B)return '';const X=`<button class="x" aria-label="סגירה" onclick="closeDlg()">${XIC}</button>`,Bk=`<button type="button" class="dbk" aria-label="חזרה" onclick="goBack()">${BKI}</button>`;
+ const W=(t,b,f)=>`<div class="dlg" onclick="if(event.target===this)closeDlg()"><div class="dlgw" role="dialog" aria-modal="true" aria-label="${t}"><div class="dlgh">${Bk}<h3>${t}</h3>${X}</div><div class="dlgb">${b}</div><div class="dlgf">${f}</div></div></div>`;
+ if(S.dlg==='bsp'){const C=RPO('5').filter(c=>c.name!==FLOOR_CH&&chOk(c));return W('הוספת פרק לבניין',`<p class="muted">בחרו פרק. אם הפרק כבר קיים, ייווצר עוד אחד (למשל "חדר מדרגות 2").</p><div class="bchs">${C.map(c=>`<button type="button" class="btn sec" data-c="${esc(c.name)}" onclick="bAddSp(this.dataset.c)">${esc(c.name)}</button>`).join('')}</div>`,`<button class="btn sec" onclick="closeDlg()">ביטול</button>`)}
+ if(S.dlg==='bfl')return W('הוספת קומות',`<div class="ptg"><div><label for="bfa">מקומה</label><input id="bfa" type="number" inputmode="numeric" value="1"></div><div><label for="bfb">עד קומה</label><input id="bfb" type="number" inputmode="numeric" placeholder="למשל 12"></div></div><p class="muted">קומת קרקע = 0. קומות מרתף במינוס (‎-1, ‎-2).</p>`,`<button class="btn" id="bfgo" onclick="bAddFl()">הוספת הקומות</button><button class="btn sec" onclick="closeDlg()">ביטול</button>`);
+ if(S.dlg==='bdup'&&S.bd){const p=db.reports.find(r=>r.id===S.bd.src);if(!p)return '';const F=bdFloors();
+  return W(`שכפול ${esc(p.pname)}`,`<p>${(p.items||[]).length} ליקויים יועתקו לקומות שתבחרו. <b>רק הטקסט עובר, בלי תמונות.</b> אחר כך נכנסים לכל קומה, מוחקים את מה שלא קיים בה ומתקנים.</p>
+  <div class="card"><div class="pth">לאן לשכפל?</div>${F.length>1?`<button type="button" class="mini" onclick="bdAll()">${S.bd.sel.length===F.length?'ביטול הבחירה':'בחירת כל הקומות'}</button>`:''}<div class="ptck">${F.map(z=>`<label class="chk"><span>${esc(z.pname)}</span><input type="checkbox" ${S.bd.sel.includes(z.id)?'checked':''} onchange="bdTog('${z.id}',this.checked)"></label>`).join('')||'<p class="muted">עוד אין קומות נוספות. הוסיפו אותן כאן למטה.</p>'}</div></div>
+  <div class="card"><div class="pth">להוסיף קומות ולסמן אותן</div><div class="ptg"><div><label for="bda">מקומה</label><input id="bda" type="number" inputmode="numeric"></div><div><label for="bdb">עד קומה</label><input id="bdb" type="number" inputmode="numeric"></div></div><button class="btn sec" id="bdadd" onclick="bdRange()">הוספה וסימון</button></div>`,
+  `<button class="btn" id="bdgo" onclick="bdGo()">${bdLbl()}</button><button class="btn sec" onclick="closeDlg()">ביטול</button>`)}
+ return ''}
 // ===== חלקי בניין (קומות) בדוחות 501 =====
-const FLOOR_ONLY=['mivnim502'];
-const ptOn=r=>!!r&&grpOf(r)==='5',fOnly=()=>!isMgr()&&FLOOR_ONLY.includes(user());
+const FLOOR_ONLY=[];
+const ptOn=r=>!!r&&!r.bld&&!r.bid&&Array.isArray(r.parts)&&r.parts.length>0,fOnly=()=>!isMgr()&&FLOOR_ONLY.includes(user());
 const PTG=[['גגות עליונים',1010],['גג',1000],['חדר מדרגות ומעליות',990],['מעטפת וחזיתות',980],['לובי כניסה',-0.5],['פיתוח שטח וחצר',-40],['חניון',-50]];
 // סדר הפרקים בדוח 501: כללי ראשון, ואז מגג הבניין כלפי מטה
 const CH5=[[/^כללי/,0],[/גגות עליונים|סולרית|דודים/,10],[/^גג/,20],[/מעליות/,25],[/מדרגות/,30],[/לובאים|קומתי|קומות/,40],[/לובי|כניסה/,50],[/מועדון|מחסנים|עגלות|אופניים|כושר|קרטונים/,60],[/פיתוח|חצר/,70],[/חניון/,80],[/משאבות|מאגרים|אשפה|שוט|חשמל|גז|גנרטור/,90],[/כיבוי/,95],[/^שונות/,999]];
@@ -1340,18 +1414,19 @@ function reportView(){
   const MIC=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
   const CHK=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11l2 2 4-4"/></svg>`;
   return `<div class="rv hasdoc${S.prev?' prev':''}${S.selm?' sm':''}">
-  <div class="rhd noprint"><h1>${esc(r.address||'דוח ללא כתובת')}</h1><button type="button" class="edl" onclick="openDlg('rep')">${PEN}עריכת פרטי הדוח</button></div>
+  <div class="rhd noprint"><h1>${esc(r.address||'דוח ללא כתובת')}${r.bid?` › ${esc(r.pname||r.ch||'')}`:r.bld?' › כללי – כל הבניין':''}</h1>${r.bid?'':`<button type="button" class="edl" onclick="openDlg('rep')">${PEN}עריכת פרטי ${r.bld?'הבניין':'הדוח'}</button>`}</div>
   <div class="racts noprint">${S.prev?`<button class="btn sec pvb" onclick="S.prev=false;render()">‹ חזרה לליקויים</button>`:`<button class="btn" id="addb" onclick="openIt(-1)">${IC.plus}הוספת ליקוי</button><button class="btn sec" id="vbtn" onclick="voiceAdd()">${MIC}<span>ליקוי בהקלטה</span></button>`}<button class="btn sec repset" id="setb" onclick="repMenu('${r.id}',this)">${GEAR}הגדרות</button></div>
-  ${S.prev?'':`<div class="minis noprint"><button class="mini scanb" id="scanb" onclick="scanStart()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>סריקה</button>${r.items.length&&!S.selm?`<button class="mini" id="selb" onclick="selMode(true)">${AI.del}מחיקת סעיפים</button>${(()=>{const n=r.items.filter(x=>(x.inote||'').trim()).length;return n||S.inf?`<button class="mini${S.inf?' on':''}" id="infb" aria-pressed="${!!S.inf}" onclick="S.inf=!S.inf;render(true)">${S.inf?'כל הסעיפים':`הערות פנימיות (${n})`}</button>`:''})()}`:''}</div>`}
+  ${S.prev?'':`<div class="minis noprint"><button class="mini scanb" id="scanb" onclick="scanStart()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>סריקה</button>${r.bid&&r.items.length&&!S.selm?`<button class="mini" id="bdupb" onclick="${r.pk==='f'?`bDupOpen('${r.id}')`:`bDupSp('${r.id}')`}">${AI.dup}${r.pk==='f'?'שכפול לקומות אחרות':'שכפול'}</button>`:''}${r.items.length&&!S.selm?`<button class="mini" id="selb" onclick="selMode(true)">${AI.del}מחיקת סעיפים</button>${(()=>{const n=r.items.filter(x=>(x.inote||'').trim()).length;return n||S.inf?`<button class="mini${S.inf?' on':''}" id="infb" aria-pressed="${!!S.inf}" onclick="S.inf=!S.inf;render(true)">${S.inf?'כל הסעיפים':`הערות פנימיות (${n})`}</button>`:''})()}`:''}</div>`}
   ${fuBar(r)}
   ${S.prev?'':ptBar(r)}
-  ${S.prev?'':tplBlock(r)+declCard(r)}
+  ${S.prev||r.bid?'':tplBlock(r)+declCard(r)}
   <div class="edit">
   ${r.items.length?overview(r):empty('עוד לא נוספו ליקויים','לחצו על "הוספת ליקוי" ובחרו פרק, תת-פרק וסעיף מהמאגר.')}
     ${isMgr()?'<button class="btn red" onclick="delReport()">מחק דוח</button>':''}</div>
   ${docHtml(r,tp)}</div>`;
 }
-function dlgHtml(){const r=R();if(!r)return '';
+function dlgHtml(){if(!S.rid&&S.bid)return bDlg();const r=R();if(!r)return '';
+  if(['bdup','bsp','bfl'].includes(S.dlg))return bDlg();
   if(S.dlg==='rep'){const tp=db.tpls.find(t=>t.id===r.tpl);const fld=(k,l,t='text')=>`<div><label>${l}</label><input type="${t}" value="${esc(r[k])}" oninput="ru('${k}',this.value)"></div>`;
    return `<div class="dlg" onclick="if(event.target===this)closeDlg()"><div class="dlgw" role="dialog" aria-modal="true" aria-label="עריכת פרטי הדוח"><div class="dlgh"><button type="button" class="dbk" aria-label="חזרה" onclick="goBack()">${BKI}</button><h3>עריכת פרטי הדוח</h3><button class="x" aria-label="סגירה" onclick="closeDlg()">${XIC}</button></div><div class="dlgb">
    <div class="card" id="top"><div class="fgrid">${fld('address','כתובת')}${fld('client','שם לקוח')}${fld('phone','טלפון','tel')}${fld('email','אימייל','email')}${fld('date','תאריך')}${fld('tech','טכנאי')}<div><label>תבנית</label><select onchange="tplSet(this.value)"><option value="">ללא תבנית</option>${tplsFor(r).map(t=>`<option value="${t.id}" ${r.tpl===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div></div><label class="chk"><span>דוח מאסטר (תבנית)</span><input type="checkbox" ${r.master?'checked':''} onchange="ru('master',this.checked)"></label></div>${fieldsBlock(r)}${propCard(r,tp)}
@@ -1359,15 +1434,15 @@ function dlgHtml(){const r=R();if(!r)return '';
   if(S.dlg==='pt'||S.dlg==='ptdup')return ptDlg(r);
   if(S.dlg==='it'&&S.dx){const n=S.di<0;
    return `<div class="dlg full"><div class="dlgw" role="dialog" aria-modal="true" aria-label="הוספת או עריכת ליקוי"><div class="dlgh"><button type="button" class="dbk" aria-label="חזרה" onclick="goBack()">${BKI}</button><h3>${n?'הוספת ליקוי':`עריכת ליקוי ${S.di+1}`}</h3><button class="x" aria-label="סגירה" onclick="closeDlg()">${XIC}</button></div>${scanBarHtml()}<div class="dlgb" id="itd"><div class="inn">${itemCard(S.dx,-1)}</div></div>
-   <div class="dlgf">${S.scan?`<button class="btn" id="saveit" onclick="saveIt()">שמירה והבא</button><button class="btn sec" id="skipb" onclick="scanSkip()">דלג</button><button class="btn sec" onclick="scanEnd()">סיום סריקה</button>`:`<button class="btn" id="saveit" onclick="saveIt()">שמירת ליקוי</button><button class="btn sec" onclick="cancelIt()">ביטול</button>${n?'':`<button class="btn red" onclick="delIt()">מחיקה</button>`}`}</div>${!n&&ptOn(r)&&ptSibs(r,S.dx,S.di).length?`<div class="dlgf ptap"><button class="btn sec" id="ptapb" onclick="ptApply()">שמירה והחלה על כל הקומות (${ptSibs(r,S.dx,S.di).length+1})</button></div>`:''}</div></div>`}
+   <div class="dlgf">${S.scan?`<button class="btn" id="saveit" onclick="saveIt()">שמירה והבא</button><button class="btn sec" id="skipb" onclick="scanSkip()">דלג</button><button class="btn sec" onclick="scanEnd()">סיום סריקה</button>`:`<button class="btn" id="saveit" onclick="saveIt()">שמירת ליקוי</button><button class="btn sec" onclick="cancelIt()">ביטול</button>${n?'':`<button class="btn red" onclick="delIt()">מחיקה</button>`}`}</div>${!n&&isP(r)&&bSibs(r,S.dx).length?`<div class="dlgf ptap"><button class="btn sec" id="ptapb" onclick="bApply()">שמירה והחלה על כל ${r.pk==='f'?'הקומות':'העותקים'} (${bSibs(r,S.dx).length+1})</button></div>`:''}${!n&&ptOn(r)&&ptSibs(r,S.dx,S.di).length?`<div class="dlgf ptap"><button class="btn sec" id="ptapb" onclick="ptApply()">שמירה והחלה על כל הקומות (${ptSibs(r,S.dx,S.di).length+1})</button></div>`:''}</div></div>`}
   return ''}
 function openDlg(k){S.dlg=k;rr()}
 const itNew=()=>S.dx&&S.di<0&&(S.dx.cat||plain(S.dx.desc||'')||plain(S.dx.loc||'')||allPh(S.dx).length||(S.dx.recA||[]).some(a=>plain(a))),itChg=()=>S.dx&&S.di>=0&&JSON.stringify(S.dx)!==S.dx0;
 function cancelIt(){if((itNew()||itChg())&&!confirm(S.di<0?'לבטל את הליקוי? מה שמילאתם לא יישמר.':'לבטל את השינויים בליקוי?'))return;S.scan=null;S.dlg=null;S.dx=null;rr()}
 function closeDlg(){if(S.dlg==='it'&&R()&&(itNew()||itChg())){const n=S.di<0;if(!optMiss(S.dx))S.scan=null;if(!saveIt())return;toast(n?'הליקוי נוסף לדוח ✓':'השינויים בליקוי נשמרו ✓',2500);return}S.scan=null;S.dlg=null;S.dx=null;rr()}
 function openIt(i){if(S.selm&&i>=0){selTog(i);return}S.di=i;S.dorig=i<0?'':JSON.stringify(R().items[i]);S.dx=itNorm(i<0?NI():JSON.parse(S.dorig));if(i<0&&ptOn(R()))S.dx.pt=ptCur(R());['qty','unit','cost'].forEach(k=>{if(typeof S.dx[k]==='number')S.dx[k]=String(S.dx[k])});S.dx0=JSON.stringify(S.dx);S.dlg='it';rr()}
-function saveIt(){const r=R();if(!r){S.dlg=null;S.dx=null;rr();return true}if(ptOn(r)&&fOnly()&&!itVis(r,S.dx)){alert('יש לבחור קומה לליקוי לפני השמירה.');const e=$('ptin');if(e)e.focus();return false}const mq=optMiss(S.dx);if(mq){alert(`יש לבחור אפשרות ב"${fLab(S.dx,mq)}" לפני השמירה.\nבלי בחירה הליקוי לא יישמר. (כדי לצאת בלי לשמור: ביטול)`);const e=$('oq-'+mq);if(e)e.scrollIntoView({block:'center',behavior:'smooth'});return false}if(S.di<0)r.items.push(S.dx);else r.items[S.di]=S.dx;save();S.dlg=null;S.dx=null;if(S.scan){scanGo();return true}rr();return true}
-function delIt(){if(!confirm('למחוק את הליקוי מהדוח?'))return;S.scan=null;if(S.di>=0&&R())R().items.splice(S.di,1);save();S.dlg=null;S.dx=null;rr()}
+function saveIt(){const r=R();if(!r){S.dlg=null;S.dx=null;rr();return true}if(ptOn(r)&&fOnly()&&!itVis(r,S.dx)){alert('יש לבחור קומה לליקוי לפני השמירה.');const e=$('ptin');if(e)e.focus();return false}const mq=optMiss(S.dx);if(mq){alert(`יש לבחור אפשרות ב"${fLab(S.dx,mq)}" לפני השמירה.\nבלי בחירה הליקוי לא יישמר. (כדי לצאת בלי לשמור: ביטול)`);const e=$('oq-'+mq);if(e)e.scrollIntoView({block:'center',behavior:'smooth'});return false}if(mrg(r)){S.dx.id=S.dx.id||iid();S.dx.u=Date.now()}if(S.di<0)r.items.push(S.dx);else r.items[S.di]=S.dx;save();S.dlg=null;S.dx=null;if(S.scan){scanGo();return true}rr();return true}
+function delIt(){if(!confirm('למחוק את הליקוי מהדוח?'))return;S.scan=null;if(S.di>=0&&R()){itDelMark(R(),[R().items[S.di]]);R().items.splice(S.di,1)}save();S.dlg=null;S.dx=null;rr()}
 function jump(id){closeMenu();S.prev=false;if(id==='top'||id==='propc'){S.dlg='rep';rr();const e=$(id);if(e)e.scrollIntoView({block:'start'})}else openIt(+id.slice(2))}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.dlg&&!$('ov'))closeDlg()});
 /* ---------- ביקור חוזר ---------- */
@@ -1417,7 +1492,7 @@ function pdfFoot(i,n,FL,wmm,hmm){const k=8,cv=document.createElement('canvas');c
  g.fillStyle='#555';g.direction='rtl';g.textBaseline='top';g.font='26px Arial, sans-serif';g.textAlign='right';g.fillText(`עמוד ${i} מתוך ${n}`,cv.width-4,16);
  g.textAlign='left';g.direction='ltr';FL.forEach((l,j)=>{g.save();g.direction='rtl';g.textAlign='left';g.fillText(l,4,16+j*36);g.restore()});
  return cv.toDataURL('image/png')}
-async function makePdf(r,prog,pv){await loadH2P();await phEnsure(r);
+async function makePdf(r,prog,pv){if(r&&r.bld)r=bldMerged(r);await loadH2P();await phEnsure(r);
  // נייר מכתבים: הלוגו בראש כל עמוד, ופרטי קשר ומספר עמוד בתחתית (כמו בדוחות לדוגמה)
  const T0=db.tpls.find(t=>t.id===r.tpl)||BASIC,C0=T0.cfg||{},FL=String(C0.foot||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3);
  let LG=null,LGD='';if(C0.lh){const ls=T0.secs.find(z=>z.on&&z.k==='image'&&z.t.trim()==='לוגו'&&z.img);if(ls){const im=new Image();im.src=pu(ls.img);try{await im.decode()}catch(e){}
@@ -1905,7 +1980,7 @@ function fieldLogo(r){const f=db.fields.find(x=>x.type==='logo'&&x.on&&!x.intern
 /* עמוד שער כמו בדוחות לדוגמה: כותרת גדולה באמצע, ומתחת "נערך על ידי" */
 function covHtml(x){const p=x.split(/\n\s*\n/),t=(p.shift()||'').trim(),b=p.join('\n\n').trim();return t||b?`<div class="dcov"><h1>${esc(t).replace(/\n/g,'<br>')}</h1>${b?`<p>${esc(b).replace(/\n/g,'<br>')}</p>`:''}</div>`:''}
 function COV0(){return 'דו"ח ביקורת ליקויים -\nחוות דעת מהנדס מומחה\n\nנערך על ידי: מהנדס ישראל ישראלי'}
-function docHtml(r,t){const c=t.cfg,PO=ptOn(r)&&Array.isArray(r.parts)&&r.parts.length>0,its=PO?r.items.filter(x=>itVis(r,x)):r.items,cost=x=>x.st==='טופל'?0:parseFloat(x.cost)||0,sa=db.fields.find(f=>f.id==='showatt'),noAtt=sa&&sa.on&&(r.f||{}).showatt===false;let fdone=false;
+function docHtml(r,t){if(r&&r.bld)r=bldMerged(r);const c=t.cfg,PO=ptOn(r)&&Array.isArray(r.parts)&&r.parts.length>0,its=PO?r.items.filter(x=>itVis(r,x)):r.items,cost=x=>x.st==='טופל'?0:parseFloat(x.cost)||0,sa=db.fields.find(f=>f.id==='showatt'),noAtt=sa&&sa.on&&(r.f||{}).showatt===false;let fdone=false;
  const sub=its.reduce((s,x)=>s+cost(x),0),sup=sub*c.sup/100,unx=sub*c.unx/100,pre=sub+sup+unx,vat=pre*c.vat/100;
  const q=x=>parseFloat(x.qty)||1, COL=c.colors||{},bg=k=>okc(COL[k])?` style="background:${COL[k]};padding:2pt 4pt;border-radius:2pt"`:'',P=(l,v,c='',k='')=>plain(v)?`<p class="${c}"${bg(k)}><b>${esc(l)} </b>${rich(v)}</p>`:'';
  const SB=subOf(c),TL=SB?Object.fromEntries(SB.map(z=>[z.k,String(z.l||'').trim()])):{},OFF=SB?new Set(SB.filter(z=>!z.on).map(z=>z.k)):new Set();
@@ -1973,7 +2048,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 43 · 18.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 44 · 19.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
@@ -2013,31 +2088,31 @@ async function phFetch(ids,step){ids=ids.filter(id=>!PH[id]);let got=0,i=0;const
 async function phEnsure(r){if(!SESS||!SESS.tok||SESS.local||!navigator.onLine)return;const o={};Object.keys(db).forEach(k=>{if(!['reports','repo','repo5'].includes(k))o[k]=db[k]});
  const ids=[...phIds(JSON.stringify(r)+JSON.stringify(o),new Set())].filter(id=>!PH[id]);if(ids.length)await phFetch(ids)}
 const phIds=(t,set)=>{const re=/"ph:([A-Za-z0-9_-]{1,60})"/g;let m;while((m=re.exec(t)))set.add(m[1]);return set};
-function syMine(r){return !r.demo&&(isMgr()||r.owner===user())}
+function syMine(r){return !r.demo&&(isMgr()||r.owner===user()||(isP(r)&&chVisU(r.ch)))}
 function syDirty(){if(!SESS)return false;if((SY.del||[]).length)return true;return db.reports.some(r=>syMine(r)&&(SY.h||{})[r.id]!==fnv(repJ(r)))}
 SYNC_ON=true;
 function syncSoon(ms=4000){if(!SESS||!SESS.tok)return;clearTimeout(SYT);SYT=setTimeout(syncNow,ms)}
 async function syncNow(){if(SYB||!SESS||!SESS.tok||!navigator.onLine){syncBadge();return}SYB=true;syncBadge();
  try{if(SY.u!==SESS.u)SY={u:SESS.u,since:0,h:{},sh:{},sv:{},del:[]};SY.h=SY.h||{};SY.sh=SY.sh||{};SY.sv=SY.sv||{};
   const out=[],sent={},ph=new Set(),shared={},shs={},first=!SY.since;
-  db.reports.forEach(r=>{if(!syMine(r))return;if(!r.owner)r.owner=SESS.u;const j=repJ(r),h=fnv(j);if(SY.h[r.id]!==h){r.upd=Date.now();out.push(r);sent[r.id]=h;phIds(j,ph)}});
+  db.reports.forEach(r=>{if(!syMine(r))return;if(!r.owner)r.owner=SESS.u;itIds(r);const j=repJ(r),h=fnv(j);if(SY.h[r.id]!==h){r.upd=Date.now();out.push(r);sent[r.id]=h;phIds(j,ph)}});
   // מכשיר חדש של המנהל: קודם מקבלים מהשרת את המאגר והתבניות, ולא דורסים אותם בברירת המחדל של המכשיר
   if(isMgr()&&!first)SHK.forEach(k=>{if(db[k]===undefined)return;const j=JSON.stringify(db[k]),h=fnv(j);if(SY.sh[k]!==h){shared[k]=db[k];shs[k]=h;phIds(j,ph)}});
   const del=[...(SY.del||[])];
   const r=await apiCall('sync',{method:'POST',body:{since:SY.since||0,reports:out,del,shared,sv:Object.fromEntries(Object.keys(shared).map(k=>[k,SY.sv[k]||0])),ph:[...ph]},ms:90000});
   if(r.s===401){SESS.tok=null;sessSave();SY.err='login';return}
   if(r.s!==200){SY.err='net';return}
-  const j=r.j,rej=j.rej||[];rej.forEach(k=>delete shs[k]);Object.assign(SY.h,sent);Object.assign(SY.sh,shs);Object.assign(SY.sv,j.sv||{});SY.del=(SY.del||[]).filter(id=>!del.includes(id));
+  const j=r.j,rej=j.rej||[],o5=SY.sv.repo5;rej.forEach(k=>delete shs[k]);Object.assign(SY.h,sent);Object.assign(SY.sh,shs);Object.assign(SY.sv,j.sv||{});SY.del=(SY.del||[]).filter(id=>!del.includes(id));
   for(const id of j.need||[]){const u=PH[id];if(u&&/^data:image\/(png|jpe?g|webp|gif);base64,/.test(u))await apiCall('ph/'+id,{method:'PUT',raw:u,ms:60000})}
   let ch=false;const busy=S.dlg&&S.rid;
-  for(const x of j.reports||[]){if(!x||!x.id||(busy&&x.id===S.rid))continue;const i=db.reports.findIndex(z=>z.id===x.id),loc=i>=0?db.reports[i]:null;
+  for(const x of j.reports||[]){if(!x||!x.id)continue;if(busy&&x.id===S.rid){if(mrg(x))SY.h[x.id]='~';continue}const i=db.reports.findIndex(z=>z.id===x.id),loc=i>=0?db.reports[i]:null;
    if(loc&&fnv(repJ(loc))!==(sent[x.id]||SY.h[x.id]))continue;
    if(i>=0)db.reports[i]=x;else db.reports.push(x);SY.h[x.id]=fnv(repJ(x));ch=true}
   for(const id of j.del||[]){const i=db.reports.findIndex(z=>z.id===id);if(i>=0&&!(busy&&id===S.rid)){db.reports.splice(i,1);ch=true;if(S.rid===id)S.rid=null}delete SY.h[id]}
   for(const [k,v] of Object.entries(j.shared||{})){if(!SHK.includes(k)||v==null)continue;const h=fnv(JSON.stringify(v));if(isMgr()&&!first&&!rej.includes(k)&&db[k]!==undefined&&fnv(JSON.stringify(db[k]))!==(shs[k]||SY.sh[k]))continue;db[k]=v;SY.sh[k]=h;ch=true}
   if(j.feat)lsSet('myreports_feat',j.feat);
   if(j.user){SESS.name=j.user.name;SESS.role=j.user.role;SESS.hist=j.user.hist;sessSave()}
-  SY.since=j.now;SY.at=Date.now();SY.err='';
+  SY.since=j.now;SY.at=Date.now();SY.err='';if(!isMgr()&&myGrp()==='5'&&o5&&(j.sv||{}).repo5&&j.sv.repo5!==o5){SY.since=0;syncSoon(1500)}
   if(ch){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
   // תמונות שחסרות במכשיר
   const miss=[...phIds(JSON.stringify(db.reports)+JSON.stringify(SHK.map(k=>db[k])),new Set())].filter(id=>!PH[id]).slice(0,1500);
@@ -2054,11 +2129,11 @@ addEventListener('online',()=>syncSoon(500));addEventListener('offline',syncBadg
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SESS&&SESS.tok)syncSoon(300)});
 /* כפתור חזרה: בכל מסך שאינו רשימת הדוחות, וגם כפתור החזרה של הטלפון */
 const BKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-function atHome(){return !$('ov')&&!S.dlg&&!S.prev&&!S.draft&&!S.rid&&!S.tid&&!(S.path&&S.path.length)&&S.tab==='reports'}
+function atHome(){return !$('ov')&&!S.dlg&&!S.prev&&!S.draft&&!S.rid&&!S.bid&&!S.tid&&!(S.path&&S.path.length)&&S.tab==='reports'}
 function goBack(){if($('tour'))return;
  if($('ov')){if(PE&&$('ov').classList.contains('ped')&&(PE.sh.length||PE.hist.length)&&!confirm('לצאת מעריכת התמונה בלי לשמור את הסימונים?'))return;if(PE&&$('ov').classList.contains('ped'))PE=null;closeMenu();navSync();return}
  if(S.dlg){closeDlg();navSync();return}
- if(S.prev)S.prev=false;else if(S.tab==='tpl'&&S.tid)S.tid=null;else if(S.tab==='repo'&&S.path&&S.path.length){S.path=S.path.slice(0,-1);S.draft=null}else if(S.draft)S.draft=null;else if(S.rid)S.rid=null;else if(S.tab!=='reports'){tab('reports');return}
+ if(S.prev)S.prev=false;else if(S.tab==='tpl'&&S.tid)S.tid=null;else if(S.tab==='repo'&&S.path&&S.path.length){S.path=S.path.slice(0,-1);S.draft=null}else if(S.draft)S.draft=null;else if(S.rid)S.rid=null;else if(S.bfl)S.bfl=false;else if(S.bid)S.bid=null;else if(S.tab!=='reports'){tab('reports');return}
  render()}
 let NAVB=0;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov')&&!$('ov').classList.contains('ped'))closeMenu()});
@@ -2072,11 +2147,11 @@ function render(quiet){
   if(!isMgr()&&S.tab!=='reports')S.tab='reports';
   ['reports','repo','tpl','users','set'].forEach(t=>{const b=$('n-'+t);if(!b)return;b.className=S.tab===t?'on':'';b.hidden=t!=='reports'&&!isMgr()});
   $('sub').innerHTML=`${esc(myName())}<small>${isMgr()?'מנהל':'טכנאי'} · ${esc(user())}</small>${syncLine()}`;
-  const sf=$('sidef');if(sf)sf.innerHTML=S.tab==='reports'&&!S.rid?filtHtml():'';
-  $('app').innerHTML=bkBar()+(S.tab==='users'?usersView():S.tab==='set'?setView():S.tab==='repo'?repoView():S.tab==='tpl'?(S.tid?tplEdit():tplView()):S.rid?reportView():reportsView());
+  const sf=$('sidef');if(sf)sf.innerHTML=S.tab==='reports'&&!S.rid&&!S.bid?filtHtml():'';
+  $('app').innerHTML=bkBar()+(S.tab==='users'?usersView():S.tab==='set'?setView():S.tab==='repo'?repoView():S.tab==='tpl'?(S.tid?tplEdit():tplView()):S.rid?reportView():S.bid?bldView():reportsView());
   if($('usage'))usage();
   let dc=$('dlgc');if(!dc){dc=document.createElement('div');dc.id='dlgc';document.body.appendChild(dc)}
-  dc.innerHTML=S.tab==='reports'&&S.rid&&S.dlg?dlgHtml():'';document.body.classList.toggle('dlgo',!!dc.innerHTML);
+  dc.innerHTML=S.tab==='reports'&&(S.rid||S.bid)&&S.dlg?dlgHtml():'';document.body.classList.toggle('dlgo',!!dc.innerHTML);
   navSync();if(quiet)return;
   const m=$('app');m.classList.remove('v');void m.offsetWidth;m.classList.add('v');
   window.scrollTo(0,0);
