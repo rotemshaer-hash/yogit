@@ -1481,7 +1481,21 @@ function pdfFoot(i,n,FL,wmm,hmm){const k=8,cv=document.createElement('canvas');c
  g.fillStyle='#555';g.direction='rtl';g.textBaseline='top';g.font='26px Arial, sans-serif';g.textAlign='right';g.fillText(`עמוד ${i} מתוך ${n}`,cv.width-4,16);
  g.textAlign='left';g.direction='ltr';FL.forEach((l,j)=>{g.save();g.direction='rtl';g.textAlign='left';g.fillText(l,4,16+j*36);g.restore()});
  return cv.toDataURL('image/png')}
-async function makePdf(r,prog,pv){if(r&&r.bld)r=bldMerged(r);await loadH2P();await phEnsure(r);
+/* מהירות: בכל צילום משכפלים רק את מה שנמצא באזור העמודים האלה. מה שמעליו מוחלף ברווח באותו גובה, ומה שמתחתיו לא משוכפל בכלל.
+   אם המיקום לא יוצא זהה בדיוק, מצלמים את הדוח המלא כמו קודם */
+async function pdfShot(doc,y0,h,opt){const y1=y0+h,M=40,D0=doc.getBoundingClientRect().top,skip=new Set();let anc=null,t0=0;
+ const blk=c=>{const d=getComputedStyle(c).display;return (d==='block'||d==='table'||d==='table-row-group'||d==='list-item'||d==='flow-root')&&![...c.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim())};
+ const go=e=>{for(const c of e.children){const q=c.getBoundingClientRect(),t=q.top-D0,b=q.bottom-D0;if(getComputedStyle(c).position==='absolute'||getComputedStyle(c).position==='fixed'){continue}
+  if(b<y0-M||t>y1+M){skip.add(c);continue}if((t<y0-M||b>y1+M)&&c.children.length&&blk(c)){go(c);continue}if(!anc){anc=c;t0=t}}};
+ try{go(doc)}catch(e){skip.clear()}
+ if(!skip.size||!anc)return html2canvas(doc,opt(y0,h));
+ anc.setAttribute('data-pa','1');let bad=false;const o=opt(y0,h,el=>{const a=el.querySelector('[data-pa]');if(!a){bad=true;return}const sp=el.ownerDocument.createElement('div');sp.style.cssText='height:0;margin:0;padding:0;border:0;overflow:hidden';el.insertBefore(sp,el.firstChild);
+  const top=()=>a.getBoundingClientRect().top-el.getBoundingClientRect().top;for(let k=0;k<3;k++){const d=t0-top();if(Math.abs(d)<.5)break;const v=(parseFloat(sp.style.height)||0)+d;if(v<0){bad=true;break}sp.style.height=v+'px'}if(Math.abs(t0-top())>=.5)bad=true});
+ const ig=o.ignoreElements;o.ignoreElements=e=>skip.has(e)||ig(e);
+ try{const cv=await html2canvas(doc,o);if(!bad)return cv}finally{anc.removeAttribute('data-pa')}
+ return html2canvas(doc,opt(y0,h))}
+async function makePdf(r,prog,pv){PDFNOW++;try{return await makePdf0(r,prog,pv)}finally{PDFNOW--}}
+async function makePdf0(r,prog,pv){if(r&&r.bld)r=bldMerged(r);await Promise.all([loadH2P(),phEnsure(r)]);
  // נייר מכתבים: הלוגו בראש כל עמוד, ופרטי קשר ומספר עמוד בתחתית (כמו בדוחות לדוגמה)
  const T0=db.tpls.find(t=>t.id===r.tpl)||BASIC,C0=T0.cfg||{},FL=String(C0.foot||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3);
  let LG=null,LGD='';if(C0.lh){const ls=T0.secs.find(z=>z.on&&z.k==='image'&&z.t.trim()==='לוגו'&&z.img);if(ls){const im=new Image();im.src=pu(ls.img);try{await im.decode()}catch(e){}
@@ -1497,7 +1511,7 @@ async function makePdf(r,prog,pv){if(r&&r.bld)r=bldMerged(r);await loadH2P();awa
   if(LG)doc.querySelectorAll('img.dlogo').forEach(i=>(i.closest('section')||i).remove());
   doc.querySelectorAll('.dcov').forEach(e=>e.style.minHeight=Math.floor(PX*.85)+'px');
   rtlFix(doc);
-  await Promise.all([...doc.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));
+  await Promise.all([...doc.querySelectorAll('img')].map(i=>i.complete?0:new Promise(res=>{i.addEventListener('load',res,{once:true});i.addEventListener('error',res,{once:true})})));
   const fam=getComputedStyle(doc).fontFamily.split(',')[0].replace(/["']/g,'').trim();
   // בכל צילום: מעתיקים רק את הדוח ומחכים שהגופן ייטען, כדי שהמידות יהיו זהות בין הצילומים
   const ready=async d=>{try{await Promise.all(['400','700'].map(w=>d.fonts.load(`${w} 16px "${fam}"`,'אב')));await d.fonts.ready}catch(e){}};
@@ -1525,7 +1539,7 @@ async function makePdf(r,prog,pv){if(r&&r.bld)r=bldMerged(r);await loadH2P();awa
   const CH=[];{let s=0;for(let j=1;j<=PP.length;j++)if(j===PP.length||(PP[j][1]-PP[s][0])*SC*W*SC>12e6){CH.push([s,j]);s=j}}
   let BIG=null,BA=0,BI=-1;
   for(let i=0;i<PP.length;i++){const [a,b]=PP[i];if(prog)prog(i+1,PP.length);
-   const ci=CH.findIndex(([s,e])=>i>=s&&i<e);if(ci!==BI){BI=ci;BA=PP[CH[ci][0]][0];BIG=null;BIG=await html2canvas(doc,opt(BA,PP[CH[ci][1]-1][1]-BA))}
+   const ci=CH.findIndex(([s,e])=>i>=s&&i<e);if(ci!==BI){BI=ci;BA=PP[CH[ci][0]][0];BIG=null;const BH=PP[CH[ci][1]-1][1]-BA;BIG=await pdfShot(doc,BA,BH,opt)}
    const cv=document.createElement('canvas');cv.width=BIG.width;cv.height=Math.round((b-a)*SC);cv.getContext('2d').drawImage(BIG,0,Math.round((a-BA)*SC),cv.width,cv.height,0,0,cv.width,cv.height);
    if(i)pdf.addPage();if(LHD)pdf.addImage(LHD,'JPEG',0,0,210,297,'lhd','FAST');pdf.addImage(cv.toDataURL('image/jpeg',.82),'JPEG',MS,MT,PW,(b-a)/W*PW,undefined,'FAST');
    if(HEB){const k=PW/W;pdf.setFont('heb');for(const u of RUNS){const cy=(u.t+u.b)/2;if(cy<a||cy>=b)continue;const h=(u.b-u.t)*k;pdf.setFontSize(Math.max(4,h*.72*72/25.4));try{pdf.text(u.s,MS+u.r*k,MT+(u.b-a)*k-h*.24,{align:'right',renderingMode:'invisible'})}catch(e){}}}
@@ -2037,7 +2051,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 45 · 19.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 46 · 19.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
@@ -2072,10 +2086,11 @@ const fnv=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=
 const repJ=r=>{const c={...r};delete c.upd;return JSON.stringify(c)};
 const SHK=['repo','repo5','tpls','fields','chips','locs'];
 // הורדת תמונות חסרות מהשרת, כמה במקביל
-async function phFetch(ids,step){ids=ids.filter(id=>!PH[id]);let got=0,i=0;const one=async()=>{while(i<ids.length){const id=ids[i++];try{const q=await apiCall('ph/'+id,{text:1,ms:30000});if(q.s===200&&typeof q.j==='string'&&PHOK.test(q.j)){PH[id]=q.j;if(IDB)await phWait(q.j,id);got++;if(step)step(got)}}catch(e){}}};
- await Promise.all(Array.from({length:Math.min(6,ids.length)},one));return got}
+let PDFNOW=0;
+async function phFetch(ids,step,pri){ids=ids.filter(id=>!PH[id]);let got=0,i=0;const one=async()=>{while(i<ids.length){while(PDFNOW&&!pri)await new Promise(r=>setTimeout(r,400));const id=ids[i++];if(PH[id])continue;try{const q=await apiCall('ph/'+id,{text:1,ms:30000});if(q.s===200&&typeof q.j==='string'&&PHOK.test(q.j)){PH[id]=q.j;if(IDB)await phWait(q.j,id);got++;if(step)step(got)}}catch(e){}}};
+ await Promise.all(Array.from({length:Math.min(pri?10:6,ids.length)},one));return got}
 async function phEnsure(r){if(!SESS||!SESS.tok||SESS.local||!navigator.onLine)return;const o={};Object.keys(db).forEach(k=>{if(!['reports','repo','repo5'].includes(k))o[k]=db[k]});
- const ids=[...phIds(JSON.stringify(r)+JSON.stringify(o),new Set())].filter(id=>!PH[id]);if(ids.length)await phFetch(ids)}
+ const ids=[...phIds(JSON.stringify(r)+JSON.stringify(o),new Set())].filter(id=>!PH[id]);if(ids.length)await phFetch(ids,null,1)}
 const phIds=(t,set)=>{const re=/"ph:([A-Za-z0-9_-]{1,60})"/g;let m;while((m=re.exec(t)))set.add(m[1]);return set};
 function syMine(r){return !r.demo&&(isMgr()||r.owner===user()||(isP(r)&&chVisU(r.ch)))}
 function syDirty(){if(!SESS)return false;if((SY.del||[]).length)return true;return db.reports.some(r=>syMine(r)&&(SY.h||{})[r.id]!==fnv(repJ(r)))}
@@ -2088,21 +2103,23 @@ async function syncNow(){if(SYB||!SESS||!SESS.tok||!navigator.onLine){syncBadge(
   // מכשיר חדש של המנהל: קודם מקבלים מהשרת את המאגר והתבניות, ולא דורסים אותם בברירת המחדל של המכשיר
   if(isMgr()&&!first)SHK.forEach(k=>{if(db[k]===undefined)return;const j=JSON.stringify(db[k]),h=fnv(j);if(SY.sh[k]!==h){shared[k]=db[k];shs[k]=h;phIds(j,ph)}});
   const del=[...(SY.del||[])];
-  const r=await apiCall('sync',{method:'POST',body:{since:SY.since||0,reports:out,del,shared,sv:Object.fromEntries(Object.keys(shared).map(k=>[k,SY.sv[k]||0])),ph:[...ph]},ms:90000});
+  const r=await apiCall('sync',{method:'POST',body:{since:SY.since||0,reports:out,del,shared,sv:Object.fromEntries(Object.keys(shared).map(k=>[k,(db.__sv||{})[k]||0])),ph:[...ph]},ms:90000});
   if(r.s===401){SESS.tok=null;sessSave();SY.err='login';return}
   if(r.s!==200){SY.err='net';return}
-  const j=r.j,rej=j.rej||[],o5=SY.sv.repo5;rej.forEach(k=>delete shs[k]);Object.assign(SY.h,sent);Object.assign(SY.sh,shs);Object.assign(SY.sv,j.sv||{});SY.del=(SY.del||[]).filter(id=>!del.includes(id));
+  let ch=false;const j=r.j,rej=j.rej||[],o5=SY.sv.repo5;rej.forEach(k=>delete shs[k]);Object.assign(SY.h,sent);Object.assign(SY.sh,shs);const NSV=j.sv||{};db.__sv=db.__sv||{};Object.keys(shs).forEach(k=>{if(NSV[k]){SY.sv[k]=NSV[k];db.__sv[k]=NSV[k];ch=true}});SY.del=(SY.del||[]).filter(id=>!del.includes(id));
   for(const id of j.need||[]){const u=PH[id];if(u&&/^data:image\/(png|jpe?g|webp|gif);base64,/.test(u))await apiCall('ph/'+id,{method:'PUT',raw:u,ms:60000})}
-  let ch=false;const busy=S.dlg&&S.rid;
+  const busy=S.dlg&&S.rid;
   for(const x of j.reports||[]){if(!x||!x.id)continue;if(busy&&x.id===S.rid){if(mrg(x))SY.h[x.id]='~';continue}const i=db.reports.findIndex(z=>z.id===x.id),loc=i>=0?db.reports[i]:null;
    if(loc&&fnv(repJ(loc))!==(sent[x.id]||SY.h[x.id]))continue;
    if(i>=0)db.reports[i]=x;else db.reports.push(x);SY.h[x.id]=fnv(repJ(x));ch=true}
   for(const id of j.del||[]){const i=db.reports.findIndex(z=>z.id===id);if(i>=0&&!(busy&&id===S.rid)){db.reports.splice(i,1);ch=true;if(S.rid===id)S.rid=null}delete SY.h[id]}
-  for(const [k,v] of Object.entries(j.shared||{})){if(!SHK.includes(k)||v==null)continue;const h=fnv(JSON.stringify(v));if(isMgr()&&!first&&!rej.includes(k)&&db[k]!==undefined&&fnv(JSON.stringify(db[k]))!==(shs[k]||SY.sh[k]))continue;db[k]=v;SY.sh[k]=h;ch=true}
+  for(const [k,v] of Object.entries(j.shared||{})){if(!SHK.includes(k)||v==null)continue;const h=fnv(JSON.stringify(v));if(isMgr()&&!first&&!rej.includes(k)&&db[k]!==undefined&&fnv(JSON.stringify(db[k]))!==(shs[k]||SY.sh[k]))continue;db[k]=v;SY.sh[k]=h;if(NSV[k]){SY.sv[k]=NSV[k];db.__sv[k]=NSV[k]}ch=true}
   if(j.feat)lsSet('myreports_feat',j.feat);
   if(j.user){SESS.name=j.user.name;SESS.role=j.user.role;SESS.hist=j.user.hist;sessSave()}
   SY.since=j.now;SY.at=Date.now();SY.err='';if(!isMgr()&&myGrp()==='5'&&o5&&(j.sv||{}).repo5&&j.sv.repo5!==o5){SY.since=0;syncSoon(1500)}
   if(ch){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+  // המנהל: טוענים מראש את ספריות ה-PDF, כדי שההפקה תתחיל מיד
+  if(isMgr()&&!H2P)setTimeout(()=>{if(!H2P)loadH2P().catch(()=>{})},2000);
   // תמונות שחסרות במכשיר
   const miss=[...phIds(JSON.stringify(db.reports)+JSON.stringify(SHK.map(k=>db[k])),new Set())].filter(id=>!PH[id]).slice(0,1500);
   let lr=Date.now();const got=await phFetch(miss,n=>{if(Date.now()-lr>1500&&user()&&!S.dlg&&!document.getElementById('ov')){lr=Date.now();render(true)}});
