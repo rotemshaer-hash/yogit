@@ -239,6 +239,7 @@ p.lt{margin:10px 4px 0;color:var(--ink2);font-size:15px}p.lt b{color:var(--ink)}
 .doc .dimg{max-width:280px;max-height:150px;display:block;margin:0 auto}.dcovi{padding-bottom:6%}.dimg.dcimg{max-width:100%;width:100%;max-height:70vh;object-fit:contain}.pdf .dimg.dcimg{max-height:none}
 .dt{width:100%;border-collapse:collapse;margin-top:8px}.dt th,.dt td{border:1px solid #9aa;padding:6px 8px;text-align:right}.dt th{background:#eef5f4}.dt tfoot td{font-weight:700}.dt .gt td{background:#e1f7f5}
 @media print{.hasdoc .edit,.pvb{display:none!important}.hasdoc .doc{display:block!important;box-shadow:none;border:0;padding:0;border-radius:0;margin:0}.doc .np{break-before:page}}
+.doc .dfh{text-align:center!important;font-size:20pt!important;font-weight:700;margin:0 0 12pt;border:0;padding:0;background:none}
 @media(max-width:760px){.out{flex-direction:column;justify-content:center;gap:4px;padding:10px 2px;font-size:11px;text-align:center}}
 /* ---------- חלונות (עריכת פרטי דוח / ליקוי) ---------- */
 .rhd{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;margin:2px 0 14px}
@@ -2028,6 +2029,9 @@ function fieldLogo(r){const f=db.fields.find(x=>x.type==='logo'&&x.on&&!x.intern
 /* עמוד שער כמו בדוחות לדוגמה: כותרת גדולה באמצע, ומתחת "נערך על ידי" */
 function covHtml(x){const p=x.split(/\n\s*\n/),t=(p.shift()||'').trim(),b=p.join('\n\n').trim();return t||b?`<div class="dcov"><h1>${esc(t).replace(/\n/g,'<br>')}</h1>${b?`<p>${esc(b).replace(/\n/g,'<br>')}</p>`:''}</div>`:''}
 function COV0(){return 'דו"ח ביקורת ליקויים -\nחוות דעת מהנדס מומחה\n\nנערך על ידי: מהנדס ישראל ישראלי'}
+// "ממצאים": כותרת ממורכזת בגודל 20 בתחילת הממצאים. השורה "ממצאים" שבתבנית עצמה יורדת, כדי שלא תופיע פעמיים
+function fndTxt(h){const d=document.createElement('div');d.innerHTML=h||'';const re=/^\s*ממצאים\s*:?\s*$/;const e=[...d.querySelectorAll('p,div,h1,h2,h3,h4,span,b,strong')].find(x=>re.test(x.textContent.replace(/\u00a0/g,' ')));if(e){let p=e;while(p.parentNode&&p.parentNode!==d&&re.test(p.parentNode.textContent.replace(/\u00a0/g,' ')))p=p.parentNode;p.remove()}
+ const rest=d.textContent.replace(/\u00a0/g,' ').trim();return `<h2 class="dfh">ממצאים</h2>`+(rest?d.innerHTML:'')}
 function docHtml(r,t){if(r&&r.bld)r=bldMerged(r);const c=t.cfg,PO=ptOn(r)&&Array.isArray(r.parts)&&r.parts.length>0,its=PO?r.items.filter(x=>itVis(r,x)):r.items,cost=x=>x.st==='טופל'?0:parseFloat(x.cost)||0,sa=db.fields.find(f=>f.id==='showatt'),noAtt=sa&&sa.on&&(r.f||{}).showatt===false;let fdone=false;
  const sub=its.reduce((s,x)=>s+cost(x),0),sup=sub*c.sup/100,unx=sub*c.unx/100,pre=sub+sup+unx,vat=pre*c.vat/100;
  const q=x=>parseFloat(x.qty)||1, COL=c.colors||{},bg=k=>okc(COL[k])?` style="background:${COL[k]};padding:2pt 4pt;border-radius:2pt"`:'',P=(l,v,c='',k='')=>plain(v)?`<p class="${c}"${bg(k)}><b>${esc(l)} </b>${rich(v)}</p>`:'';
@@ -2056,8 +2060,8 @@ function docHtml(r,t){if(r&&r.bld)r=bldMerged(r);const c=t.cfg,PO=ptOn(r)&&Array
  const cv0=(t.secs.filter(s=>s.on)[0]||{}).k==='image'?t.secs.filter(s=>s.on)[0]:null;
  const SX=r.sx||{},DVF=h=>c.font==='arial'?h:String(h).replace(/font-family:\s*(?:arial|helvetica|tahoma|verdana|sans-serif)[^;"]*/gi,"font-family:'David Libre',David,serif"),txt=s=>(SX[s.id]||s.h)&&!hasPd(s)?`<div class="dh">${DVF(secFix(sanT(fillPhH(fuDatesH(SX[s.id]||s.h,r),r)),isDecl(s)))}</div>`:(s.x?dxHtml(fillPh(fuDatesT(isProp(s)?pText(s,r):s.x,r),r)):'');
  const body=s=>{if(s.cov)return covHtml(fillPh(SX[s.id]?h2t(SX[s.id]):(s.x||''),r));if(s.k==='image'){if(!s.img)return '';const im=`<img class="dimg${s.t.trim()==='לוגו'?' dlogo':''}${s===cv0?' dcimg':''}" src="${esc(pu(s.img))}" alt="">`;return s===cv0?`<div class="dcov dcovi">${im}</div>`:im}const k=stc(s);
-  return txt(s)+(k==='findings'?(fdone=true,fieldsDoc(r)+finds()):k==='costTable'?costs():'')};
- const ON=t.secs.filter(s=>s.on),secs=ON.map((s,i)=>{const b=body(s);return b?`<section class="ds${s.np?' np':''}${isDecl(s)?' dsd':''}${ON[i+1]&&isDecl(ON[i+1])&&!ON[i+1].np?' dsb':''}">${b}</section>`:''}).join('');const fx=fdone?'':fieldsDoc(r),lg=fieldLogo(r);
+  return (k==='findings'?fndTxt(txt(s)):txt(s))+(k==='findings'?(fdone=true,fieldsDoc(r)+finds()):k==='costTable'?costs():'')};
+ const ON=t.secs.filter(s=>s.on),secs=ON.map((s,i)=>{const b=body(s);return b?`<section class="ds${s.np||(i&&['findings','costTable'].includes(stc(s)))?' np':''}${isDecl(s)?' dsd':''}${ON[i+1]&&isDecl(ON[i+1])&&!ON[i+1].np?' dsb':''}">${b}</section>`:''}).join('');const fx=fdone?'':fieldsDoc(r),lg=fieldLogo(r);
  const IZ={small:'',medium:' isz-m',large:' isz-l'}[c.isz]||'';return `<div class="doc${IZ}${c.nor?' isz-n':''}" style="font-family:${c.font==='arial'?'Arial,sans-serif':"'David Libre',David,serif"};font-size:${c.fs||12}pt">${lg?`<section class="ds">${lg}</section>`:''}${secs}${fx?`<section class="ds">${fx}</section>`:''}</div>`}
 const KEBAB='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
 function tplView(){return `<h2>תבניות</h2>
@@ -2097,7 +2101,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 59 · 21.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 60 · 21.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
