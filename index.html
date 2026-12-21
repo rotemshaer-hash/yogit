@@ -951,7 +951,7 @@ function defectForm(sub,d){
   const f=S.draft;
   const ta=(k,l)=>`<label>${l}</label><textarea oninput="S.draft.${k}=this.value">${esc(f[k])}</textarea>`;
   return `<label>שם הסעיף</label><input value="${esc(f.title||'')}" oninput="S.draft.title=this.value">`+ta('desc','תיאור הליקוי')+ta('rec','המלצה')+ta('note','הערה לבודק / מחירון (לא מופיעה בדוח)')+ta('quote','ציטוט / תקן')+
-   `<label>עלות</label><div style="display:flex;align-items:center;gap:10px"><span style="color:var(--p);font-size:24px;font-weight:800">₪</span><input type="text" inputmode="numeric" pattern="[0-9]*" value="${esc(f.cost)}" oninput="this.value=this.value.replace(/[^0-9]/g,'');S.draft.cost=this.value"></div>
+   `<label>עלות</label><div style="display:flex;align-items:center;gap:10px"><span style="color:var(--p);font-size:24px;font-weight:800">₪</span><input type="text" inputmode="numeric" value="${esc(numFmt(f.cost))}" oninput="S.draft.cost=numIn(this)"></div>
    <label>מפרטים</label>
    <div class="photos" id="dimg">${f.img?`<div><img src="${esc(pu(f.img))}"><button onclick="S.draft.img='';render()">×</button></div>`:''}</div>
    ${attachBar("'d'")}
@@ -1750,7 +1750,7 @@ function itemCard(x,i){const o=ordShow(x),n=o.length,fu=R()&&R().parent;
   ${catSel(x)}
   ${o.map((k,j)=>`<div class="ff" id="fb-${k}">${head(k,j)}${body(k)}${['loc','desc','rec','quote'].includes(k)&&!o[j+1]?.startsWith('p:')?`<button type="button" class="mini pbu" onclick="pbAdd('${k}')">${IC.plus}תמונות מתחת ל${esc(fLab(x,k))}</button>`:''}</div>`).join('')}
   <button type="button" class="mini pba" onclick="pbAdd()">${IC.plus}תיבת תמונות נוספת</button>
-  <div class="ff" id="fb-cost"><div class="g3"><div><label>עלות יחידה ₪</label><input type="text" inputmode="numeric" pattern="[0-9]*" value="${esc(x.unit)}" oninput="this.value=this.value.replace(/[^0-9]/g,'');iu(${i},'unit',this.value)"></div><div><label>מספר יחידות</label><select id="qin" aria-label="מספר יחידות" onchange="iu(${i},'qty',this.value)">${qOpts(x.qty)}</select></div></div>
+  <div class="ff" id="fb-cost"><div class="g3"><div><label>עלות יחידה ₪</label><input type="text" inputmode="numeric" value="${esc(numFmt(x.unit))}" oninput="iu(${i},'unit',numIn(this))"></div><div><label>מספר יחידות</label><select id="qin" aria-label="מספר יחידות" onchange="iu(${i},'qty',this.value)">${qOpts(x.qty)}</select></div></div>
   <p class="lt">סה״כ לליקוי: <b id="lt${i}">${nis(parseFloat(x.cost)||0)}</b></p>${(x.pn||'').trim()?`<p class="pnh"><b>מהמאגר (לא בדוח):</b> ${esc(x.pn).replace(/\n/g,'<br>')}</p>`:''}</div>
   `;
 }
@@ -1999,6 +1999,10 @@ function vPick(i){const t=($('vtx')||{}).value||'',room=vRoom(t),x=i>=0&&window.
  else it.desc=t;rr()}
 /* ---------- דוח מוכן לפי תבנית ---------- */
 const nis=v=>Math.round(v).toLocaleString('he-IL')+' ₪';
+/* שדות עלות: פסיק אחרי כל שלוש ספרות תוך כדי הקלדה (100,001). נשמר מספר בלי פסיקים */
+const numFmt=v=>{const t=String(v??'');return /^\d+$/.test(t)?(+t).toLocaleString('en-US'):t};
+function numIn(el){const p=el.selectionStart??el.value.length,d=el.value.slice(0,p).replace(/\D/g,'').length,v=el.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+ el.value=numFmt(v);let i=0,c=0;while(i<el.value.length&&c<d){if(/\d/.test(el.value[i]))c++;i++}try{el.setSelectionRange(i,i)}catch(e){}return v}
 function fillPh(x,r){return x.replace(/\{\s*שם_לקוח\s*\}/g,r.client||'').replace(/\{\s*כתובת_הנכס\s*\}/g,r.address||'').replace(/\{\s*תאריך_יצירה\s*\}/g,r.date||'')}
 // כותרות הדוח (השכלה, ניסיון, הקדמה, הערות, תיאור הנכס, ממצאים, אומדן עלויות): בולד וקו תחתי
 const HDRX=/^(פרטי השכלה( והכשרות)?|השכלה( והכשרות)?|ניסיון( תעסוקתי)?|נסיון( תעסוקתי)?|הקדמה|הערות( כלליות| סופיות)?|תיאור ה?נכס.{0,20}|ממצאים|אומדן עלויות.{0,20})\s*:?\s*$/;
@@ -2097,7 +2101,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 59 · 21.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 60 · 21.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
