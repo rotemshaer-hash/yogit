@@ -1553,6 +1553,9 @@ async function makePdf0(r,prog,pv){if(r&&r.bld)r=bldMerged(r);await Promise.all(
   doc.querySelectorAll('.dcov').forEach(e=>e.style.minHeight=Math.floor(PX*.85)+'px');
   rtlFix(doc);
   await Promise.all([...doc.querySelectorAll('img')].map(i=>i.complete?0:new Promise(res=>{i.addEventListener('load',res,{once:true});i.addEventListener('error',res,{once:true})})));
+  // html2canvas מתעלם מ-object-fit ומותח תמונות: נותנים לכל תמונה מידות לפי היחס האמיתי שלה, שלמה ובתוך אותה מסגרת
+  [...doc.querySelectorAll('img')].map(i=>{const c=getComputedStyle(i),w=i.clientWidth,h=i.clientHeight,nw=i.naturalWidth,nh=i.naturalHeight;if(!/cover|contain/.test(c.objectFit)||!w||!h||!nw||!nh)return null;const k=Math.min(w/nw,h/nh);return [i,nw*k,nh*k,w,h,c.objectFit]})
+   .forEach(x=>{if(!x||Math.abs(x[1]-x[3])<1.5&&Math.abs(x[2]-x[4])<1.5)return;const s=x[0].style;s.width=x[1].toFixed(1)+'px';s.height=x[2].toFixed(1)+'px';s.flex='none';if(x[5]==='contain')s.margin='0 auto'});
   const fam=getComputedStyle(doc).fontFamily.split(',')[0].replace(/["']/g,'').trim();
   // בכל צילום: מעתיקים רק את הדוח ומחכים שהגופן ייטען, כדי שהמידות יהיו זהות בין הצילומים
   const ready=async d=>{try{await Promise.all(['400','700'].map(w=>d.fonts.load(`${w} 16px "${fam}"`,'אב')));await d.fonts.ready}catch(e){}};
@@ -2164,7 +2167,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 62 · 25.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 63 · 25.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
