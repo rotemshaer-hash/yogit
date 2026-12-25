@@ -944,8 +944,8 @@ function del(l,id){if(!confirm('למחוק?'))return;const a=listAt(l);a.splice(
 
 
 const AIC={vid:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>',paste:'<svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h2"/></svg>',gal:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>',cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
-function attachBar(t,b){const q=b?`,'${b}'`:'';return `<div class="att noprint"><button type="button" onclick="pasteImg(${t}${q})">${AIC.paste}הדבק תמונה</button><button type="button" onclick="pickImg(${t},false${q})">${AIC.gal}מהגלריה</button><button type="button" onclick="pickImg(${t},true${q})">${AIC.cam}צלם</button>${t!=='d'&&!b?`<button type="button" onclick="vidPick(${t})">${AIC.vid}סרטון</button>`:''}</div>`}
-function putImg(t,u,b){if(t==='d'){S.draft.img=u;const y=window.scrollY;render();window.scrollTo(0,y);return}const x=IX(t);if(!x)return;(b&&x.xp&&x.xp[b]?x.xp[b]:x.photos).push(u);if(t>=0)save();rr()}
+function attachBar(t,b){const q=b?`,'${b}'`:'';return `<div class="att noprint"><button type="button" onclick="pasteImg(${t}${q})">${AIC.paste}הדבק תמונה</button><button type="button" onclick="pickImg(${t},false${q})">${AIC.gal}מהגלריה</button><button type="button" onclick="pickImg(${t},true${q})">${AIC.cam}צלם</button>${!/^'?[dq]'?$/.test(String(t))&&!b?`<button type="button" onclick="vidPick(${t})">${AIC.vid}סרטון</button>`:''}</div>`}
+function putImg(t,u,b){if(t==='q'){S.draft.qi=[...(S.draft.qi||[]),u];const y=window.scrollY;render();window.scrollTo(0,y);return}if(t==='d'){S.draft.img=u;const y=window.scrollY;render();window.scrollTo(0,y);return}const x=IX(t);if(!x)return;(b&&x.xp&&x.xp[b]?x.xp[b]:x.photos).push(u);if(t>=0)save();rr()}
 function pickImg(t,cam,b){if(cam&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){camOpen(t,b);return}pickImg0(t,cam,b)}
 function pickImg0(t,cam,b){const i=document.createElement('input');i.type='file';i.accept='image/*';if(cam)i.setAttribute('capture','environment');i.multiple=!cam&&t!=='d';i.onchange=()=>{[...i.files].forEach(f=>readImg(f,u=>putImg(t,u,b)))};i.click()}
 async function pasteImg(t,b){try{const items=await navigator.clipboard.read();for(const it of items){const ty=it.types.find(x=>x.startsWith('image/'));if(ty){const bl=await it.getType(ty);readImg(bl,u=>putImg(t,u,b));return}}alert('לא נמצאה תמונה בלוח. העתק תמונה ונסה שוב.')}catch(e){alert('אין גישה ללוח. השתמש ב"מהגלריה".')}}
@@ -954,13 +954,18 @@ function defectForm(sub,d){
   const f=S.draft;
   const ta=(k,l)=>`<label>${l}</label><textarea oninput="S.draft.${k}=this.value">${esc(f[k])}</textarea>`;
   return `<label>שם הסעיף</label><input value="${esc(f.title||'')}" oninput="S.draft.title=this.value">`+opEd('dq')+opEd('rq')+ta('note','הערה לבודק / מחירון (לא מופיעה בדוח)')+ta('quote','ציטוט / תקן')+
-   `<label>עלות</label><div style="display:flex;align-items:center;gap:10px"><span style="color:var(--p);font-size:24px;font-weight:800">₪</span><input type="text" inputmode="numeric" value="${esc(numFmt(f.cost))}" oninput="S.draft.cost=numIn(this)"></div>
+   `<label>תמונות לציטוט (נכנסות לדוח יחד עם הליקוי)</label>
+   <div class="photos" id="dqi">${(f.qi||[]).map((p,j)=>`<div><img src="${esc(pu(p))}" alt=""><button aria-label="מחיקת התמונה" onclick="qiDel(${j})">×</button></div>`).join('')}</div>
+   ${(f.qi||[]).length?'':'<p class="muted" style="margin:4px 0">אין תמונות. מה שמוסיפים כאן נכנס לדוח מתחת לציטוט.</p>'}
+   ${attachBar("'q'")}
+   <label>עלות</label><div style="display:flex;align-items:center;gap:10px"><span style="color:var(--p);font-size:24px;font-weight:800">₪</span><input type="text" inputmode="numeric" value="${esc(numFmt(f.cost))}" oninput="S.draft.cost=numIn(this)"></div>
    <label>מפרטים</label>
    <div class="photos" id="dimg">${f.img?`<div><img src="${esc(pu(f.img))}"><button onclick="S.draft.img='';render()">×</button></div>`:''}</div>
    ${attachBar("'d'")}
    <button class="btn" onclick="saveDefect('${d}')">שמור</button>
    ${d!=='new'?`<button class="btn red" onclick="delDefect('${d}')">מחק ליקוי</button>`:''}`;
 }
+function qiDel(j){const f=S.draft;if(!f||!f.qi)return;f.qi.splice(j,1);if(!f.qi.length){delete f.qi;delete f.qn}const y=window.scrollY;render();window.scrollTo(0,y)}
 function saveDefect(d){const {sub}=cur();opSave(S.draft);
   if(d==='new')sub.defects.push(S.draft);else sub.defects[sub.defects.findIndex(x=>x.id===d)]=S.draft;
   save();go(S.path.slice(0,2))}
@@ -2164,7 +2169,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 62 · 25.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 63 · 25.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
