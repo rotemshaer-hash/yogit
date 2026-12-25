@@ -283,12 +283,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .trow .dd small.mo{display:inline;font-size:13px}.trow .dd small.mo:not(:empty)::before{content:" · "}
  main{padding:14px 10px 8px}
  main .lgn{margin:-14px -10px}
- h2{font-size:22px;margin:6px 2px 12px}
+ h2:not(.pdf *){font-size:22px;margin:6px 2px 12px}
  .seg button{font-size:14px;padding:10px 4px;line-height:1.2}
  .row{gap:2px}.row>.ico,.row>.x{width:34px;height:42px}
  .box{padding:12px;font-size:15.5px;min-height:50px;overflow-wrap:anywhere}
- .doc{padding:18px 12px;font-size:11pt!important}
- .dt{font-size:12px}.dt th,.dt td{padding:4px 5px}
+ /* רק בתצוגה במסך. ב-PDF הדוח זהה מכל מכשיר */.doc:not(.pdf){padding:18px 12px;font-size:11pt!important}
+ .doc:not(.pdf) .dt{font-size:12px}.doc:not(.pdf) .dt th,.doc:not(.pdf) .dt td{padding:4px 5px}
  .tot{padding:10px 16px;gap:8px}
  .tot span{white-space:nowrap}
 }
@@ -1579,7 +1579,7 @@ async function makePdf0(r,prog,pv){if(r&&r.bld)r=bldMerged(r);await Promise.all(
   const fam=getComputedStyle(doc).fontFamily.split(',')[0].replace(/["']/g,'').trim();
   // בכל צילום: מעתיקים רק את הדוח ומחכים שהגופן ייטען, כדי שהמידות יהיו זהות בין הצילומים
   const ready=async d=>{try{await Promise.all(['400','700'].map(w=>d.fonts.load(`${w} 16px "${fam}"`,'אב')));await d.fonts.ready}catch(e){}};
-  const opt=(y,h,on)=>({scale:SC,backgroundColor:'#ffffff',logging:false,x:0,y,width:W,height:h,ignoreElements:e=>e.parentNode===document.body&&e!==host&&e.tagName!=='STYLE'&&e.tagName!=='LINK',onclone:async(d,el)=>{await ready(d);if(on)on(el)}});
+  const opt=(y,h,on)=>({windowWidth:1280,windowHeight:900,scale:SC,backgroundColor:'#ffffff',logging:false,x:0,y,width:W,height:h,ignoreElements:e=>e.parentNode===document.body&&e!==host&&e.tagName!=='STYLE'&&e.tagName!=='LINK',onclone:async(d,el)=>{await ready(d);if(on)on(el)}});
   let B=[],H=0;
   await html2canvas(doc,{...opt(0,4),scale:.05,onclone:async(d,el)=>{await ready(d);const top0=el.getBoundingClientRect().top;H=el.getBoundingClientRect().height;
    const box=(e,np)=>{const q=e.getBoundingClientRect();return {t:q.top-top0,b:q.bottom-top0,np,h:/^H[1-3]$/.test(e.tagName)||e.classList.contains('dhu')||e.classList.contains('dfl')}};
@@ -2187,7 +2187,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 64 · 25.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 65 · 25.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
