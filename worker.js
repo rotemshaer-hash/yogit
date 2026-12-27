@@ -89,7 +89,8 @@ async function body(req, max = 4e6) {
 
 // מיזוג ליקוי-ליקוי לבניין, לקומות ולחללים: לכל ליקוי מזהה (id) וזמן עדכון (u). הגרסה החדשה של כל ליקוי נשארת,
 // ליקוי שנוסף במכשיר אחר לא נמחק, וליקוי שנמחק נרשם ב-dI כדי שלא יחזור.
-function mergeRec(o, n) {
+// ck: שמות הפרטים (כתובת, מצב, הערות…) ששונו במכשיר השולח. מה שלא שונה בו נשאר כמו בשרת
+function mergeRec(o, n, ck) {
   const del = new Set([...(Array.isArray(o.dI) ? o.dI : []), ...(Array.isArray(n.dI) ? n.dI : [])].filter(x => typeof x === 'string'));
   const m = new Map(), ord = [], noid = new Set();
   const add = (x, pri) => {
@@ -101,7 +102,15 @@ function mergeRec(o, n) {
   (Array.isArray(n.items) ? n.items : []).forEach(x => add(x, true));
   (Array.isArray(o.items) ? o.items : []).forEach(x => add(x, false));
   const items = ord.map(k => typeof k === 'string' ? m.get(k) : k).filter(x => x && !(x.id && del.has(x.id)));
-  return { ...n, items, dI: [...del].slice(-5000) };
+  let b = n;
+  if (Array.isArray(ck)) { b = { ...o }; for (const k of ck) if (typeof k === 'string' && !['items', 'dI', 'id', 'owner', 'upd'].includes(k)) { if (Object.hasOwn(n, k)) b[k] = n[k]; else delete b[k] } }
+  return { ...b, items, dI: [...del].slice(-5000) };
+}
+
+// דוח ישן שבו לליקויים אין מזהה: אותו מזהה לפי המקום ברשימה, כמו שהמכשיר נותן
+function idByPlace(d) {
+  const L = Array.isArray(d.items) ? d.items : [], has = new Set(L.map(x => x && x.id));
+  return { ...d, items: L.map((x, i) => (!x || x.id || has.has('q' + i) ? x : { ...x, id: 'q' + i })) };
 }
 
 async function api(req, env, path) {
@@ -158,7 +167,9 @@ async function api(req, env, path) {
       const mr = !!(r.bid || r.bld);
       const ex = await db.prepare(mr ? 'SELECT owner,upd,deleted,data FROM reports WHERE id=?' : 'SELECT owner,upd,deleted FROM reports WHERE id=?').bind(r.id).first();
       if (ex && ex.deleted) continue;
-      const exd = mr && ex && ex.data ? JSON.parse(ex.data) : null;
+      let exd = mr && ex && ex.data ? JSON.parse(ex.data) : null;
+      // דוח רגיל: ממזגים רק אם מישהו אחר שמר אותו מאז שהמכשיר הזה קיבל אותו (bs). bs=-1: שחזור מגיבוי, מחליף הכול
+      if (!mr && ex && b.mv && Number(r.bs) !== -1 && Number(r.bs) !== Number(ex.upd)) { const t = await db.prepare('SELECT data FROM reports WHERE id=?').bind(r.id).first('data'); if (t) exd = idByPlace(JSON.parse(t)) }
       if (!mgr) {
         if (r.bld || (exd && exd.bld)) continue;                // only the manager writes the building itself
         if (ex && ex.owner !== me.u && !(G5 && exd && exd.bid && await pVis(exd))) continue; // a technician touches only his own reports, or a floor/space open to him
@@ -166,8 +177,9 @@ async function api(req, env, path) {
       }
       let upd = Number(r.upd) || now;
       const owner = ex ? ex.owner : (mgr && UOK.test(r.owner || '') ? r.owner : me.u);
-      let d = { ...r, owner }; delete d.dirty;
-      if (exd) { d = mergeRec(exd, d); d.owner = owner; upd = Math.max(now, (Number(ex.upd) || 0) + 1); d.upd = upd } // merge defect by defect: nothing is lost when two people work at once
+      let d = { ...r, owner }; for (const k of ['dirty', 'bs', 'ck', 'fh', 'frc']) delete d[k];
+      if (exd) { d = mergeRec(exd, d, r.ck); d.owner = owner; upd = Math.max(now, (Number(ex.upd) || 0) + 1); d.upd = upd } // merge defect by defect: nothing is lost when two people work at once
+      else if (ex && b.mv) { upd = Math.max(upd, (Number(ex.upd) || 0) + 1); d.upd = upd }
       else if (ex && ex.upd > upd) continue;                    // newer version already on the server
       const s = JSON.stringify(d); if (s.length > 1.9e6) continue;
       ops.push(ex ? db.prepare('UPDATE reports SET data=?,upd=?,srv=? WHERE id=?').bind(s, upd, now, r.id)
