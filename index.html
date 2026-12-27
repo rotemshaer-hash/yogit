@@ -627,6 +627,8 @@ header b{letter-spacing:.2px}
 .prop .pin.miss,.prop .psel.miss{border:2px solid #dc2626;background-color:#fef2f2}
 .ovw .trow.o4:not(.th) .lc.hn{display:block}.inr{color:var(--danger);font-weight:700}
 .pbx{min-height:110px;border:2px dashed var(--p2);border-radius:14px;background:var(--surf2);padding:12px;margin:8px 0;outline:none}.pbx:focus{border-style:solid}.pbm{color:var(--danger);font-weight:700}
+/* מקלדת פתוחה בטלפון: החלון מתקצר לחלק הפנוי, והכפתורים שלמטה נשארים מעל המקלדת */
+html.kbd .dlg{top:var(--vt,0px);bottom:var(--kb,0px)}html.kbd .dlgf{padding:6px 10px}html.kbd .dlg .dlgh{padding-block:6px}html.kbd .ftb.dock{top:calc(6px + var(--vt,0px))}
 /* חלון ליקוי: ביטול ומחיקה למעלה, למטה רק שמירה */
 .hbt{flex:none;min-width:58px;min-height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surf);color:var(--p);font:700 15px system-ui;font-family:inherit;cursor:pointer}.hbt.red{background:var(--dangerbg);border-color:transparent;color:var(--danger)}
 @media(max-width:440px){.dlg.full .dlgh{gap:6px;padding-inline:10px}.dlg.full .dlgh h3{font-size:16px;min-width:0}.hbt{padding:0 10px;font-size:14px}}
@@ -1260,7 +1262,7 @@ function scanStart(){const r=R();if(!r)return;if(S.selm)selMode(false);const ai=
 const SCK={'מיקום':'loc','מיקום מדויק':'loc','ליקוי':'desc','תיקונים נדרשים':'rec','עלות':'cost'};
 function scanOpen(){const c=S.scan;openIt(c.L[c.k]);const m=missF(S.dx);if(!m.length&&!c.ai){scanGo();return}setTimeout(()=>{scanMark();if(m.length)scanTo(SCK[m[0]])},60);if(c.ai)rotCheck()}
 function scanMark(){if(!S.dx)return;const m=missF(S.dx).map(l=>SCK[l]);document.querySelectorAll('#itd .ff').forEach(e=>e.classList.remove('miss'));m.forEach(k=>{const e=k==='cost'?$('fb-cost'):$('fb-'+k);if(e)e.classList.add('miss')})}
-function scanTo(k){const e=k==='cost'?$('fb-cost'):$('fb-'+k);if(!e)return;e.scrollIntoView({block:'center',behavior:'smooth'});const f=k==='loc'?$('locin'):k==='cost'?e.querySelector('input'):e.querySelector('.ed');if(f)setTimeout(()=>{f.focus();if(f.isContentEditable){const s=getSelection(),g=document.createRange();g.selectNodeContents(f);g.collapse(false);s.removeAllRanges();s.addRange(g)}},250)}
+function scanTo(k){const e=k==='cost'?$('fb-cost'):$('fb-'+k);if(!e)return;e.scrollIntoView({block:'center',behavior:'smooth'});const f=k==='loc'?$('locin'):k==='cost'?e.querySelector('input'):e.querySelector('.ed');if(f)setTimeout(()=>{f.focus();if(f.isContentEditable){const s=getSelection(),g=document.createRange();g.selectNodeContents(f);g.collapse(false);s.removeAllRanges();s.addRange(g)};if(document.documentElement.classList.contains('kbd'))setTimeout(kbShow,350)},250)}
 /* תמונות ישרות: ה-AI בודק אם תמונה שוכבת או הפוכה, ומציע לסובב */
 function rotImg(u,deg){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=deg%180;c.width=s?im.height:im.width;c.height=s?im.width:im.height;const g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(deg*Math.PI/180);g.drawImage(im,-im.width/2,-im.height/2);try{res(c.toDataURL('image/jpeg',.85))}catch(e){res('')}};im.onerror=()=>res('');im.src=u})}
 async function rotCheck(){const x=S.dx;if(!x)return;const L=[];(x.photos||[]).forEach((p,j)=>L.push(['',j,p]));Object.entries(x.xp||{}).forEach(([b,a])=>{if((x.fg||[]).includes(b))return;(a||[]).forEach((p,j)=>L.push([b,j,p]))});if(!L.length)return;
@@ -1272,6 +1274,14 @@ function scanBar(){const e=document.querySelector('.scanbar');if(e)e.outerHTML=s
 function scanBarHtml(){const c=S.scan;if(!c)return '';const m=missF(S.dx),R0=S.rot||{};
  return `<div class="scanbar" role="status"><b>סריקה: סעיף ${c.k+1} מתוך ${c.L.length}</b>${m.length?` · חסר: ${m.map(l=>`<button type="button" class="sjump" onclick="scanTo('${SCK[l]}')">${l}</button>`).join(' ')}`:' · השדות מלאים ✓'}${R0.st==='run'?' · בודק שהתמונות ישרות…':R0.st==='err'?' · לא הצלחתי לבדוק את התמונות':R0.st==='done'?(R0.L.length?R0.L.map((z,i)=>` · <span class="rotw">תמונה ${z[1]+1}${z[0]?' (תיבה נוספת)':''} ${z[3]===180?'הפוכה':'שוכבת'} <button type="button" class="sjump" onclick="rotFix(${i})">ליישר</button></span>`).join(''):' · התמונות ישרות ✓'):''}</div>`}
 function scanGo(){const c=S.scan;if(!c)return;S.rot=null;c.k++;if(c.k>=c.L.length){propScan();return}scanOpen()}
+/* גובה המקלדת: ההפרש בין המסך המלא לחלק שרואים. בזום של שתי אצבעות לא נוגעים */
+function kbFit(){const v=window.visualViewport,h=document.documentElement;if(!v)return;const top=Math.max(0,Math.round(v.offsetTop)),kb=Math.max(0,Math.round(innerHeight-v.height-v.offsetTop)),on=Math.abs(v.scale-1)<.05&&innerHeight-v.height>120,was=h.classList.contains('kbd');
+ h.classList.toggle('kbd',on);h.style.setProperty('--vt',(on?top:0)+'px');h.style.setProperty('--kb',(on?kb:0)+'px');if(on&&!was)setTimeout(kbShow,60)}
+// השדה שכותבים בו נגלל לחלק שרואים (בתיבה ארוכה: לפי מקום הסמן)
+function kbShow(){const a=document.activeElement,b=a&&a.closest&&a.closest('.dlgb');if(!b)return;const B=b.getBoundingClientRect();let q=a.getBoundingClientRect();
+ if(a.isContentEditable&&q.height>B.height-20){const s=getSelection();if(s.rangeCount){const z=s.getRangeAt(0).getBoundingClientRect();if(z.height)q=z}}
+ if(q.top<B.top+34)b.scrollTop-=B.top+34-q.top;else if(q.bottom>B.bottom-10)b.scrollTop+=Math.min(q.bottom-B.bottom+10,q.top-B.top-34)}
+if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visualViewport.addEventListener('scroll',kbFit)}
 function scanSkip(){S.dlg=null;S.dx=null;scanGo()}
 function scanEnd(){S.scan=null;S.dlg=null;S.dx=null;rr()}
 function dupAsk(id){const w=document.querySelector('.popw');if(!w)return;
@@ -2256,7 +2266,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 77 · 27.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 78 · 27.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)

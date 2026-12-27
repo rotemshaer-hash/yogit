@@ -30,6 +30,7 @@ Hosted via GitHub Pages (branch: `main`, folder: `/`). The repository must stay 
 - Defect window: full screen. "ביטול" and "מחיקה" are in the top bar; the bottom has only "שמירת ליקוי". "הערה פנימית" (internal note) is never printed. Field order, field titles and extra photo boxes are per defect and carry into the generated report. "תיקונים נדרשים" holds several answers; the technician picks one or "no answer". Status buttons (טופל…) appear only in follow-up reports. Formatting opens only when text is selected.
 - Camera ("צלם"): a tap anywhere on the camera picture takes a photo and adds it at once. No shutter button; "סיום" closes.
 - "הדבק תמונה" reads the clipboard; when the browser blocks it or finds no image, a paste box opens (long press → paste, or Ctrl+V). Ctrl+V of an image also works in an open defect window.
+- Phone keyboard open: every dialog shrinks to the free part of the screen (visualViewport), so its bottom buttons (save, skip, end scan) stay above the keyboard.
 - Photos: tapping a photo in the defect window opens a full-screen editor (circle, arrow, line, freehand, text, rotate 90°, 6 colors, undo). Saving replaces the photo.
 - Videos: stored on the device in a separate IndexedDB ('myreports-videos'), marked office-only or for the client. Client videos are shared together with the PDF where the phone allows it. Videos are not part of the JSON backup.
 - PDF: "שליחה ללקוח" builds the PDF in the browser with `vendor/html2canvas.min.js` (1.4.1) and `vendor/jspdf.umd.min.js` (2.5.2), loaded only when used. Licenses are in `vendor/`.
