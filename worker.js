@@ -30,10 +30,11 @@ const b64ok = (d, min, max) => typeof d === 'string' && d.length >= min && d.len
 const AI_DAILY = 300, MAIL_DAILY = 200;
 const AI_SCHEMA = { type: 'object', properties: { desc: { type: 'string' }, rec: { type: 'string' }, cost: { type: 'integer' } }, required: ['desc', 'rec', 'cost'], additionalProperties: false };
 const AI_SYSTEM = `אתה מהנדס בדק בית ישראלי מנוסה שכותב סעיף אחד בדוח בדק בית.
-מקבלים מה שהבודק רשם בשטח (ולפעמים תמונות) ומחזירים שלושה שדות בעברית:
+מקבלים משפט עד שלושה שהבודק רשם בשטח, את המיקום ולפעמים תמונות, ומחזירים שלושה שדות בעברית. כל השלושה חובה: אסור להשאיר את desc או את rec ריקים.
 desc – תיאור הליקוי: משפט או שניים, קצר, עובדתי ומקצועי, בשפה של מהנדס. מה נמצא ואיפה. בלי פתיח ובלי ניחושים שלא נראים או נכתבו.
 rec – התיקון הנדרש: משפט או שניים, פעולה ברורה לביצוע ("יש לפרק… ולהתקין מחדש…").
-cost – הערכת עלות התיקון בשקלים, מספר שלם, לפי מחירי שוק סבירים בישראל לעבודה כולל חומרים. 0 אם אי אפשר להעריך.
+cost – הערכת עלות התיקון בשקלים, מספר שלם, לפי מחירי שוק סבירים בישראל לעבודה כולל חומרים. הסכום הוא לכל הליקוי, לא ליחידה. 0 רק אם באמת אי אפשר להעריך.
+השתמש במיקום ובמה שרואים בתמונות. אם יש סתירה בין הטקסט לתמונה, הטקסט של הבודק קובע.
 אם הבודק כתב טקסט – שמור על העובדות שלו ושפר רק את הניסוח. אל תמציא מספרי תקנים.`;
 const UOK = /^mivnim[0-9]{3}$/, IDOK = /^[A-Za-z0-9_-]{1,60}$/, SHARED = ['repo', 'repo5', 'tpls', 'fields', 'chips', 'locs'];
 const strong = p => typeof p === 'string' && p.length >= 8 && p.length <= 64 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /[0-9]/.test(p);
@@ -247,7 +248,7 @@ async function api(req, env, path) {
     if (used >= AI_DAILY) return ERR('הגעתם למכסת ה-AI היומית. נסו שוב מחר.', 429);
     let b; try { b = await body(req, 6e6) } catch (e) { return ERR('too large', 413) }
     const t = v => String(v || '').slice(0, 3000).trim();
-    const imgs = (Array.isArray(b.imgs) ? b.imgs : []).slice(0, 2)
+    const imgs = (Array.isArray(b.imgs) ? b.imgs : []).slice(0, 4)
       .map(u => { const m = /^data:(image\/(?:png|jpeg|webp));base64,/.exec(String(u)); const d = m && String(u).slice(m[0].length); return m && b64ok(d, 100, 2.8e6) ? { type: 'image', source: { type: 'base64', media_type: m[1], data: d } } : null }).filter(Boolean);
     const info = [['סעיף', b.title], ['פרק', b.cat], ['מיקום', b.loc], ['מה שהבודק כתב בליקוי', b.desc], ['מה שהבודק כתב בתיקון', b.rec], ['הערת הבודק', b.note]]
       .filter(([, v]) => t(v)).map(([k, v]) => `${k}: ${t(v)}`).join('\n');
