@@ -512,7 +512,6 @@ header b{letter-spacing:.2px}
 .nan{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:14px;background:var(--surf);color:var(--ink3);cursor:pointer;padding:0}
 .nan svg{width:24px;height:24px}.nan.on{background:var(--danger);border-color:var(--danger);color:#fff}
 /* הערה פנימית ברשימת הליקויים */
-.trow .inb{grid-column:1/-1;font-weight:800;color:var(--strong);font-size:14px}
 /* סרגל עיצוב צף */
 .ftb{position:fixed;z-index:80;background:var(--surf);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh2);padding:4px;max-width:calc(100vw - 16px)}
 .ftb.dock{top:calc(6px + env(safe-area-inset-top,0px));left:8px;right:8px}
@@ -626,6 +625,7 @@ header b{letter-spacing:.2px}
 .nsheet textarea{width:100%;min-height:130px;font:inherit;font-size:16px}.nsheet .nbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.nsheet .nbt .btn{flex:1 1 120px;margin:0}
 .qst2{display:flex;align-items:stretch;gap:6px}.qst2 input{flex:1;min-width:0;text-align:center}.qst2 .qb{flex:0 0 48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surf2);color:var(--p);font-size:24px;font-weight:700;cursor:pointer;line-height:1}
 .prop .pin.miss,.prop .psel.miss{border:2px solid #dc2626;background-color:#fef2f2}
+.ovw .trow.o4:not(.th) .lc.hn{display:block}.inr{color:var(--danger);font-weight:700}
 /* חלון ליקוי: ביטול ומחיקה למעלה, למטה רק שמירה */
 .hbt{flex:none;min-width:58px;min-height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surf);color:var(--p);font:700 15px system-ui;font-family:inherit;cursor:pointer}.hbt.red{background:var(--dangerbg);border-color:transparent;color:var(--danger)}
 @media(max-width:440px){.dlg.full .dlgh{gap:6px;padding-inline:10px}.dlg.full .dlgh h3{font-size:16px;min-width:0}.hbt{padding:0 10px;font-size:14px}}
@@ -1360,7 +1360,9 @@ function dupOpts(r){let n=0,w=0;if(grpOf(r)!=='3')return [0,0];const N=z=>plain(
    x[q]={m:o.m==='many'?'many':'one',h:o.h||'',...(o.e?{e:o.e}:{}),o:[...o.o],s};ch=1});if(ch){n++;if(optMiss(x))w++}});return [n,w]}
 function ovName(x){const t=(x.title||'').trim();if(t&&t!=='חדש')return t;const d=repoDef(R(),x);if(d)return d.title;
  const z=(plain(x.desc)||t||'ללא תיאור').replace(/\s+/g,' ').trim();return z.length>40?z.slice(0,40).replace(/\s+\S*$/,'')+'…':z}
-function ovRow(x,i){const sm=S.selm,on=S.sel.has(i);return `<div class="trow o4${sm?' o5':''}${x.st==='טופל'?' fx':''}${on?' picked':''}" id="it${i}" onclick="${sm?`selTog(${i})`:`openIt(${i})`}">${sm?`<span class="cb"><input type="checkbox" ${on?'checked':''} aria-label="בחירת ליקוי ${i+1}" onclick="event.stopPropagation();selTog(${i})"></span>`:''}<span class="lc">${esc(x.loc||'—')}</span><span class="ad">${x.st&&!(R()&&R().parent&&!sm)?`<b class="stc ${STS.find(s=>s[0]===x.st)[1]}">${x.st}</b> `:''}${esc(ovName(x))}</span><span class="pc">${thumbs(allPh(x),(x.vids||[]).length,innerWidth<=760?((x.vids||[]).length?1:2):4)}</span>${!sm&&R()&&R().parent?qBtns(x,i):''}${S.inf&&(x.inote||'').trim()?`<b class="inb">${esc(x.inote)}</b>`:''}</div>`}
+// הערה פנימית: באדום, מימין, לפני המיקום. רק ברשימה שבאפליקציה, לא בדוח ללקוח
+function ovLoc(x){const n=(x.inote||'').replace(/\s+/g,' ').trim(),l=(x.loc||'').trim();if(!n)return `<span class="lc">${esc(l||'—')}</span>`;return `<span class="lc hn"><b class="inr">${esc(n)}${l?':':''}</b> ${esc(l.length>45?l.slice(0,45)+'…':l)}</span>`}
+function ovRow(x,i){const sm=S.selm,on=S.sel.has(i);return `<div class="trow o4${sm?' o5':''}${x.st==='טופל'?' fx':''}${on?' picked':''}" id="it${i}" onclick="${sm?`selTog(${i})`:`openIt(${i})`}">${sm?`<span class="cb"><input type="checkbox" ${on?'checked':''} aria-label="בחירת ליקוי ${i+1}" onclick="event.stopPropagation();selTog(${i})"></span>`:''}${ovLoc(x)}<span class="ad">${x.st&&!(R()&&R().parent&&!sm)?`<b class="stc ${STS.find(s=>s[0]===x.st)[1]}">${x.st}</b> `:''}${esc(ovName(x))}</span><span class="pc">${thumbs(allPh(x),(x.vids||[]).length,innerWidth<=760?((x.vids||[]).length?1:2):4)}</span>${!sm&&R()&&R().parent?qBtns(x,i):''}</div>`}
 function thumbs(a,nv=0,mx=4){const n=a.length;if(!n)return nv?`<span class="thm"><i class="vb">▶ ${nv}</i></span>`:'';const show=n>mx?[...a.slice(0,mx-1),a[n-1]]:a;return `<span class="thm">${show.map((p,j)=>`<i${n>mx&&j===mx-1?` data-more="+${n-mx+1}"`:''}><img src="${esc(pu(p))}" alt="" loading="lazy"></i>`).join('')}${nv?`<i class="vb">▶ ${nv}</i>`:''}</span>`}
 // ===== רכוש משותף (501): בניין > פרקים > תיקיית קומות > קומה =====
 // הבניין (bld) שייך למנהל. כל קומה וכל פרק בבניין הם רשומה נפרדת (bid = הבניין), כדי ששני טכנאים יעבדו במקביל בלי לדרוס.
@@ -2242,7 +2244,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 75 · 27.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 76 · 27.12</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
