@@ -1180,9 +1180,9 @@ async function myPw(){if(!SESS||!SESS.tok)return alert('צריך חיבור לש
 function uReports(u){S.tab='reports';S.rid=null;S.rt=u.startsWith('mivnim5')?'5':u.startsWith('mivnim3')?'3':'tb';S.tech=u;S.sg='';render()}
 /* ---------- טבים ברשימת הדוחות: מעקב, 301, 501 (מנהל). טכנאי רואה רק את הדוחות שלו ---------- */
 const /* שם הטכנאי שמוצג בטבלה: השם שנרשם בדוח, ואם אין, שם בעל הדוח (למשל דוחות מאסטר שיובאו) */
-tName=r=>r.tech||(r.owner?uName(r.owner):''),
+tName=r=>r.tech&&!/^mivnim\d+$/.test(r.tech)?r.tech:(r.tech||r.owner?uName(r.tech||r.owner):''),
 okey=r=>r.owner||(r.tech?'t:'+r.tech:'');
-const uName=k=>{const u=(S.users||lsGet('myreports_users',[])).find(x=>x.u===k);if(u)return u.name;if(k.startsWith('t:'))return k.slice(2);const r=db.reports.filter(x=>okey(x)===k&&x.tech).pop();if(r)return r.tech;const m=/^mivnim(\d+)$/.exec(k);return m?'טכנאי '+m[1]:k};
+const uName=k=>{const u=(S.users||lsGet('myreports_users',[])).find(x=>x.u===k);if(u)return u.name;if(k.startsWith('t:'))return k.slice(2);const r=db.reports.filter(x=>okey(x)===k&&x.tech&&!/^mivnim\d+$/.test(x.tech)).pop();if(r)return r.tech;const m=/^mivnim(\d+)$/.exec(k);return m?'טכנאי '+m[1]:k};
 const RTABS=()=>isMgr()?[['tb','מעקב'],['3','301'],['5','501']]:[['mine','הדוחות שלי']];
 const curRT=()=>{const L=RTABS();return L.some(x=>x[0]===S.rt)?S.rt:L[0][0]};
 /* 3xx = דירות, 5xx = רכוש משותף. לכל קבוצה מאגר ליקויים משלה */
@@ -2309,7 +2309,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 86 · 1.1</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 87 · 1.1</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
