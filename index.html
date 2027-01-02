@@ -546,6 +546,8 @@ header b{letter-spacing:.2px}
 .pet .pesave{background:var(--p);border-color:var(--p);color:#fff}
 .pecv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px}
 .pecv canvas{max-width:100%;max-height:100%;touch-action:none;box-shadow:var(--sh2);background:#fff;cursor:crosshair}
+.petx{position:fixed;inset:0;z-index:2;background:rgba(10,8,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px}
+.petb .btn{flex:1;justify-content:center;text-align:center;font-size:16px;font-weight:700}.petb{width:100%;max-width:420px;background:var(--surf);border-radius:18px;padding:16px;box-shadow:var(--sh2)}.petb label{display:block;font-weight:700;font-size:16px;color:var(--ink);margin-bottom:8px}.petb input{width:100%;font-size:16px;margin-bottom:12px}
 .pecol{display:flex;justify-content:center;gap:12px;padding:6px 10px calc(12px + env(safe-area-inset-bottom,0px))}
 .pecol button{width:34px;height:34px;border-radius:6px;background:var(--c);border:2px solid #555;cursor:pointer;padding:0}
 .pecol button.on{transform:scale(1.2);border-color:var(--p);box-shadow:0 0 0 2px var(--surf),0 0 0 4px var(--p)}
@@ -1962,7 +1964,7 @@ function peOpen(){closeMenu();const o=document.createElement('div');o.className=
  <div class="pecv"><canvas id="pec"></canvas></div>
  <div class="pecol" role="radiogroup" aria-label="צבע">${PEC.map(c=>`<button type="button" role="radio" style="--c:${c}" data-c="${c}" aria-label="צבע ${c}" onclick="peCol('${c}')"></button>`).join('')}</div>`;
  document.body.appendChild(o);const cv=$('pec');
- cv.addEventListener('pointerdown',peDown);cv.addEventListener('pointermove',peMove);cv.addEventListener('pointerup',peUp);cv.addEventListener('pointercancel',peUp);
+ cv.addEventListener('pointerdown',peDown);cv.addEventListener('pointermove',peMove);cv.addEventListener('pointerup',peUp);cv.addEventListener('pointercancel',peUp);cv.addEventListener('click',peText);
  peUI();peDraw()}
 function peUI(){document.querySelectorAll('.ped .pet button[data-t]').forEach(e=>{const on=e.dataset.t===PE.tool;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on)});
  document.querySelectorAll('.pecol button').forEach(e=>{const on=e.dataset.c===PE.col;e.classList.toggle('on',on);e.setAttribute('aria-checked',on)});const u=$('peun');if(u)u.disabled=!PE.sh.length&&!PE.hist.length}
@@ -1971,8 +1973,15 @@ function peCol(c){PE.col=c;peUI()}
 const peLW=()=>Math.max(3,Math.round(Math.max(PE.base.width,PE.base.height)/170));
 function pePt(e){const cv=$('pec'),r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
 function peDown(e){e.preventDefault();const [x,y]=pePt(e);
- if(PE.tool==='text'){const t=(prompt('המלל על התמונה:')||'').trim();if(t){PE.sh.push({t:'text',c:PE.col,x,y,s:t.slice(0,80),fs:Math.max(18,Math.round(Math.max(PE.base.width,PE.base.height)/22))});peDraw();peUI()}return}
+ if(PE.tool==='text')return;
  try{e.target.setPointerCapture(e.pointerId)}catch(_){}PE.cur={t:PE.tool,c:PE.col,w:peLW(),p:[[x,y],[x,y]]};peDraw()}
+/* טקסט על התמונה: חלון של האפליקציה, שנפתח רק אחרי שהאצבע עזבה את המסך. חלון prompt של הדפדפן באמצע הנגיעה משאיר את המגע תקוע, והכפתורים מפסיקים להגיב */
+function peText(e){if(!PE||PE.tool!=='text'||$('petx'))return;const [x,y]=pePt(e),o=document.createElement('form');o.id='petx';o.className='petx';
+ o.innerHTML='<div class="petb"><label for="peti">המלל על התמונה</label><input id="peti" type="text" maxlength="80" autocomplete="off" enterkeyhint="done"><div class="ptap2"><button type="submit" class="btn">הוספה</button><button type="button" class="btn sec" onclick="peTextX()">ביטול</button></div></div>';
+ o.onsubmit=v=>{v.preventDefault();const t=$('peti').value.trim();peTextX();if(!t||!PE)return;PE.sh.push({t:'text',c:PE.col,x,y,s:t,fs:Math.max(18,Math.round(Math.max(PE.base.width,PE.base.height)/22))});peDraw();peUI()};
+ o.onkeydown=v=>{if(v.key==='Escape'){v.stopPropagation();peTextX()}};
+ document.querySelector('.ped').appendChild(o);$('peti').focus()}
+function peTextX(){const o=$('petx');if(o)o.remove()}
 function peMove(e){if(!PE||!PE.cur)return;e.preventDefault();const p=pePt(e);if(PE.cur.t==='free')PE.cur.p.push(p);else PE.cur.p[1]=p;peDraw()}
 function peUp(){if(!PE||!PE.cur)return;const c=PE.cur,[a,b]=[c.p[0],c.p[c.p.length-1]];PE.cur=null;if(c.t==='free'?c.p.length>2:Math.hypot(b[0]-a[0],b[1]-a[1])>4)PE.sh.push(c);peDraw();peUI()}
 function peShape(g,s){g.strokeStyle=g.fillStyle=s.c;g.lineWidth=s.w;g.lineCap=g.lineJoin='round';
@@ -2309,7 +2318,7 @@ async function apiCall(path,o={}){if(location.protocol==='file:')return {s:0};co
   const ct=r.headers.get('content-type')||'';let j=null;if(ct.includes('application/json'))try{j=await r.json()}catch(e){}else if(o.text)j=await r.text();
   if(!ct.includes('application/json')&&!o.text&&r.status===200)return {s:0};return {s:r.status,j:j||{}}}catch(e){return {s:0}}}
 function loginView(){return `<div class="lgn"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M9 14l2.2 2.2L15.5 12"/></svg></div><div class="wm">my<span>reports</span></div><div class="tag">דוחות בדק בית, פשוט מהשטח</div></div>${/github\.io$/.test(location.hostname)?'<div class="oldsite">זו כתובת ישנה, בלי סנכרון בין מכשירים. עברו לכתובת החדשה: <a href="https://myreports.rotemshaer.workers.dev/">myreports.rotemshaer.workers.dev</a></div>':''}
- <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 87 · 1.1</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
+ <form onsubmit="doLogin();return false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin()}" autocomplete="on"><label for="lu">שם משתמש</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" placeholder="mivnim301" value=""><label for="lp">סיסמה</label><input id="lp" name="password" type="password" autocomplete="current-password"><div class="err" id="lerr"></div><p style="text-align:center;color:var(--ink3);font-size:12px;margin:10px 0 0">גרסה 88 · 1.1</p><button class="btn" type="button" id="lbtn" onclick="doLogin()" style="margin-bottom:0">כניסה</button></form></div>`}
 async function doLogin(){const u0=$('lu').value.trim(),p0=$('lp').value.trim();if(!u0||!p0){$('lerr').textContent='נא למלא שם משתמש וסיסמה';return}
   const btn=$('lbtn');btn.disabled=true;$('lerr').textContent='';
   // אם המקלדת הייתה בעברית: מתרגמים את האותיות למקשים באנגלית (למשל קורא ← ertyu)
@@ -2415,7 +2424,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* כפתור חזרה: בכל מסך שאינו רשימת הדוחות, וגם כפתור החזרה של הטלפון */
 const BKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 function atHome(){return !$('ov')&&!S.dlg&&!S.prev&&!S.draft&&!S.rid&&!S.bid&&!S.tid&&!(S.path&&S.path.length)&&S.tab==='reports'}
-function goBack(){if($('tour'))return;
+function goBack(){if($('tour'))return;if($('petx')){peTextX();return}
  if($('ov')){if(PE&&$('ov').classList.contains('ped')&&(PE.sh.length||PE.hist.length)&&!confirm('לצאת מעריכת התמונה בלי לשמור את הסימונים?'))return;if(PE&&$('ov').classList.contains('ped'))PE=null;closeMenu();navSync();return}
  if(S.dlg){closeDlg();navSync();return}
  if(S.prev)S.prev=false;else if(S.tab==='tpl'&&S.tid)S.tid=null;else if(S.tab==='repo'&&S.path&&S.path.length){S.path=S.path.slice(0,-1);S.draft=null}else if(S.draft)S.draft=null;else if(S.rid)S.rid=null;else if(S.bfl)S.bfl=false;else if(S.bid)S.bid=null;else if(S.tab!=='reports'){tab('reports');return}
